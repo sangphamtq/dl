@@ -31,6 +31,7 @@ export function AddToTripButton({
   redirectTo,
   isAuthed,
   variant = "outline",
+  shortLabel,
   className,
 }: {
   target: Exclude<ItemTarget, { kind: "custom" }>;
@@ -38,6 +39,7 @@ export function AddToTripButton({
   redirectTo?: string;
   isAuthed?: boolean;
   variant?: "outline" | "bare";
+  shortLabel?: string;
   className?: string;
 }) {
   const pathname = usePathname();
@@ -180,7 +182,14 @@ export function AddToTripButton({
         ) : (
           <Plus className="size-4 transition-transform group-hover:rotate-90" aria-hidden />
         )}
-        {label}
+        {shortLabel ? (
+          <>
+            <span className="sm:hidden">{added ? "Đã thêm" : shortLabel}</span>
+            <span className="hidden sm:inline">{label}</span>
+          </>
+        ) : (
+          label
+        )}
       </button>
 
       <Dialog open={pickerOpen} onOpenChange={setPickerOpen}>

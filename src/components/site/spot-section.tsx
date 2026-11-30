@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import Image from "next/image";
-import { Glyph, type GlyphName } from "@/components/site/glyphs";
+import { Glyph } from "@/components/site/glyphs";
 import {
   CatChipRow,
   EmptyFilter,
@@ -11,10 +11,10 @@ import {
   useListView,
   type ListViewMode,
 } from "@/components/site/listing-filter";
-import { compositionLine } from "@/lib/listing-summary";
 import { coverUrl } from "@/lib/place-image";
 import { R_BADGE, R_CARD } from "@/lib/radius";
 import { cn } from "@/lib/utils";
+import { MIN_REVIEWS } from "@/lib/review-meta";
 
 export type SpotListItem = {
   slug: string;
@@ -34,7 +34,6 @@ export type SpotListItem = {
 
 
 
-const MIN_REVIEWS = 3;
 
 export function SpotSection({
   spots,
@@ -50,57 +49,24 @@ export function SpotSection({
   const [view, chooseView] = useListView(initialView);
   const items = filtered;
 
-  const paid = items.filter((s) => s.price).length;
-  const free = items.length - paid;
-  const noticed = items.filter((s) => s.notice).length;
-
-  const composition =
-    effective === "all" ? compositionLine(cats, spots.length) : null;
-
   return (
     <div>
-      <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-4">
-      <header>
-        <h2 className="text-3xl font-bold tracking-tight text-balance sm:text-4xl">
-          Đi đâu ở {placeName}
-        </h2>
-        <div className="mt-3.5 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-muted-foreground">
-          {composition ? (
-            <Stat glyph="pin">{composition}</Stat>
-          ) : (
-            <Stat glyph="pin">
-              <b className="font-semibold text-foreground">{items.length}</b> địa
-              điểm
-            </Stat>
-          )}
-          {free > 0 && (
-            <Stat glyph="gate">
-              <b className="font-semibold text-foreground">{free}</b> vào tự do
-            </Stat>
-          )}
-          {paid > 0 && (
-            <Stat glyph="ticket">
-              <b className="font-semibold text-foreground">{paid}</b> có bán vé
-            </Stat>
-          )}
-          {noticed > 0 && (
-            <Stat glyph="warn">
-              <b className="font-semibold text-foreground">{noticed}</b> nơi có
-              lưu ý
-            </Stat>
-          )}
+      <h2 className="text-3xl font-bold tracking-tight text-balance sm:text-4xl">
+        Đi đâu ở {placeName}
+      </h2>
+
+      <div className="mt-6 flex items-start gap-3 sm:mt-7">
+        <CatChipRow
+          cats={cats}
+          effective={effective}
+          total={spots.length}
+          onChoose={chooseCat}
+          className="mt-0 mr-0 min-w-0 flex-1 pr-6 [mask-image:linear-gradient(to_right,#000_calc(100%-2rem),transparent)] sm:pr-0 sm:[mask-image:none]"
+        />
+        <div className="ml-auto">
+          <ViewToggle view={view} onChange={chooseView} />
         </div>
-      </header>
-
-      <ViewToggle view={view} onChange={chooseView} />
       </div>
-
-      <CatChipRow
-        cats={cats}
-        effective={effective}
-        total={spots.length}
-        onChoose={chooseCat}
-      />
 
       {items.length === 0 ? (
         <EmptyFilter
@@ -127,21 +93,6 @@ export function SpotSection({
   );
 }
 
-function Stat({
-  glyph,
-  children,
-}: {
-  glyph: GlyphName;
-  children: React.ReactNode;
-}) {
-  return (
-    <span className="inline-flex items-center gap-1.5">
-      <Glyph name={glyph} className="size-[1.05rem] shrink-0 text-muted-foreground/70" />
-      {children}
-    </span>
-  );
-}
-
 function SpotGridCard({ s }: { s: SpotListItem }) {
   const subline = s.tagline ?? s.description;
   return (
@@ -157,7 +108,7 @@ function SpotGridCard({ s }: { s: SpotListItem }) {
           alt=""
           fill
           sizes="(min-width: 1024px) 32vw, (min-width: 640px) 48vw, 92vw"
-          className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.045] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
+          className="object-cover"
         />
         {s.categoryLabel && (
           <span
@@ -182,7 +133,7 @@ function SpotGridCard({ s }: { s: SpotListItem }) {
         )}
       </div>
 
-      <h3 className="mt-3.5 font-[family-name:var(--font-display)] text-lg font-semibold leading-snug tracking-tight underline-offset-4 group-hover:underline">
+      <h3 className="mt-3.5 font-[family-name:var(--font-display)] text-lg font-semibold leading-snug tracking-tight transition-colors group-hover:text-primary">
         {s.name}
       </h3>
 
@@ -199,33 +150,17 @@ function SpotGridCard({ s }: { s: SpotListItem }) {
 
 function FactLines({ s }: { s: SpotListItem }) {
   const worth = s.review && s.review.total >= MIN_REVIEWS ? s.review : null;
-  if (!s.bestTime && !s.notice && !worth) return null;
+  if (!worth) return null;
   return (
-    <div className="mt-3 space-y-1.5">
-      {s.bestTime && (
-        <p className="flex gap-1.5 text-xs font-medium text-primary">
-          <Glyph name="sunrise" className="mt-px size-3.5 shrink-0" />
-          <span className="line-clamp-1">Đẹp nhất: {s.bestTime}</span>
-        </p>
-      )}
-      {s.notice && (
-        <p className="flex gap-1.5 text-xs text-warm">
-          <Glyph name="warn" className="mt-px size-3.5 shrink-0" />
-          <span className="line-clamp-2">{s.notice}</span>
-        </p>
-      )}
-      {worth && (
-        <p className="flex gap-1.5 text-xs text-muted-foreground">
-          <Glyph name="check" className="mt-px size-3.5 shrink-0" />
-          <span>
-            <b className="font-semibold text-foreground tabular-nums">
-              {worth.worthGoing}/{worth.total}
-            </b>{" "}
-            khách thấy đáng đi
-          </span>
-        </p>
-      )}
-    </div>
+    <p className="mt-3 flex gap-1.5 text-xs text-muted-foreground">
+      <Glyph name="check" className="mt-px size-3.5 shrink-0" />
+      <span>
+        <b className="font-semibold text-foreground tabular-nums">
+          {worth.worthGoing}/{worth.total}
+        </b>{" "}
+        khách thấy đáng đi
+      </span>
+    </p>
   );
 }
 
@@ -248,7 +183,7 @@ function SpotListRow({ s }: { s: SpotListItem }) {
           alt=""
           fill
           sizes="(min-width: 1024px) 256px, (min-width: 640px) 208px, 92vw"
-          className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.045] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
+          className="object-cover"
         />
         {s.categoryLabel && (
           <span
@@ -274,7 +209,7 @@ function SpotListRow({ s }: { s: SpotListItem }) {
       </div>
 
       <div className="min-w-0 flex-1">
-        <h3 className="font-[family-name:var(--font-display)] text-xl font-semibold leading-snug tracking-tight underline-offset-4 group-hover:underline">
+        <h3 className="font-[family-name:var(--font-display)] text-xl font-semibold leading-snug tracking-tight transition-colors group-hover:text-primary">
           {s.name}
         </h3>
 

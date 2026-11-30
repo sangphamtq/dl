@@ -36,6 +36,12 @@ import {
 import { SPOT_CATEGORIES } from "./constants";
 
 export type PlaceOption = { id: string; label: string };
+export type GalleryOption = {
+  id: string;
+  url: string;
+  alt: string | null;
+  isCover: boolean;
+};
 export type SpotFormValues = SpotFormInput;
 
 const EMPTY: SpotFormValues = {
@@ -77,12 +83,14 @@ export function SpotForm({
   places,
   adminProvinces,
   initial,
+  galleryImages = [],
 }: {
   mode: "create" | "edit";
   spotId?: string;
   places: PlaceOption[];
   adminProvinces: Province[];
   initial?: Partial<SpotFormValues>;
+  galleryImages?: GalleryOption[];
 }) {
   const router = useRouter();
   const [pending, startTransition] = useTransition();
@@ -131,7 +139,7 @@ export function SpotForm({
   function addHighlight() {
     setValues((p) => ({
       ...p,
-      highlights: [...p.highlights, { title: "", body: "" }],
+      highlights: [...p.highlights, { title: "", body: "", imageId: "" }],
     }));
   }
 
@@ -457,6 +465,14 @@ export function SpotForm({
                   <RichTextEditor
                     value={h.body}
                     onChange={(html) => updateHighlight(i, "body", html)}
+                    simple
+                    media={false}
+                  />
+                  <HighlightImagePicker
+                    mode={mode}
+                    images={galleryImages}
+                    value={h.imageId}
+                    onChange={(id) => updateHighlight(i, "imageId", id)}
                   />
                 </div>
               ))}
@@ -497,6 +513,19 @@ export function SpotForm({
             />
             <p className="text-xs text-muted-foreground">
               Mỗi dòng là một gạch đầu dòng.
+            </p>
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor="notice">Lưu ý / cảnh báo</Label>
+            <Textarea
+              id="notice"
+              value={values.notice}
+              onChange={(e) => set("notice", e.target.value)}
+              placeholder={"Mỗi dòng một lưu ý, vd:\nĐường dốc, trơn khi trời mưa\nKhông đứng sát mép vực khi chụp ảnh"}
+              rows={4}
+            />
+            <p className="text-xs text-muted-foreground">
+              Mỗi dòng là một gạch đầu dòng — hiện ngay dưới phần kinh nghiệm, với dấu cảnh báo.
             </p>
           </div>
           <div className="space-y-2">
@@ -686,15 +715,6 @@ export function SpotForm({
               />
             </div>
           </div>
-          <div className="space-y-2">
-            <Label htmlFor="notice">Lưu ý / cảnh báo</Label>
-            <Input
-              id="notice"
-              value={values.notice}
-              onChange={(e) => set("notice", e.target.value)}
-              placeholder="Tạm đóng cửa, cần xin phép…"
-            />
-          </div>
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div className="space-y-2">
               <Label htmlFor="phone">Điện thoại</Label>
@@ -759,5 +779,78 @@ export function SpotForm({
         </Button>
       </div>
     </form>
+  );
+}
+
+function HighlightImagePicker({
+  mode,
+  images,
+  value,
+  onChange,
+}: {
+  mode: "create" | "edit";
+  images: GalleryOption[];
+  value: string;
+  onChange: (id: string) => void;
+}) {
+  if (images.length === 0) {
+    return (
+      <p className="text-xs text-muted-foreground">
+        {mode === "create"
+          ? "Lưu địa điểm rồi tải ảnh lên để chọn ảnh cho điểm nhấn."
+          : "Chưa có ảnh — tải ảnh ở mục “Ảnh” bên dưới rồi chọn tại đây."}
+      </p>
+    );
+  }
+  const tile =
+    "relative size-16 shrink-0 overflow-hidden rounded-[6px] bg-muted outline-none transition focus-visible:ring-2 focus-visible:ring-ring";
+  return (
+    <div>
+      <p className="text-xs font-medium text-muted-foreground">
+        Ảnh (chọn từ kho ảnh của địa điểm)
+      </p>
+      <div role="radiogroup" className="mt-2 flex flex-wrap gap-2">
+        <button
+          type="button"
+          role="radio"
+          aria-checked={!value}
+          onClick={() => onChange("")}
+          className={cn(
+            tile,
+            "grid place-items-center border text-[0.7rem] text-muted-foreground",
+            !value ? "border-primary ring-2 ring-primary/30" : "border-dashed",
+          )}
+        >
+          Không ảnh
+        </button>
+        {images.map((img) => {
+          const on = value === img.id;
+          return (
+            <button
+              key={img.id}
+              type="button"
+              role="radio"
+              aria-checked={on}
+              aria-label={img.alt || "Ảnh"}
+              title={img.isCover ? "Ảnh bìa — đã hiện ở đầu trang" : img.alt || undefined}
+              onClick={() => onChange(img.id)}
+              className={cn(tile, on && "ring-2 ring-primary ring-offset-2")}
+            >
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={img.url}
+                alt=""
+                className={cn("size-full object-cover", img.isCover && !on && "opacity-45")}
+              />
+              {img.isCover && (
+                <span className="absolute inset-x-0 bottom-0 bg-black/55 py-0.5 text-center text-[0.6rem] font-medium text-white">
+                  Bìa
+                </span>
+              )}
+            </button>
+          );
+        })}
+      </div>
+    </div>
   );
 }

@@ -4,6 +4,7 @@ import Image from "next/image";
 import { createPortal } from "react-dom";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { ChevronLeft, ChevronRight, X } from "@/components/icons";
+import { sourceLabel } from "@/lib/image-credit";
 import { cn } from "@/lib/utils";
 import {
   Carousel,
@@ -12,6 +13,25 @@ import {
   type CarouselApi,
 } from "@/components/ui/carousel";
 import type { HeroImage } from "@/components/site/place-hero-stack";
+
+// `fill` + object-contain makes the <img> box cover the letterbox too; only a click
+// on the visible picture should keep the lightbox open.
+function hitsPicture(e: React.MouseEvent<HTMLImageElement>) {
+  const img = e.currentTarget;
+  if (!img.naturalWidth || !img.naturalHeight) return true;
+  const r = img.getBoundingClientRect();
+  const scale = Math.min(r.width / img.naturalWidth, r.height / img.naturalHeight);
+  const w = img.naturalWidth * scale;
+  const h = img.naturalHeight * scale;
+  const left = r.left + (r.width - w) / 2;
+  const top = r.top + (r.height - h) / 2;
+  return (
+    e.clientX >= left && e.clientX <= left + w && e.clientY >= top && e.clientY <= top + h
+  );
+}
+
+// Must match the `duration-200` of the closing classes below.
+const CLOSE_MS = 200;
 
 export function HeroLightbox({
   images,
@@ -42,7 +62,16 @@ export function HeroLightbox({
 
   // Hero chỉ nhận vị trí mới LÚC ĐÓNG — mỗi lần hero render lại là một loạt
   // transform 700ms chạy ngay dưới lớp phủ.
-  const close = useCallback(() => onClose(current), [current, onClose]);
+  const [closing, setClosing] = useState(false);
+  const close = useCallback(() => {
+    if (closing) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      onClose(current);
+      return;
+    }
+    setClosing(true);
+    window.setTimeout(() => onClose(current), CLOSE_MS);
+  }, [closing, current, onClose]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -67,7 +96,12 @@ export function HeroLightbox({
 
   return createPortal(
     <div
-      className="fixed inset-0 z-[60] flex flex-col bg-black/95"
+      className={cn(
+        "fixed inset-0 z-[60] flex flex-col bg-black/95 fill-mode-forwards motion-reduce:animate-none",
+        closing
+          ? "pointer-events-none animate-out fade-out-0 duration-200 ease-in"
+          : "animate-in fade-in-0 duration-300 ease-out",
+      )}
       onClick={close}
     >
       <div className="flex items-center justify-between gap-4 px-4 py-3 sm:px-6">
@@ -84,21 +118,35 @@ export function HeroLightbox({
         </button>
       </div>
 
-      <div className="relative min-h-0 flex-1">
+      <div
+        className={cn(
+          "relative min-h-0 flex-1 fill-mode-forwards motion-reduce:animate-none",
+          closing
+            ? "animate-out zoom-out-[0.97] duration-200 ease-in"
+            : "animate-in zoom-in-[0.94] duration-[400ms] ease-[cubic-bezier(0.22,1,0.36,1)]",
+        )}
+      >
         <Carousel setApi={setApi} opts={opts} className="h-full [&>div]:h-full">
           <CarouselContent className="ml-0 h-full">
             {images.map((img, i) => (
               <CarouselItem key={i} className="h-full pl-0">
-                <div className="flex h-full items-center justify-center p-4">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src={img.url}
-                    alt={img.alt ?? ""}
-                    draggable={false}
-                    decoding="async"
-                    onClick={(e) => e.stopPropagation()}
-                    className="max-h-full max-w-full select-none object-contain"
-                  />
+                <div className="relative h-full p-4">
+                  <div className="relative h-full w-full">
+                    <Image
+                      src={img.url}
+                      alt={img.alt ?? ""}
+                      fill
+                      sizes="100vw"
+                      quality={85}
+                      priority={i === startIndex}
+                      draggable={false}
+                      onClick={(e) => {
+                        if (hitsPicture(e)) e.stopPropagation();
+                      }}
+                      onLoad={(e) => e.currentTarget.classList.remove("opacity-0")}
+                      className="select-none object-contain opacity-0 transition-opacity duration-300 ease-out"
+                    />
+                  </div>
                 </div>
               </CarouselItem>
             ))}
@@ -134,11 +182,10 @@ export function HeroLightbox({
       </div>
 
       <div className="shrink-0 space-y-3 px-4 pb-5 pt-2 sm:px-6">
-        {active.caption && (
-          <p className="mx-auto max-w-2xl truncate text-center text-sm text-white/80">
-            {active.caption}
-          </p>
-        )}
+        <p className="mx-auto flex max-w-2xl flex-wrap justify-center gap-x-4 gap-y-0.5 text-center text-sm">
+          {active.caption && <span className="text-white/85">{active.caption}</span>}
+          <span className="text-white/50">{sourceLabel(active.credit)}</span>
+        </p>
         {n > 1 && (
           <div className="flex justify-center">
             <div className="flex max-w-full gap-2 overflow-x-auto p-1.5 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">

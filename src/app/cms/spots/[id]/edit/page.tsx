@@ -48,7 +48,7 @@ export default async function EditSpotPage({
         tips: true,
         highlights: {
           orderBy: { order: "asc" },
-          select: { title: true, body: true },
+          select: { title: true, body: true, imageId: true },
         },
         activityLinks: {
           orderBy: { order: "asc" },
@@ -72,7 +72,7 @@ export default async function EditSpotPage({
     prisma.image.findMany({
       where: { spotId: id },
       orderBy: [{ isCover: "desc" }, { order: "asc" }],
-      select: { id: true, url: true, alt: true, isCover: true },
+      select: { id: true, url: true, alt: true, isCover: true, kind: true },
     }),
   ]);
 
@@ -128,6 +128,7 @@ export default async function EditSpotPage({
     highlights: spot.highlights.map((h) => ({
       title: h.title,
       body: h.body ?? "",
+      imageId: h.imageId ?? "",
     })),
     activityContent: spot.activityLinks.map((l) => ({
       activityId: l.activityId,
@@ -163,6 +164,7 @@ export default async function EditSpotPage({
           places={places}
           adminProvinces={adminProvinces}
           initial={initial}
+          galleryImages={images.filter((i) => i.kind === "gallery")}
         />
       </div>
 

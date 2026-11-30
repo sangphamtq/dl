@@ -9,6 +9,8 @@ import { Prisma } from "@/generated/prisma/client";
 import { SpotCategory, PublishStatus } from "@/generated/prisma/enums";
 import { slugify, RESERVED_SLUGS } from "@/lib/slug";
 import { normalizeUrl } from "@/lib/url";
+import { cleanTextHtml } from "@/lib/sanitize";
+import { splitLines } from "@/lib/lines";
 import {
   normalizeExtraFees,
   type ExtraFeeInput,
@@ -27,6 +29,7 @@ export type TicketTierInput = { label: string; price: string; note: string };
 export type HighlightInput = {
   title: string;
   body: string;
+  imageId: string;
 };
 
 export type SpotActivityContentInput = {
@@ -94,6 +97,7 @@ type HighlightData = {
   order: number;
   title: string;
   body: string | null;
+  imageId: string | null;
 };
 
 async function normalize(
@@ -141,11 +145,19 @@ async function normalize(
     .map((t) => t.trim())
     .filter(Boolean);
 
-  const tips = input.tips
-    .split("\n")
-    .map((t) => t.trim())
-    .filter(Boolean);
+  const tips = splitLines(input.tips);
+  const notices = splitLines(input.notice);
 
+  const galleryIds = selfId
+    ? new Set(
+        (
+          await prisma.image.findMany({
+            where: { spotId: selfId, kind: "gallery" },
+            select: { id: true },
+          })
+        ).map((i) => i.id),
+      )
+    : new Set<string>();
   const highlights: HighlightData[] = [];
   for (const h of input.highlights) {
     const title = h.title.trim();
@@ -153,7 +165,8 @@ async function normalize(
     highlights.push({
       order: highlights.length,
       title,
-      body: h.body.trim() || null,
+      body: emptyableHtml(cleanTextHtml(h.body)),
+      imageId: galleryIds.has(h.imageId) ? h.imageId : null,
     });
   }
 
@@ -201,7 +214,7 @@ async function normalize(
         extra.fees.length > 0
           ? (extra.fees as unknown as Prisma.InputJsonValue)
           : Prisma.DbNull,
-      notice: input.notice.trim() || null,
+      notice: notices.length > 0 ? notices.join("\n") : null,
       gettingThere: emptyableHtml(input.gettingThere),
       tips,
       tags,

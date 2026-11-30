@@ -44,14 +44,16 @@ export function CheckInFaces({
   reviewsHref,
   tone = "default",
   dense = false,
+  className,
 }: {
   people: CheckInPerson[];
   total: number;
-  label?: string;
+  label?: React.ReactNode;
   placeName?: string;
   reviewsHref?: string;
   tone?: "default" | "onDark";
   dense?: boolean;
+  className?: string;
 }) {
   const [open, setOpen] = useState(false);
   if (total <= 0 || people.length === 0) return null;
@@ -75,8 +77,9 @@ export function CheckInFaces({
           aria-label={`Xem ${total} Vivu-er đã đến`}
           className={cn(
             R_CTRL,
-            "group inline-flex items-center text-left transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
+            "group inline-flex cursor-pointer items-center text-left transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
             dense ? "gap-2 sm:gap-3" : "gap-3",
+            className,
           )}
         >
           <AvatarGroup>

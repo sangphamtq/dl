@@ -71,15 +71,22 @@ export function CatChipRow({
   effective,
   total,
   onChoose,
+  className,
 }: {
   cats: { value: string; label: string; count: number }[];
   effective: string;
   total: number;
   onChoose: (v: string) => void;
+  className?: string;
 }) {
   if (cats.length <= 1) return null;
   return (
-    <div className="hide-scrollbar -mx-4 mt-7 overflow-x-auto px-4 sm:mx-0 sm:overflow-visible sm:px-0">
+    <div
+      className={cn(
+        "hide-scrollbar -mx-4 mt-7 overflow-x-auto px-4 sm:mx-0 sm:overflow-visible sm:px-0",
+        className,
+      )}
+    >
       <div className="flex items-center gap-2 sm:flex-wrap">
         <FilterChip
           active={effective === "all"}
@@ -164,7 +171,7 @@ export function ViewToggle({
       aria-label="Kiểu hiển thị"
       className={cn(
         R_CTRL,
-        "flex shrink-0 items-center overflow-hidden border border-border",
+        "flex h-9 shrink-0 items-center overflow-hidden border border-border",
       )}
     >
       <ViewBtn
@@ -202,7 +209,7 @@ function ViewBtn({
       aria-label={label}
       title={label}
       className={cn(
-        "grid h-9 w-10 place-items-center transition-colors",
+        "grid h-full w-10 place-items-center transition-colors",
         active
           ? "bg-foreground text-background"
           : "text-muted-foreground hover:text-foreground",

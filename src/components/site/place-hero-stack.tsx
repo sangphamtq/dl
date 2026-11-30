@@ -17,6 +17,7 @@ export type HeroImage = {
   url: string;
   alt?: string | null;
   caption?: string | null;
+  credit?: string | null;
   href?: string | null;
 };
 
@@ -105,7 +106,7 @@ export function PlaceHeroStack({
               <div
                 key={i}
                 aria-hidden={!isActive}
-                className="absolute inset-0 select-none rounded-[1.35rem] bg-card p-1.5 ring-1 ring-black/5 sm:p-2 dark:ring-white/10"
+                className="absolute inset-0 select-none rounded-[10px] bg-card p-1.5 ring-1 ring-black/5 sm:p-2 dark:ring-white/10"
                 style={{
                   transformOrigin: "0% 100%",
                   transform: ds.transform,
@@ -117,7 +118,7 @@ export function PlaceHeroStack({
                     "transform 700ms cubic-bezier(0.22,1,0.36,1), opacity 700ms ease-out, box-shadow 700ms ease-out",
                 }}
               >
-                <div className="relative h-full w-full overflow-hidden rounded-[1rem] bg-muted sm:rounded-[1.1rem]">
+                <div className="relative h-full w-full overflow-hidden rounded-[4px] bg-muted">
                   <Image
                     src={img.url}
                     alt={img.alt ?? ""}

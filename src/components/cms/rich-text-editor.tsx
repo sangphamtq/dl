@@ -264,11 +264,13 @@ export function RichTextEditor({
   onChange,
   placeholder,
   simple = false,
+  media = true,
 }: {
   value: string;
   onChange: (html: string) => void;
   placeholder?: string;
   simple?: boolean;
+  media?: boolean;
 }) {
   const onChangeRef = useRef(onChange);
   useEffect(() => {
@@ -455,17 +457,19 @@ export function RichTextEditor({
         <TBtn onClick={setLink} active={editor.isActive("link")} label="Liên kết">
           <Link2 className="size-4" />
         </TBtn>
-        <TBtn
-          onClick={() => fileRef.current?.click()}
-          disabled={uploading}
-          label="Chèn ảnh"
-        >
-          {uploading ? (
-            <Loader2 className="size-4 animate-spin" />
-          ) : (
-            <ImagePlus className="size-4" />
-          )}
-        </TBtn>
+        {media && (
+          <TBtn
+            onClick={() => fileRef.current?.click()}
+            disabled={uploading}
+            label="Chèn ảnh"
+          >
+            {uploading ? (
+              <Loader2 className="size-4 animate-spin" />
+            ) : (
+              <ImagePlus className="size-4" />
+            )}
+          </TBtn>
+        )}
 
         {!simple && (
           <>

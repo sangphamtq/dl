@@ -1,4 +1,5 @@
 export type GlyphName =
+  | "photos"
   | "pin"
   | "gate"
   | "ticket"
@@ -114,6 +115,14 @@ const SHAPES: Record<GlyphName, React.ReactNode> = {
       <rect x="13" y="3.8" width="7.2" height="7.2" rx="1.8" />
       <rect x="3.8" y="13" width="7.2" height="7.2" rx="1.8" />
       <rect x="13" y="13" width="7.2" height="7.2" rx="1.8" />
+    </>
+  ),
+  photos: (
+    <>
+      <rect x="3.6" y="7.2" width="13.2" height="13.2" rx="2" />
+      <path d="M7.2 3.6h11.2a2 2 0 0 1 2 2v11.2" />
+      <path d="m3.6 17.4 4.2-4.2 3 3 2-2 4 4" />
+      <circle cx="12.6" cy="11" r="1.2" />
     </>
   ),
   back: <path d="M14.8 5.2 8 12l6.8 6.8" />,

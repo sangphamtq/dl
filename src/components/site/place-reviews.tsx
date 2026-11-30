@@ -9,25 +9,27 @@ import {
   Trash2,
   ThumbsUp,
   TriangleAlert,
-  MapPinCheckInside,
-  MapPinPlus,
   MapPin,
   Plus,
   MoreHorizontal,
   Info,
+  XIcon,
   type LucideIcon,
 } from "@/components/icons";
 import { toast } from "sonner";
 import { Glyph } from "@/components/site/glyphs";
 import { cn } from "@/lib/utils";
 import { R_BADGE, R_CARD, R_CTRL } from "@/lib/radius";
+import { SHEET, SHEET_BTN_SOFT, SHEET_OVERLAY } from "@/lib/sheet-ui";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
+import { Dialog as DialogPrimitive } from "radix-ui";
 import {
   Dialog,
-  DialogContent,
   DialogDescription,
+  DialogOverlay,
+  DialogPortal,
   DialogTitle,
 } from "@/components/ui/dialog";
 import {
@@ -50,6 +52,7 @@ import {
   REVIEW_HIGHLIGHTS,
   REVIEW_CAVEATS,
   stanceMeta,
+  MIN_REVIEWS,
   STANCE_TEXT,
   MAX_CONTENT,
   type ReviewStance,
@@ -83,14 +86,14 @@ const BAR_TONE: Record<StanceTone, string> = {
   negative: "bg-foreground/40",
 };
 const STANCE_SELECTED: Record<StanceTone, string> = {
-  positive: "border-primary/40 bg-primary/10 text-primary",
-  posSoft: "border-primary/30 bg-primary/10 text-primary",
-  neutral: "border-foreground/30 bg-muted text-foreground",
-  negSoft: "border-warm/40 bg-warm/10 text-warm",
-  negative: "border-destructive/40 bg-destructive/10 text-destructive",
+  positive: "bg-primary/[0.12] text-primary-ink",
+  posSoft: "bg-primary/[0.12] text-primary-ink",
+  neutral: "bg-foreground/[0.1] text-foreground",
+  negSoft: "bg-warm/[0.14] text-warm-ink",
+  negative: "bg-destructive/[0.1] text-destructive",
 };
-const HL_CHIP = "bg-primary/10 text-primary";
-const CV_CHIP = "bg-warm/10 text-warm";
+const HL_CHIP = "bg-primary/10 text-primary-ink";
+const CV_CHIP = "bg-warm/10 text-warm-ink";
 
 
 const initial = (name: string | null) =>
@@ -175,10 +178,7 @@ export function ReviewsSection({
     <button
       type="button"
       onClick={onWrite}
-      className={cn(
-        R_CTRL,
-        "inline-flex w-full items-center justify-center gap-1.5 border border-border bg-background px-4 py-2.5 text-sm font-semibold transition-colors hover:border-primary/50 hover:text-primary",
-      )}
+      className="inline-flex h-10 w-full items-center justify-center gap-2 rounded-[10px] border border-border bg-background px-4 text-sm font-semibold transition-colors hover:border-foreground/30 hover:bg-muted/60"
     >
       <PenLine className="size-4" aria-hidden />
       {myReview ? "Sửa đánh giá của bạn" : "Viết đánh giá"}
@@ -349,7 +349,7 @@ function ScoreInfo() {
   );
 }
 
-function StanceRows({
+function StanceBreakdown({
   summary,
   active,
   onSelect,
@@ -358,59 +358,68 @@ function StanceRows({
   active: ReviewStance | null;
   onSelect: (s: ReviewStance) => void;
 }) {
-  const max = summary.total || 1;
+  const present = summary.stance.filter((s) => s.count > 0);
   return (
-    <div className="-mx-2">
-      {summary.stance.map((s) => {
-        const on = active === s.value;
-        const empty = s.count === 0;
-        return (
-          <button
+    <div>
+      <div className="flex h-2.5 gap-0.5 overflow-hidden rounded-[4px]" aria-hidden>
+        {present.map((s) => (
+          <span
             key={s.value}
-            type="button"
-            disabled={empty}
-            onClick={() => onSelect(s.value)}
-            aria-pressed={on}
-            className={cn(
-              R_CTRL,
-              "block w-full px-2 py-2 text-left transition-colors",
-              empty ? "cursor-default" : on ? "bg-muted" : "hover:bg-muted/60",
-            )}
-          >
-            <div className="flex items-baseline gap-2 text-sm">
-              <span className="w-3 shrink-0 tabular-nums text-muted-foreground">
-                {s.stars}
-              </span>
+            className={cn("h-full transition-opacity", BAR_TONE[s.tone], active && active !== s.value && "opacity-30")}
+            style={{ flexGrow: s.count }}
+          />
+        ))}
+      </div>
+      <div className="-mx-2 mt-3">
+        {summary.stance.map((s) => {
+          const on = active === s.value;
+          const empty = s.count === 0;
+          return (
+            <button
+              key={s.value}
+              type="button"
+              disabled={empty}
+              onClick={() => onSelect(s.value)}
+              aria-pressed={on}
+              className={cn(
+                R_CTRL,
+                "flex w-full items-center gap-2.5 px-2 py-1 text-left text-sm transition-colors",
+                empty ? "cursor-default" : on ? "bg-muted" : "hover:bg-muted/60",
+              )}
+            >
+              <span
+                className={cn("size-2 shrink-0 rounded-[2px]", empty ? "bg-muted" : BAR_TONE[s.tone])}
+                aria-hidden
+              />
               <span
                 className={cn(
-                  "truncate",
+                  "min-w-0 flex-1 truncate",
                   empty
-                    ? "text-muted-foreground/60"
+                    ? "text-muted-foreground/50"
                     : on
-                      ? "font-medium text-foreground"
+                      ? "font-semibold text-foreground"
                       : "text-foreground/80",
                 )}
               >
                 {s.label}
               </span>
-              <span className="ml-auto shrink-0 tabular-nums text-muted-foreground">
+              <span
+                className={cn(
+                  "tabular-nums",
+                  empty ? "text-muted-foreground/50" : "text-muted-foreground",
+                )}
+              >
                 {s.count}
               </span>
-            </div>
-            <div className="mt-1.5 h-1 w-full overflow-hidden bg-muted">
-              <div
-                className={cn("h-full", BAR_TONE[s.tone])}
-                style={{ width: `${(s.count / max) * 100}%` }}
-              />
-            </div>
-          </button>
-        );
-      })}
+            </button>
+          );
+        })}
+      </div>
     </div>
   );
 }
 
-function AspectGroup({
+function AspectLine({
   title,
   items,
   tone,
@@ -420,21 +429,21 @@ function AspectGroup({
   tone?: "warn";
 }) {
   return (
-    <div>
+    <div className="flex gap-3 text-sm">
       <p
         className={cn(
-          "text-[0.65rem] font-semibold uppercase tracking-[0.14em]",
-          tone === "warn" ? "text-warm-ink" : "text-muted-foreground",
+          "w-[4.75rem] shrink-0 font-medium",
+          tone === "warn" ? "text-warm-ink" : "text-primary-ink",
         )}
       >
         {title}
       </p>
-      <ul className="mt-2 flex flex-wrap gap-x-5 gap-y-1.5 text-sm">
+      <ul className="flex min-w-0 flex-wrap gap-x-4 gap-y-1 text-foreground/85">
         {items.map((it) => (
-          <li key={it.value} className="text-foreground/90">
+          <li key={it.value}>
             {it.label}
             {it.count > 1 && (
-              <b className="ps-1.5 font-semibold tabular-nums text-foreground">{it.count}</b>
+              <span className="ps-1 tabular-nums text-muted-foreground">×{it.count}</span>
             )}
           </li>
         ))}
@@ -456,40 +465,52 @@ function Summary({
 }) {
   const topHl = summary.highlights.slice(0, 3);
   const topCv = summary.caveats.slice(0, 2);
+  const score = summary.stars.toFixed(1).replace(".", ",");
+  const verdict = summary.total >= MIN_REVIEWS;
   return (
     <div>
-      <div className="flex items-baseline gap-1.5">
-        <span className="font-[family-name:var(--font-display)] text-6xl font-semibold leading-none tracking-tight tabular-nums">
-          {summary.stars.toFixed(1).replace(".", ",")}
+      {verdict ? (
+        <>
+          <p className="font-[family-name:var(--font-display)] text-6xl font-semibold leading-none tracking-tight tabular-nums">
+            {summary.worthGoingPct}%
+          </p>
+          <p className="mt-2 font-medium">Vivu-er thấy đáng đi</p>
+        </>
+      ) : (
+        <>
+          <p className="font-[family-name:var(--font-display)] text-6xl font-semibold leading-none tracking-tight tabular-nums">
+            {score}
+          </p>
+          <StarRating value={summary.stars} size="size-4" className="mt-3" />
+        </>
+      )}
+      <p className="mt-1.5 flex items-center gap-1.5 text-sm text-muted-foreground">
+        {verdict && (
+          <>
+            <StarRating value={summary.stars} size="size-3.5" />
+            <b className="font-semibold tabular-nums text-foreground">{score}</b>
+          </>
+        )}
+        <span>
+          từ <b className="font-semibold tabular-nums text-foreground">{summary.total}</b> đánh giá
         </span>
-        <span className="text-sm text-muted-foreground">/ 5</span>
         <ScoreInfo />
-      </div>
-      <StarRating value={summary.stars} size="size-4" className="mt-3" />
-      <p className="mt-1.5 flex flex-wrap gap-x-4 text-sm text-muted-foreground">
-        <span>
-          <b className="font-semibold tabular-nums text-foreground">{summary.total}</b> đánh giá
-        </span>
-        <span>
-          <b className="font-semibold tabular-nums text-foreground">{summary.worthGoingPct}%</b>{" "}
-          thấy đáng đi
-        </span>
       </p>
 
-      <div className="mt-5">{action}</div>
-
-      <div className="mt-6 border-t border-border pt-3">
-        <StanceRows
+      <div className="mt-6">
+        <StanceBreakdown
           summary={summary}
           active={activeStance}
           onSelect={onSelectStance}
         />
       </div>
 
+      <div className="mt-6">{action}</div>
+
       {(topHl.length > 0 || topCv.length > 0) && (
-        <div className="mt-4 space-y-4 border-t border-border pt-5">
-          {topHl.length > 0 && <AspectGroup title="Điểm cộng" items={topHl} />}
-          {topCv.length > 0 && <AspectGroup title="Cần lưu ý" items={topCv} tone="warn" />}
+        <div className="mt-6 space-y-2.5">
+          {topHl.length > 0 && <AspectLine title="Điểm cộng" items={topHl} />}
+          {topCv.length > 0 && <AspectLine title="Cần lưu ý" items={topCv} tone="warn" />}
         </div>
       )}
     </div>
@@ -669,173 +690,161 @@ export function ReviewForm({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className={cn(R_CARD, "max-h-[88vh] max-w-lg gap-0 overflow-hidden p-0")}>
-        <div className="flex items-center gap-3 border-b border-border/60 px-5 py-3 pr-12">
-          <div className={cn(R_BADGE, "relative size-10 shrink-0 overflow-hidden bg-muted")}>
-            {target.image ? (
-              <Image
-                src={target.image}
-                alt=""
-                fill
-                sizes="40px"
-                className="object-cover"
-              />
-            ) : (
-              <span className="flex size-full items-center justify-center text-muted-foreground">
-                <MapPin className="size-5" aria-hidden />
-              </span>
-            )}
-          </div>
-          <div className="min-w-0">
-            <DialogTitle className="truncate text-base leading-tight">
-              {initial ? "Sửa đánh giá" : "Đánh giá"} {target.name}
-            </DialogTitle>
-            {initial ? (
-              <p className="mt-0.5 flex items-center gap-1 text-xs font-medium text-primary">
-                <MapPinCheckInside className="size-3.5 shrink-0" aria-hidden />
-                Bạn đã đến đây
-              </p>
-            ) : (
-              <p className="mt-0.5 flex items-center gap-1 text-xs font-medium text-warm">
-                <MapPinPlus className="size-3.5 shrink-0" aria-hidden />
-                Gửi đánh giá để xác nhận đã đến
-              </p>
-            )}
-          </div>
-        </div>
-        <DialogDescription className="sr-only">
-          Chọn cảm nhận chung (bắt buộc), thêm nhãn điểm cộng / cần lưu ý và viết
-          cảm nhận nếu muốn.
-        </DialogDescription>
-
-        <div className="max-h-[62vh] space-y-5 overflow-y-auto px-5 py-5">
-          <fieldset>
-            <legend className="text-sm font-semibold">
-              Cảm nhận chung của bạn <span className="text-warm">*</span>
-            </legend>
-            <div className="mt-2 space-y-1.5">
-              {REVIEW_STANCES.map((s) => {
-                const on = stance === s.value;
-                return (
-                  <button
-                    key={s.value}
-                    type="button"
-                    onClick={() => setStance(s.value)}
-                    aria-pressed={on}
-                    className={cn(
-                      R_CTRL,
-                      "flex w-full items-center gap-2.5 border px-3 py-2 text-left transition-colors",
-                      on
-                        ? STANCE_SELECTED[s.tone]
-                        : "border-border/60 hover:bg-muted/60",
-                    )}
-                  >
-                    <StarRating value={s.stars} size="size-3.5" className="shrink-0" />
-                    <span className="min-w-0 text-sm font-semibold">
-                      {s.label}
-                    </span>
-                    <span
-                      className={cn(
-                        "ml-auto size-4 shrink-0 rounded-full border-2 transition-colors",
-                        on ? "border-current bg-current" : "border-border",
-                      )}
-                      aria-hidden
-                    />
-                  </button>
-                );
-              })}
+      <DialogPortal>
+        <DialogOverlay className={SHEET_OVERLAY} />
+        <DialogPrimitive.Content className={cn(SHEET, "max-w-lg")}>
+          <div className="flex items-center gap-3.5 px-5 pb-4 pt-5 sm:px-6">
+            <div className="relative size-12 shrink-0 overflow-hidden rounded-[10px] bg-muted">
+              {target.image ? (
+                <Image src={target.image} alt="" fill sizes="48px" className="object-cover" />
+              ) : (
+                <span className="flex size-full items-center justify-center text-muted-foreground">
+                  <MapPin className="size-5" aria-hidden />
+                </span>
+              )}
             </div>
-          </fieldset>
-
-          {showDetails ? (
-            <>
-              <ChipPicker
-                title="Điểm cộng"
-                hint="Điều khiến bạn thích nơi này"
-                icon={ThumbsUp}
-                iconClass="text-primary"
-                options={REVIEW_HIGHLIGHTS}
-                selected={highlights}
-                onToggle={(v) => toggle(highlights, setHighlights, v)}
-                activeClass={HL_CHIP}
-              />
-
-              <ChipPicker
-                title="Cần lưu ý"
-                hint="Điều Vivu-er khác nên biết trước"
-                icon={TriangleAlert}
-                iconClass="text-warm"
-                options={REVIEW_CAVEATS}
-                selected={caveats}
-                onToggle={(v) => toggle(caveats, setCaveats, v)}
-                activeClass={CV_CHIP}
-              />
-
-              <div>
-                <div className="flex items-baseline justify-between gap-3">
-                  <label
-                    htmlFor="review-content"
-                    className="text-sm font-semibold"
-                  >
-                    Kể lại trải nghiệm{" "}
-                    <span className="font-normal text-muted-foreground">
-                      (tùy chọn)
-                    </span>
-                  </label>
-                  <span className="shrink-0 text-xs tabular-nums text-muted-foreground">
-                    {content.length}/{MAX_CONTENT}
-                  </span>
-                </div>
-                <Textarea
-                  id="review-content"
-                  value={content}
-                  onChange={(e) =>
-                    setContent(e.target.value.slice(0, MAX_CONTENT))
-                  }
-                  placeholder={`Điều gì khiến chuyến đi ${target.name} đáng nhớ? Mẹo cho người đi sau?`}
-                  rows={3}
-                  className="mt-2 resize-none"
-                />
-              </div>
-            </>
-          ) : (
-            <button
-              type="button"
-              onClick={() => setShowDetails(true)}
-              className={cn(R_CTRL, "flex w-full items-center justify-center gap-1.5 border border-dashed border-border py-2.5 text-sm font-medium text-muted-foreground transition-colors hover:bg-muted/50 hover:text-foreground")}
+            <div className="min-w-0 flex-1">
+              <p className="text-xs text-muted-foreground">
+                {initial ? "Sửa đánh giá" : "Đánh dấu đã đến"}
+              </p>
+              <DialogTitle className="mt-0.5 truncate font-[family-name:var(--font-display)] text-xl font-semibold leading-tight tracking-tight">
+                {target.name}
+              </DialogTitle>
+            </div>
+            <DialogPrimitive.Close
+              aria-label="Đóng"
+              className="grid size-9 shrink-0 place-items-center self-start rounded-[10px] bg-foreground/[0.05] text-foreground/70 transition-colors hover:bg-foreground/[0.1] hover:text-foreground"
             >
-              <Plus className="size-4" aria-hidden />
-              Thêm chi tiết{" "}
-              <span className="font-normal text-muted-foreground">
-                (nhãn &amp; cảm nhận)
-              </span>
-            </button>
-          )}
-        </div>
-
-        <div className="flex items-center justify-between gap-3 border-t border-border/60 px-5 py-3">
-          <p className="hidden text-xs leading-snug text-muted-foreground sm:block">
-            {initial
-              ? "Hiển thị công khai kèm tên bạn."
-              : "Gửi = đánh dấu đã đến."}
-            <br />
-            Sửa hoặc xoá bất cứ lúc nào.
-          </p>
-          <div className="flex gap-2">
-            <Button
-              variant="outline"
-              onClick={() => onOpenChange(false)}
-              disabled={pending}
-            >
-              Huỷ
-            </Button>
-            <Button onClick={onSubmit} disabled={pending || !stance}>
-              {pending && <Loader2 className="size-4 animate-spin" />}
-              {initial ? "Cập nhật" : "Đánh dấu đã đến"}
-            </Button>
+              <XIcon className="size-[1.125rem]" />
+            </DialogPrimitive.Close>
           </div>
-        </div>
-      </DialogContent>
+          <div aria-hidden className="h-px bg-border" />
+          <DialogDescription className="sr-only">
+            Chọn cảm nhận chung (bắt buộc), thêm nhãn điểm cộng / cần lưu ý và viết
+            cảm nhận nếu muốn.
+          </DialogDescription>
+
+          <div className="min-h-0 flex-1 space-y-7 overflow-y-auto px-5 pb-2 pt-5 sm:px-6">
+            <fieldset>
+              <legend className="text-base font-semibold">
+                {initial ? "Cảm nhận của bạn" : "Chuyến đi thế nào?"}
+              </legend>
+              {!initial && (
+                <p className="mt-0.5 text-sm text-muted-foreground">
+                  Chọn một câu là đủ, phần còn lại tuỳ bạn.
+                </p>
+              )}
+              <div className="mt-3 space-y-1">
+                {REVIEW_STANCES.map((s) => {
+                  const on = stance === s.value;
+                  return (
+                    <button
+                      key={s.value}
+                      type="button"
+                      onClick={() => setStance(s.value)}
+                      aria-pressed={on}
+                      className={cn(
+                        "flex w-full items-center gap-3 rounded-[10px] px-4 py-3 text-left transition-colors",
+                        on
+                          ? STANCE_SELECTED[s.tone]
+                          : "bg-foreground/[0.035] hover:bg-foreground/[0.07]",
+                      )}
+                    >
+                      <span className="min-w-0 flex-1 text-[0.9375rem] font-medium">
+                        {s.label}
+                      </span>
+                      <StarRating
+                        value={s.stars}
+                        size="size-3"
+                        className={cn("shrink-0 transition-opacity", !on && "opacity-40")}
+                      />
+                    </button>
+                  );
+                })}
+              </div>
+            </fieldset>
+
+            {showDetails ? (
+              <>
+                <ChipPicker
+                  title="Điểm cộng"
+                  hint="Điều khiến bạn thích nơi này"
+                  icon={ThumbsUp}
+                  iconClass="text-primary-ink"
+                  options={REVIEW_HIGHLIGHTS}
+                  selected={highlights}
+                  onToggle={(v) => toggle(highlights, setHighlights, v)}
+                  activeClass={HL_CHIP}
+                />
+
+                <ChipPicker
+                  title="Cần lưu ý"
+                  hint="Điều Vivu-er khác nên biết trước"
+                  icon={TriangleAlert}
+                  iconClass="text-warm-ink"
+                  options={REVIEW_CAVEATS}
+                  selected={caveats}
+                  onToggle={(v) => toggle(caveats, setCaveats, v)}
+                  activeClass={CV_CHIP}
+                />
+
+                <div>
+                  <div className="flex items-baseline justify-between gap-3">
+                    <label htmlFor="review-content" className="text-sm font-semibold">
+                      Kể lại trải nghiệm{" "}
+                      <span className="font-normal text-muted-foreground">(tuỳ chọn)</span>
+                    </label>
+                    <span className="shrink-0 text-xs tabular-nums text-muted-foreground">
+                      {content.length}/{MAX_CONTENT}
+                    </span>
+                  </div>
+                  <Textarea
+                    id="review-content"
+                    value={content}
+                    onChange={(e) => setContent(e.target.value.slice(0, MAX_CONTENT))}
+                    placeholder={`Điều gì khiến chuyến đi ${target.name} đáng nhớ? Mẹo cho người đi sau?`}
+                    rows={3}
+                    className="mt-2 resize-none rounded-[10px] border-0 bg-foreground/[0.035] px-4 py-3 shadow-none focus-visible:bg-background focus-visible:ring-2 focus-visible:ring-primary/30"
+                  />
+                </div>
+              </>
+            ) : (
+              <button
+                type="button"
+                onClick={() => setShowDetails(true)}
+                className="group inline-flex h-9 items-center gap-1.5 rounded-[10px] px-3 -ml-3 text-left text-sm font-medium text-muted-foreground transition-colors hover:bg-foreground/[0.05] hover:text-foreground"
+              >
+                <Plus className="size-4 transition-transform group-hover:rotate-90" aria-hidden />
+                Thêm điểm cộng, lưu ý, cảm nhận
+              </button>
+            )}
+          </div>
+
+          <div className="flex items-center justify-between gap-3 px-5 pb-5 pt-4 sm:px-6">
+            <p className="hidden text-xs text-muted-foreground sm:block">
+              Hiện công khai kèm tên bạn.
+            </p>
+            <div className="ml-auto flex gap-2">
+              <button
+                type="button"
+                onClick={() => onOpenChange(false)}
+                disabled={pending}
+                className={SHEET_BTN_SOFT}
+              >
+                Huỷ
+              </button>
+              <Button
+                onClick={onSubmit}
+                disabled={pending || !stance}
+                className="h-10 rounded-[10px] px-5"
+              >
+                {pending && <Loader2 className="size-4 animate-spin" />}
+                {initial ? "Cập nhật" : "Đánh dấu đã đến"}
+              </Button>
+            </div>
+          </div>
+        </DialogPrimitive.Content>
+      </DialogPortal>
     </Dialog>
   );
 }
@@ -863,8 +872,8 @@ function ChipPicker({
     <div>
       <div className="flex items-center gap-2">
         <Icon className={cn("size-4 shrink-0", iconClass)} aria-hidden />
-        <p className="text-sm font-semibold">{title}</p>
-        <span className="truncate text-xs text-muted-foreground">{hint}</span>
+        <p className="shrink-0 whitespace-nowrap text-sm font-semibold">{title}</p>
+        <span className="min-w-0 truncate text-xs text-muted-foreground">{hint}</span>
         {selected.length > 0 && (
           <span className="ml-auto shrink-0 text-xs font-medium tabular-nums text-muted-foreground">
             đã chọn {selected.length}
@@ -881,11 +890,10 @@ function ChipPicker({
               onClick={() => onToggle(o.value)}
               aria-pressed={on}
               className={cn(
-                R_CTRL,
-                "border px-3 py-1 text-sm font-medium transition-colors",
+                "h-9 rounded-[10px] px-3.5 text-sm font-medium transition-colors",
                 on
-                  ? cn(activeClass, "border-transparent")
-                  : "border-border/60 text-muted-foreground hover:bg-muted",
+                  ? activeClass
+                  : "bg-foreground/[0.035] text-foreground/75 hover:bg-foreground/[0.07] hover:text-foreground",
               )}
             >
               {o.label}

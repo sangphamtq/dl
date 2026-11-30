@@ -23,6 +23,9 @@ export const REVIEW_STANCES = [
 
 const STANCE_VALUES: Set<string> = new Set(REVIEW_STANCES.map((s) => s.value));
 
+// Below this many reviews a ratio ("100% thấy đáng đi" from one person) misleads.
+export const MIN_REVIEWS = 3;
+
 export function isWorthGoing(stance: ReviewStance | null | undefined): boolean {
   return stance === "love" || stance === "worth";
 }

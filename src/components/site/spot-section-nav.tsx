@@ -30,26 +30,39 @@ export function SpotSectionNav({
   const communityItem = items.find((it) => it.icon === "community");
   const mapItem = items.find((it) => it.icon === "map");
 
+  const sectionKey = navItems
+    .filter((i) => !i.href)
+    .map((i) => i.id)
+    .join("|");
+  // Set while a tab click scrolls smoothly: the sections passed on the way must not
+  // repaint the active tab, or it hops through every one of them.
+  const lockRef = useRef(false);
+
   useEffect(() => {
-    if (currentId) return;
-    const els = navItems
-      .filter((i) => !i.href)
-      .map((i) => document.getElementById(i.id))
+    if (currentId || !sectionKey) return;
+    const ids = sectionKey.split("|");
+    const els = ids
+      .map((id) => document.getElementById(id))
       .filter((el): el is HTMLElement => el != null);
     if (els.length === 0) return;
 
+    // Entries only report elements whose state CHANGED, so keep the full set here.
+    const inBand = new Set<string>();
     const obs = new IntersectionObserver(
       (entries) => {
-        const visible = entries
-          .filter((e) => e.isIntersecting)
-          .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
-        if (visible[0]) setActive(visible[0].target.id);
+        for (const e of entries) {
+          if (e.isIntersecting) inBand.add(e.target.id);
+          else inBand.delete(e.target.id);
+        }
+        if (lockRef.current) return;
+        const first = ids.find((id) => inBand.has(id));
+        if (first) setActive(first);
       },
       { rootMargin: "-25% 0px -65% 0px", threshold: 0 },
     );
     els.forEach((el) => obs.observe(el));
     return () => obs.disconnect();
-  }, [navItems, currentId]);
+  }, [sectionKey, currentId]);
 
   useEffect(() => {
     const el = sentinelRef.current;
@@ -68,10 +81,20 @@ export function SpotSectionNav({
   function jump(e: React.MouseEvent, id: string) {
     e.preventDefault();
     const el = document.getElementById(id);
-    if (el) {
-      el.scrollIntoView({ behavior: "smooth", block: "start" });
-      setActive(id);
-    }
+    if (!el) return;
+    setActive(id);
+    lockRef.current = true;
+    let timer = 0;
+    const release = () => {
+      lockRef.current = false;
+      window.clearTimeout(timer);
+      window.removeEventListener("scrollend", release);
+    };
+    window.addEventListener("scrollend", release, { once: true });
+    // Fallback for browsers without `scrollend`, and for a click on the section
+    // already in view (no scroll happens, so no scrollend fires).
+    timer = window.setTimeout(release, 1200);
+    el.scrollIntoView({ behavior: "smooth", block: "start" });
   }
 
   const itemClass = (isActive: boolean) =>

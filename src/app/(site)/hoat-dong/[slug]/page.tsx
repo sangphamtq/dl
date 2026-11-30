@@ -351,7 +351,7 @@ export default async function ActivityPublicPage({
                 </div>
               )}
 
-              <ExtraFeesCard fees={extraFees} context="activity" />
+              <ExtraFeesCard fees={extraFees} />
 
               {activity.spotLinks.length > 0 && (
                 <div className="rounded-2xl border border-border/60 bg-card p-5">

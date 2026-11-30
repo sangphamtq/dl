@@ -4,16 +4,17 @@ import { useEffect, useState, useTransition } from "react";
 import { Loader2, MapPinCheckInside, MapPinPlus } from "@/components/icons";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
+import Image from "next/image";
+import { Dialog as DialogPrimitive } from "radix-ui";
 import {
   Dialog,
   DialogClose,
-  DialogContent,
   DialogDescription,
-  DialogFooter,
-  DialogHeader,
+  DialogOverlay,
+  DialogPortal,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { Button } from "@/components/ui/button";
+import { SHEET, SHEET_BTN_SOFT, SHEET_OVERLAY } from "@/lib/sheet-ui";
 import { LoginDrawer } from "@/components/site/login-drawer";
 import { toggleCheckIn } from "@/app/(site)/diem-den/check-in-actions";
 import { ReviewForm } from "@/components/site/place-reviews";
@@ -180,30 +181,52 @@ export function CheckInButton({
       )}
 
       <Dialog open={confirmOpen} onOpenChange={setConfirmOpen}>
-        <DialogContent className="sm:max-w-sm">
-          <DialogHeader>
-            <DialogTitle>Bỏ đánh dấu đã đến?</DialogTitle>
-            <DialogDescription>
+        <DialogPortal>
+          <DialogOverlay className={SHEET_OVERLAY} />
+          <DialogPrimitive.Content className={cn(SHEET, "max-w-sm p-6")}>
+            <div className="flex items-center gap-3">
+              <span className="relative size-12 shrink-0 overflow-hidden rounded-[10px] bg-muted">
+                {targetImage ? (
+                  <Image src={targetImage} alt="" fill sizes="48px" className="object-cover" />
+                ) : (
+                  <span className="grid size-full place-items-center text-muted-foreground">
+                    <MapPinCheckInside className="size-5" aria-hidden />
+                  </span>
+                )}
+              </span>
+              <span className="min-w-0">
+                <span className="flex items-center gap-1 text-xs font-medium text-primary-ink">
+                  <MapPinCheckInside className="size-3.5 shrink-0" aria-hidden />
+                  Bạn đã đến
+                </span>
+                <span className="mt-0.5 block truncate font-semibold">{targetName}</span>
+              </span>
+            </div>
+
+            <DialogTitle className="mt-5 text-lg font-semibold leading-snug">
+              Bỏ đánh dấu đã đến?
+            </DialogTitle>
+            <DialogDescription className="mt-1.5 text-sm leading-relaxed text-muted-foreground">
               {reviewable
-                ? `Bỏ đánh dấu đã đến ${targetName} sẽ ẩn đánh giá của bạn khỏi công khai (đánh dấu lại để hiện lại).`
-                : `Bỏ đánh dấu đã đến ${targetName}?`}
+                ? "Nơi này sẽ rời khỏi danh sách đã đến của bạn, và đánh giá của bạn sẽ tạm ẩn khỏi công khai. Đánh dấu lại để hiện lại."
+                : "Nơi này sẽ rời khỏi danh sách đã đến của bạn."}
             </DialogDescription>
-          </DialogHeader>
-          <DialogFooter>
-            <DialogClose asChild>
-              <Button variant="outline">Huỷ</Button>
-            </DialogClose>
-            <Button
-              onClick={() => {
-                setConfirmOpen(false);
-                doUncheck();
-              }}
-              className="bg-warm text-warm-foreground hover:bg-warm/90"
-            >
-              Bỏ đánh dấu
-            </Button>
-          </DialogFooter>
-        </DialogContent>
+
+            <div className="mt-6 grid grid-cols-2 gap-2">
+              <DialogClose className={SHEET_BTN_SOFT}>Giữ lại</DialogClose>
+              <button
+                type="button"
+                onClick={() => {
+                  setConfirmOpen(false);
+                  doUncheck();
+                }}
+                className="h-10 rounded-[10px] bg-warm px-4 text-sm font-medium text-warm-foreground transition-colors hover:bg-warm/90"
+              >
+                Bỏ đánh dấu
+              </button>
+            </div>
+          </DialogPrimitive.Content>
+        </DialogPortal>
       </Dialog>
 
       {!isAuthed && (

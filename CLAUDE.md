@@ -91,6 +91,14 @@ Cả `Spot` lẫn `Activity` đều có hai trường (`Json`, helper ở `lib/t
 - Giữ **đúng thứ tự biên tập nhập** (đó là thứ tự gặp trên thực địa).
 - **KHÔNG dựng "xe ôm bản địa" thành `Activity`** — không thoả cả ba tiêu chí trên.
 
+### `Spot.tips` · `Spot.notice` — cùng một khuôn, khác icon
+
+`notice` (lưu ý / cảnh báo) nhập **giống hệt `tips`**: ô nhiều dòng ngay dưới ô Kinh nghiệm trong CMS,
+**mỗi dòng một mục**, cắt bằng **`splitLines()`** (`lib/lines.ts`) cả lúc lưu lẫn lúc đọc. Trang công khai
+gộp hai danh sách vào mục **"Kinh nghiệm & lưu ý"**: kinh nghiệm dùng glyph `check` (xanh), lưu ý dùng
+`warn` (cam). Cột vẫn là `String?` (các dòng nối bằng `\n`) — không migration. ⚠️ Đừng quay lại hộp cảnh
+báo một khối: dữ liệu thật là cả đoạn văn dài, nhét vào một hộp viền cam thì không ai đọc.
+
 ## Đặc sản vs Quán ăn
 
 > ⚠️ **`Specialty` ĐANG TẮT**: hiển thị công khai đã gỡ, `/cms/specialties` khoá bằng cờ
@@ -161,6 +169,13 @@ Cả `Spot` lẫn `Activity` đều có hai trường (`Json`, helper ở `lib/t
 - **`Image`** và **`PostRef`** dùng **exclusive arc** (nhiều FK nullable, đúng MỘT được set;
   ràng buộc kiểm ở tầng app). `PostRef` **không gồm `transport`** (không có trang chi tiết).
 - `Post.content` lưu **chuỗi HTML** từ TipTap; đọc lại **phải qua `lib/sanitize.ts`**.
+- **Ảnh của điểm nhấn (`SpotHighlight.imageId`) CHỌN TỪ KHO ẢNH của chính địa điểm**, không chèn trong
+  rich text: một kho ảnh nuôi cả hero, trình xem ảnh lẫn điểm nhấn (bấm ảnh điểm nhấn mở đúng tấm đó
+  trong trình xem của hero). `body` đi qua **`cleanTextHtml()`** (bỏ `img`/`figure`) cả lúc lưu lẫn lúc
+  render; trình soạn thảo của điểm nhấn tắt nút chèn ảnh (`media={false}`). Ảnh phải thuộc
+  `Image.spotId` của địa điểm, `kind: "gallery"` — kiểm ở action. ⚠️ **Đừng làm ngược bằng
+  `Image.highlightId`**: `Image` là exclusive arc, ảnh thuộc điểm nhấn sẽ rời khỏi địa điểm và biến
+  khỏi hero.
 
 > ⚠️ **BẤT BIẾN — ảnh `kind: "menu"` KHÔNG BAO GIỜ `isCover = true`.** Nhờ vậy mọi truy vấn
 > `where: { isCover: true }` rải khắp dự án tự loại ảnh menu ra. Giữ ở ba nơi: route upload ·
@@ -323,9 +338,11 @@ Cột *Trước khi đi* (`place-decision.tsx`) cũng đã gỡ trước đó �
   view*  *N đã xác minh chính chủ*) — **đã gỡ ở CẢ BỐN mục, đừng thêm lại.** Mỗi mục giờ đi thẳng
   từ tiêu đề vào nội dung. Gỡ theo luôn: prop `facts` của ba component, ba truy vấn
   `activityFacts` · `foodFacts` · `stayFacts`, và `StatRow`/`Stat`/`N` trong `preview-tile.tsx`.
-  · **Các TAB CON thì vẫn giữ dải của mình** (`spot-section` · `activity-section` ·
-    `food-section` · `accommodation-section`, mỗi tab tự dựng `Stat` riêng) — ở đó luật cũ còn
+  · **Các TAB CON thì vẫn giữ dải của mình** (`activity-section` · `food-section` ·
+    `accommodation-section`, mỗi tab tự dựng `Stat` riêng) — ở đó luật cũ còn
     nguyên: **con số phải đếm trên TOÀN BỘ danh sách, không trên mấy mục đang hiện.**
+  · ⚠️ **Tab Địa điểm (`spot-section`) KHÔNG còn dải dữ kiện, thẻ cũng không còn `bestTime`/
+    `notice`** (biên tập yêu cầu) — tiêu đề đi thẳng vào chip lọc. Đừng thêm lại.
   · Đi cùng lần gỡ này: **số chỗ ở đã xác minh** biến khỏi tab tổng quan. Câu giải thích *"Đã xác
     minh = …"* và huy hiệu trên từng thẻ vẫn còn, nên thông điệp không mất.
   · **Thẻ địa điểm CHỈ CÒN TÊN** (ô lớn thêm một câu mô tả) — `bestTime`, loại địa điểm, huy
@@ -341,11 +358,16 @@ Cột *Trước khi đi* (`place-decision.tsx`) cũng đã gỡ trước đó �
 - **Mục đánh giá — `place-reviews.tsx` (dùng chung trang điểm đến và `/dia-diem/[slug]`)**: hai cột
   (tổng hợp bên trái dính khi cuộn · danh sách bên phải) ngăn bằng **MỘT vạch dọc, không đóng hộp**.
   Nền trang khác nhau (xám ở điểm đến, trắng ở địa điểm) nên tấm nền riêng chìm ở một trong hai
-  nơi; viền thì sai quy ước vì không phần nào là khối bấm được. Cột trái: điểm lớn (`--font-display`)
-  · sao · số đánh giá + **% thấy đáng đi** · nút **Viết đánh giá** (ở đây, không ở góc tiêu đề) ·
-  phân bố 5 mức (bấm để lọc) · *Điểm cộng* / *Cần lưu ý* (`warm-ink`) thành hai nhóm có nhãn.
+  nơi; viền thì sai quy ước vì không phần nào là khối bấm được. Cột trái **lấy KẾT LUẬN làm tâm
+  điểm**: số lớn là **% thấy đáng đi** ("Vivu-er thấy đáng đi"), điểm sao lùi xuống dòng phụ "★ 3,7
+  từ N đánh giá" · **MỘT thanh chia 5 đoạn** theo cảm nhận + chú giải 5 dòng (chấm màu · câu · số
+  lượt; bấm để lọc) · nút **Viết đánh giá** (ở đây, không ở góc tiêu đề) · *Điểm cộng* / *Cần lưu ý*
+  mỗi nhóm một dòng (nhãn màu xanh / cam bên trái, các mục nối ngang).
+  · ⚠️ **Dưới `MIN_REVIEWS` (3, `lib/review-meta.ts`) thì số lớn là ĐIỂM SAO**, không phải phần
+    trăm — "100% thấy đáng đi" tính từ một người là con số đánh lừa. Cùng ngưỡng với thẻ địa điểm.
   · Đã thử và BỎ (biên tập chọn quay lại khung hai cột): dải tổng hợp ngang ba cột + lưới đánh giá
-    hai cột.
+    hai cột; và bản "hiện đại" (12/2026): thẻ nền cho từng đánh giá, phân bố mỗi mức một dòng, viên
+    nền cho điểm cộng / lưu ý, bỏ vạch dọc.
   · **Mỗi thứ nói MỘT lần**: nhãn điểm cộng / lưu ý CHỈ ở cột tổng hợp (3 + 2 nổi nhất), **không
     lặp dưới từng đánh giá**; dòng phân bố chỉ in SỐ LƯỢT, không in thêm % (thanh màu đã cho tỉ lệ);
     mở sẵn **5** đánh giá.
@@ -354,7 +376,7 @@ Cột *Trước khi đi* (`place-decision.tsx`) cũng đã gỡ trước đó �
   (trường đó là câu văn, nhét vào huy hiệu góc ảnh thì vỡ). *Luật này còn hiệu lực cho các mục
   dùng `PhotoBadge` (trải nghiệm · ăn uống · lưu trú); riêng lưới địa điểm đã bỏ hết huy hiệu.*
 - ⚠️ **Ở TRANG ĐIỂM ĐẾN: không hover zoom ảnh, không gạch chân tên** (đã gỡ ở `preview-tile.tsx`,
-  `experience-preview.tsx`, `place-card.tsx` và thẻ lịch trình mẫu trong `page.tsx`). Dấu hiệu
+  `experience-preview.tsx`, `place-card.tsx`, `spot-section.tsx` (tab Địa điểm) và thẻ lịch trình mẫu trong `page.tsx`). Dấu hiệu
   bấm được duy nhất của các mục xem trước là **TÊN ĐỔI MÀU** (`group-hover:text-primary`); thẻ nào
   có viền thì viền đổi màu. Hai trang danh sách `/diem-den` và `/dia-diem` **vẫn giữ zoom** —
   đây là quyết định riêng cho trang điểm đến.

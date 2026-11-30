@@ -205,7 +205,7 @@ export default async function SpotDetailPage({
             className="mt-0.5 size-4 shrink-0 text-amber-600"
             aria-hidden
           />
-          <span>{spot.notice}</span>
+          <span className="whitespace-pre-line">{spot.notice}</span>
         </div>
       )}
 

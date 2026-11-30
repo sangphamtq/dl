@@ -1,14 +1,12 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { MessagesSquare, Ticket } from "@/components/icons";
+import { MessagesSquare } from "@/components/icons";
 import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
 import { Prisma } from "@/generated/prisma/client";
 import { ThreadType } from "@/generated/prisma/enums";
 import { cn } from "@/lib/utils";
 import { coverUrl } from "@/lib/place-image";
-import { ticketPriceLabel } from "@/lib/tickets";
-import { label, PRICE_LABELS, SPOT_CATEGORY_LABELS } from "@/lib/listing-labels";
 import { isThreadType, isThreadSort } from "@/lib/community";
 import { getFeed, getTrips } from "@/lib/community-feed";
 import { ablyEnabled, spotFeedChannel, placeFeedChannel } from "@/lib/ably";
@@ -18,7 +16,7 @@ import { getListingPeers } from "@/lib/peers";
 import { isStaffViewer } from "@/lib/preview";
 import { PeerBar } from "@/components/site/peer-bar";
 import { type HeroImage } from "@/components/site/place-hero-stack";
-import { SpotHero, type SpotQuickFact } from "@/components/site/spot-hero";
+import { SpotHero } from "@/components/site/spot-hero";
 import { SpotSectionNav } from "@/components/site/spot-section-nav";
 import { PostComposer } from "@/components/community/post-composer";
 import { PostCard } from "@/components/community/post-card";
@@ -68,7 +66,13 @@ export default async function SpotCommunityPage({
       bestTimeNote: true,
       gettingThere: true,
       tips: true,
-      place: { select: { slug: true, name: true } },
+      place: {
+        select: {
+          slug: true,
+          name: true,
+          parent: { select: { slug: true, name: true } },
+        },
+      },
       images: {
         orderBy: [{ isCover: "desc" }, { order: "asc" }],
         select: { url: true, alt: true, isCover: true },
@@ -151,16 +155,6 @@ export default async function SpotCommunityPage({
     heroImages.push({ url: coverUrl([], spot.slug, 1200, 800), alt: spot.name });
   }
   const videos = await resolveVideos(spot.videos);
-  const quickFacts: SpotQuickFact[] = [
-    {
-      icon: Ticket,
-      label: "Mức giá",
-      value:
-        ticketPriceLabel(spot.ticketFree, spot.ticketTiers) ??
-        label(PRICE_LABELS, spot.priceRange),
-      muted: false,
-    },
-  ].filter((f): f is SpotQuickFact => Boolean(f.value));
   const checkIn = { checked: !!checkInRow, isAuthed };
 
   const navItems = buildSpotNavItems(
@@ -221,10 +215,8 @@ export default async function SpotCommunityPage({
           tagline={spot.tagline}
           place={spot.place}
           checkInImage={coverUrl(spot.images, spot.slug, 96, 96)}
-          categoryLabel={label(SPOT_CATEGORY_LABELS, spot.category) || null}
           heroImages={heroImages}
           videos={videos}
-          quickFacts={quickFacts}
           checkIn={checkIn}
           visitors={visitors}
           reviewSummary={reviewSummary}

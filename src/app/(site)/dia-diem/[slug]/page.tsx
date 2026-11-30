@@ -3,17 +3,11 @@ import Image from "next/image";
 import { notFound } from "next/navigation";
 import {
   ChevronRight,
-  MapPin,
-  Phone,
-  Globe,
-  Ticket,
-  TriangleAlert,
-  Sparkles,
-  Check,
 } from "@/components/icons";
 import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
 import { cn } from "@/lib/utils";
+import { Glyph } from "@/components/site/glyphs";
 import { coverUrl } from "@/lib/place-image";
 import { getVisitors, resolveVideos } from "@/lib/place-meta";
 import { summarizeReviews } from "@/lib/review-meta";
@@ -35,19 +29,21 @@ import {
 import {
   SPOT_CATEGORY_LABELS,
   EATERY_CATEGORY_LABELS,
-  ACCOMMODATION_CATEGORY_LABELS,
-  PRICE_LABELS,
   label,
 } from "@/lib/listing-labels";
 import { type HeroImage } from "@/components/site/place-hero-stack";
 import { proseClass } from "@/lib/prose";
+import { cleanHtml, cleanTextHtml } from "@/lib/sanitize";
+import { splitLines } from "@/lib/lines";
+import { SpotHighlights, type HighlightItem } from "@/components/site/spot-highlights";
+import { SpotActivities, type SpotActivityItem } from "@/components/site/spot-activities";
 import { RelatedPosts } from "@/components/site/related-posts";
 import { ListingViewTracker } from "@/components/site/listing-view-tracker";
 import { isStaffViewer } from "@/lib/preview";
 import { ListingCard } from "@/components/site/listing-card";
 import { Rail } from "@/components/site/rail";
 import { SpotSectionNav } from "@/components/site/spot-section-nav";
-import { SpotHero, type SpotQuickFact } from "@/components/site/spot-hero";
+import { SpotHero } from "@/components/site/spot-hero";
 import { buildSpotNavItems } from "@/lib/spot-nav";
 import { PeerBar } from "@/components/site/peer-bar";
 import { ExtraFeesCard } from "@/components/site/extra-fees-card";
@@ -117,9 +113,8 @@ export default async function SpotPublicPage({
       tips: true,
       highlights: {
         orderBy: { order: "asc" },
-        select: { id: true, title: true, body: true },
+        select: { id: true, title: true, body: true, imageId: true },
       },
-      tags: true,
       provinceName: true,
       wardName: true,
       placeId: true,
@@ -127,6 +122,7 @@ export default async function SpotPublicPage({
         select: {
           slug: true,
           name: true,
+          parent: { select: { slug: true, name: true } },
           spots: {
             where: { ...pub, slug: { not: slug } },
             orderBy: [{ isFeatured: "desc" }, { order: "asc" }, { name: "asc" }],
@@ -136,27 +132,12 @@ export default async function SpotPublicPage({
               name: true,
               description: true,
               category: true,
-              tags: true,
               lat: true,
               lng: true,
               images: listingImages,
             },
           },
           eateries: {
-            where: pub,
-            orderBy: [{ isFeatured: "desc" }, { order: "asc" }, { name: "asc" }],
-            take: 12,
-            select: {
-              slug: true,
-              name: true,
-              description: true,
-              category: true,
-              lat: true,
-              lng: true,
-              images: listingImages,
-            },
-          },
-          accommodations: {
             where: pub,
             orderBy: [{ isFeatured: "desc" }, { order: "asc" }, { name: "asc" }],
             take: 12,
@@ -197,7 +178,7 @@ export default async function SpotPublicPage({
       },
       images: {
         orderBy: [{ isCover: "desc" }, { order: "asc" }],
-        select: { id: true, url: true, alt: true, isCover: true },
+        select: { id: true, url: true, alt: true, caption: true, credit: true, isCover: true },
       },
       videos: {
         orderBy: [{ order: "asc" }, { createdAt: "asc" }],
@@ -276,28 +257,43 @@ export default async function SpotPublicPage({
   const heroImages: HeroImage[] = spot.images.map((i) => ({
     url: i.url,
     alt: i.alt,
-    caption: null,
+    caption: i.caption,
+    credit: i.credit,
   }));
   if (heroImages.length === 0) {
     heroImages.push({ url: coverUrl([], spot.slug, 1200, 800), alt: spot.name });
   }
+  const highlightItems: HighlightItem[] = spot.highlights.map((h) => {
+    const at = h.imageId ? spot.images.findIndex((i) => i.id === h.imageId) : -1;
+    const html = h.body ? cleanTextHtml(h.body) : "";
+    return {
+      id: h.id,
+      title: h.title,
+      html: html || null,
+      imageIndex: at >= 0 ? at : null,
+    };
+  });
+  const notices = splitLines(spot.notice);
+  const gettingThereHtml = spot.gettingThere ? cleanHtml(spot.gettingThere) : "";
+  const activityItems: SpotActivityItem[] = spot.activityLinks.map((link) => {
+    const a = link.activity;
+    return {
+      slug: a.slug,
+      name: a.name,
+      body: link.blurb || a.description,
+      image: link.imageUrl || a.images[0]?.url || null,
+      imageAlt: link.imageAlt,
+      duration: a.durationText,
+      season: a.seasonText,
+      price: ticketPriceLabel(a.ticketFree, a.ticketTiers),
+    };
+  });
   const videos = await resolveVideos(spot.videos);
   const tiers = parseTicketTiers(spot.ticketTiers);
   const extraFees = parseExtraFees(spot.extraFees);
 
-  const quickFacts: SpotQuickFact[] = [
-    {
-      icon: Ticket,
-      label: "Mức giá",
-      value:
-        ticketPriceLabel(spot.ticketFree, spot.ticketTiers) ??
-        label(PRICE_LABELS, spot.priceRange),
-      muted: false,
-    },
-  ].filter((f): f is SpotQuickFact => Boolean(f.value));
 
   const hasMap = spot.lat != null && spot.lng != null;
-  const categoryLabel = label(SPOT_CATEGORY_LABELS, spot.category);
 
   const adminAddress = [spot.wardName, spot.provinceName]
     .filter(Boolean)
@@ -316,11 +312,10 @@ export default async function SpotPublicPage({
   const origin = { lat: spot.lat, lng: spot.lng };
   const preSpots = withDistance(spot.place.spots, origin, 8);
   const preEateries = withDistance(spot.place.eateries, origin, 8);
-  const preAcc = withDistance(spot.place.accommodations, origin, 8);
 
   let driving: Record<string, Ride> = {};
   if (origin.lat != null && origin.lng != null) {
-    const pts = uniqueCoords([...preSpots, ...preEateries, ...preAcc]);
+    const pts = uniqueCoords([...preSpots, ...preEateries]);
     if (pts.length > 0) {
       driving = await getDrivingDistances(
         { lat: origin.lat, lng: origin.lng },
@@ -331,17 +326,13 @@ export default async function SpotPublicPage({
 
   const nearbySpots = rankNearby(preSpots, driving, 6);
   const nearbyEateries = rankNearby(preEateries, driving, 6);
-  const accommodations = rankNearby(preAcc, driving, 6);
-  const hasNearby =
-    nearbySpots.length > 0 ||
-    nearbyEateries.length > 0 ||
-    accommodations.length > 0;
+  const hasNearby = nearbySpots.length > 0 || nearbyEateries.length > 0;
 
   const navItems = buildSpotNavItems(spot.slug, spot.place.slug, {
     hasIntro: !!(spot.description || introPost),
     hasHighlights: spot.highlights.length > 0,
     hasActivities: spot.activityLinks.length > 0,
-    hasExperience: spot.tips.length > 0 || !!spot.notice,
+    hasExperience: spot.tips.length > 0 || notices.length > 0,
     hasBestTime: !!spot.bestTimeNote,
     hasGettingThere: !!spot.gettingThere,
     hasNearby,
@@ -364,10 +355,8 @@ export default async function SpotPublicPage({
           tagline={spot.tagline}
           place={spot.place}
           checkInImage={coverUrl(spot.images, spot.slug, 96, 96)}
-          categoryLabel={categoryLabel || null}
           heroImages={heroImages}
           videos={videos}
-          quickFacts={quickFacts}
           checkIn={checkIn}
           visitors={visitors}
           reviewSummary={reviewSummary}
@@ -381,16 +370,16 @@ export default async function SpotPublicPage({
           <div className="grid grid-cols-1 gap-10 lg:grid-cols-[minmax(0,1fr)_288px] lg:gap-12">
             <div className="min-w-0 space-y-14">
               {(spot.description || introPost) && (
-                <section id="gioi-thieu" className="scroll-mt-32">
+                <section id="gioi-thieu" className="max-w-3xl scroll-mt-32">
                   {spot.description && (
-                    <p className="max-w-3xl whitespace-pre-line text-lg leading-8 text-foreground/90">
+                    <p className="whitespace-pre-line text-lg leading-8 text-foreground/90">
                       {spot.description}
                     </p>
                   )}
                   {introPost && (
                     <Link
                       href={`/blog/${introPost.slug}`}
-                      className="group mt-6 inline-flex items-center gap-3 rounded-xl border border-border/60 bg-card p-2 pr-4 text-sm transition-colors hover:border-primary/40 hover:bg-muted/40"
+                      className="group mt-6 inline-flex max-w-full items-center gap-3 rounded-xl border border-border/60 bg-card p-2 pr-4 text-sm transition-colors hover:border-primary/40 hover:bg-muted/40"
                     >
                       <span className="relative size-11 shrink-0 overflow-hidden rounded-lg bg-muted">
                         <Image
@@ -419,164 +408,77 @@ export default async function SpotPublicPage({
               )}
 
               {spot.highlights.length > 0 && (
-                <section id="diem-nhan" className="scroll-mt-32">
+                <section id="diem-nhan" className="max-w-3xl scroll-mt-32">
                   <h2 className="mb-6 text-xl font-bold tracking-tight sm:text-2xl">
                     Điểm nhấn
                   </h2>
-                  <div className="divide-y divide-border/60">
-                    {spot.highlights.map((h, i) => (
-                      <article
-                        key={h.id}
-                        className="flex gap-4 py-7 first:pt-0 last:pb-0 sm:gap-6"
-                      >
-                        <span
-                          aria-hidden
-                          className="mt-0.5 shrink-0 text-2xl font-bold leading-none tabular-nums text-primary/30 sm:text-3xl"
-                        >
-                          {String(i + 1).padStart(2, "0")}
-                        </span>
-                        <div className="min-w-0 flex-1">
-                          <h3 className="text-lg font-semibold tracking-tight sm:text-xl">
-                            {h.title}
-                          </h3>
-                          {h.body && (
-                            <div
-                              className={cn(proseClass, "mt-2")}
-                              dangerouslySetInnerHTML={{ __html: h.body }}
-                            />
-                          )}
-                        </div>
-                      </article>
-                    ))}
-                  </div>
+                  <SpotHighlights
+                    items={highlightItems}
+                    images={heroImages}
+                    proseClass={proseClass}
+                  />
                 </section>
               )}
 
-              {spot.activityLinks.length > 0 && (
-                <section id="hoat-dong" className="scroll-mt-32">
-                  <div className="mb-6 flex items-center gap-3">
-                    <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-primary/10 text-primary">
-                      <Sparkles className="size-5" aria-hidden />
-                    </span>
-                    <div>
-                      <h2 className="text-xl font-bold tracking-tight sm:text-2xl">
-                        Làm gì ở đây
-                      </h2>
-                      <p className="text-sm text-muted-foreground">
-                        {spot.activityLinks.length} hoạt động tại địa điểm này
-                      </p>
-                    </div>
-                  </div>
-                  <div className="space-y-7">
-                    {spot.activityLinks.map((link) => {
-                      const a = link.activity;
-                      const meta = [
-                        a.durationText,
-                        a.seasonText,
-                        ticketPriceLabel(a.ticketFree, a.ticketTiers),
-                      ]
-                        .filter(Boolean)
-                        .join(" · ");
-                      const body = link.blurb || a.description;
-                      const img =
-                        link.imageUrl || coverUrl(a.images, a.slug, 320, 240);
-                      return (
-                        <article
-                          key={a.slug}
-                          className="group flex gap-4 sm:gap-5"
-                        >
-                          <Link
-                            href={`/hoat-dong/${a.slug}`}
-                            className="relative aspect-[4/3] w-28 shrink-0 overflow-hidden rounded-xl bg-muted sm:w-40"
-                          >
-                            {/* eslint-disable-next-line @next/next/no-img-element */}
-                            <img
-                              src={img}
-                              alt={link.imageAlt ?? a.name}
-                              loading="lazy"
-                              className="absolute inset-0 size-full object-cover"
-                            />
-                          </Link>
-                          <div className="min-w-0 flex-1">
-                            <h3 className="text-lg font-semibold leading-snug tracking-tight">
-                              <Link
-                                href={`/hoat-dong/${a.slug}`}
-                                className="transition-colors hover:text-primary"
-                              >
-                                {a.name}
-                              </Link>
-                            </h3>
-                            {meta && (
-                              <p className="mt-1 text-sm text-muted-foreground">
-                                {meta}
-                              </p>
-                            )}
-                            {body && (
-                              <p className="mt-2 leading-relaxed text-foreground/80">
-                                {body}
-                              </p>
-                            )}
-                          </div>
-                        </article>
-                      );
-                    })}
-                  </div>
-                </section>
-              )}
-
-              {(spot.tips.length > 0 || spot.notice) && (
-                <section id="kinh-nghiem" className="scroll-mt-32">
-                  <h2 className="mb-4 text-xl font-bold tracking-tight sm:text-2xl">
-                    Kinh nghiệm &amp; mẹo
+              {activityItems.length > 0 && (
+                <section id="hoat-dong" className="max-w-3xl scroll-mt-32">
+                  <h2 className="mb-5 text-xl font-bold tracking-tight sm:text-2xl">
+                    Làm gì ở đây
                   </h2>
-                  {spot.notice && (
-                    <div className="mb-4 flex items-start gap-2.5 rounded-2xl border border-warm/40 bg-warm/[0.06] px-4 py-3 text-sm">
-                      <TriangleAlert
-                        className="mt-0.5 size-4 shrink-0 text-warm"
-                        aria-hidden
-                      />
-                      <span>
-                        <span className="font-medium text-warm">Lưu ý: </span>
-                        {spot.notice}
-                      </span>
-                    </div>
-                  )}
-                  {spot.tips.length > 0 && (
-                    <ul className="space-y-2.5">
-                      {spot.tips.map((t, i) => (
-                        <li key={i} className="flex gap-3">
-                          <span className="mt-0.5 grid size-5 shrink-0 place-items-center rounded-full bg-primary/10 text-primary">
-                            <Check className="size-3.5" aria-hidden />
-                          </span>
-                          <span className="leading-relaxed text-foreground/85">
-                            {t}
-                          </span>
-                        </li>
-                      ))}
-                    </ul>
-                  )}
+                  <SpotActivities items={activityItems} />
+                </section>
+              )}
+
+              {(spot.tips.length > 0 || notices.length > 0) && (
+                <section id="kinh-nghiem" className="max-w-3xl scroll-mt-32">
+                  <h2 className="mb-5 text-xl font-bold tracking-tight sm:text-2xl">
+                    Kinh nghiệm &amp; lưu ý
+                  </h2>
+                  <ul className="space-y-3.5">
+                    {spot.tips.map((t, i) => (
+                      <AdviceItem key={`t${i}`} tone="tip" text={t} />
+                    ))}
+                    {notices.map((t, i) => (
+                      <AdviceItem key={`n${i}`} tone="warn" text={t} />
+                    ))}
+                  </ul>
                 </section>
               )}
 
               {spot.bestTimeNote && (
-                <section id="khi-nao" className="scroll-mt-32">
-                  <h2 className="mb-4 text-xl font-bold tracking-tight sm:text-2xl">
+                <section id="khi-nao" className="max-w-3xl scroll-mt-32">
+                  <h2 className="mb-5 text-xl font-bold tracking-tight sm:text-2xl">
                     Khi nào đẹp nhất?
                   </h2>
-                  <p className="max-w-3xl whitespace-pre-line leading-relaxed text-foreground/85">
-                    {spot.bestTimeNote}
-                  </p>
+                  <div className="border-l-2 border-primary/40 pl-5">
+                    {spot.bestTime && (
+                      <p className="mb-3 inline-flex items-center gap-2 font-semibold text-primary-ink">
+                        <Glyph name="sunrise" className="size-[1.125rem] shrink-0 -translate-y-px" />
+                        {spot.bestTime}
+                      </p>
+                    )}
+                    <div className="space-y-3">
+                      {paragraphs(spot.bestTimeNote).map((p, i) => (
+                        <p
+                          key={i}
+                          className="whitespace-pre-line leading-relaxed text-foreground/85"
+                        >
+                          {p}
+                        </p>
+                      ))}
+                    </div>
+                  </div>
                 </section>
               )}
 
-              {spot.gettingThere && (
-                <section id="cach-den" className="scroll-mt-32">
+              {gettingThereHtml && (
+                <section id="cach-den" className="max-w-3xl scroll-mt-32">
                   <h2 className="mb-4 text-xl font-bold tracking-tight sm:text-2xl">
                     Cách đến
                   </h2>
                   <div
-                    className={cn(proseClass, "max-w-3xl")}
-                    dangerouslySetInnerHTML={{ __html: spot.gettingThere }}
+                    className={proseClass}
+                    dangerouslySetInnerHTML={{ __html: gettingThereHtml }}
                   />
                 </section>
               )}
@@ -586,7 +488,6 @@ export default async function SpotPublicPage({
             <aside className="space-y-6 lg:sticky lg:top-32 lg:self-start">
               <VisitCardD
                 openingHours={spot.openingHours}
-                bestTime={spot.bestTime}
                 ticketFree={spot.ticketFree}
                 tiers={tiers}
                 ticketInfo={spot.ticketInfo}
@@ -610,10 +511,7 @@ export default async function SpotPublicPage({
                   )}
                   {(spot.address || adminAddress) && (
                     <div className="flex gap-2.5 p-4">
-                      <MapPin
-                        className="mt-0.5 size-4 shrink-0 text-primary"
-                        aria-hidden
-                      />
+                      <Glyph name="pin" className="mt-0.5 size-4 shrink-0 text-primary" />
                       <div className="min-w-0 text-sm">
                         <p className="font-medium leading-snug">
                           {spot.address || adminAddress}
@@ -629,18 +527,6 @@ export default async function SpotPublicPage({
                 </div>
               )}
 
-              {spot.tags.length > 0 && (
-                <div className="flex flex-wrap gap-2">
-                  {spot.tags.map((t) => (
-                    <span
-                      key={t}
-                      className="rounded-full bg-muted px-3 py-1 text-xs text-muted-foreground"
-                    >
-                      #{t}
-                    </span>
-                  ))}
-                </div>
-              )}
             </aside>
           </div>
 
@@ -666,7 +552,7 @@ export default async function SpotPublicPage({
                         images={s.images}
                         subtitle={s.description}
                         tag={s.category ? label(SPOT_CATEGORY_LABELS, s.category) : null}
-                        meta={[rideLabel(s), s.tags[0]].filter(
+                        meta={[rideLabel(s)].filter(
                           (x): x is string => Boolean(x),
                         )}
                       />
@@ -701,31 +587,6 @@ export default async function SpotPublicPage({
                 </section>
               )}
 
-              {accommodations.length > 0 && (
-                <section>
-                  <SectionHead
-                    eyebrow="Lưu trú"
-                    title="Chỗ nghỉ gần đây"
-                    href={`/diem-den/${spot.place.slug}/luu-tru`}
-                  />
-                  <Rail itemClassName="basis-1/2 sm:basis-1/3 lg:basis-1/4">
-                    {accommodations.map((ac) => (
-                      <ListingCard
-                        key={ac.slug}
-                        href={`/luu-tru/${ac.slug}`}
-                        name={ac.name}
-                        slug={ac.slug}
-                        images={ac.images}
-                        subtitle={ac.description}
-                        tag={ac.category ? label(ACCOMMODATION_CATEGORY_LABELS, ac.category) : null}
-                        meta={[rideLabel(ac)].filter(
-                          (x): x is string => Boolean(x),
-                        )}
-                      />
-                    ))}
-                  </Rail>
-                </section>
-              )}
             </div>
           )}
         </div>
@@ -794,7 +655,6 @@ function SectionHead({
 
 type VisitProps = {
   openingHours: string | null;
-  bestTime: string | null;
   ticketFree: boolean;
   tiers: TicketTier[];
   ticketInfo: string | null;
@@ -802,6 +662,31 @@ type VisitProps = {
   phone: string | null;
   website: string | null;
 };
+
+function paragraphs(text: string): string[] {
+  return text
+    .split(/\n\s*\n/)
+    .map((p) => p.trim())
+    .filter(Boolean);
+}
+
+function AdviceItem({ tone, text }: { tone: "tip" | "warn"; text: string }) {
+  return (
+    <li className="flex gap-3">
+      <Glyph
+        name={tone === "tip" ? "check" : "warn"}
+        className={cn(
+          "mt-[3px] size-[1.125rem] shrink-0",
+          tone === "tip" ? "text-primary" : "text-warm",
+        )}
+      />
+      <span className="leading-relaxed text-foreground/85">
+        {tone === "warn" && <span className="sr-only">Lưu ý: </span>}
+        {text}
+      </span>
+    </li>
+  );
+}
 
 function ContactRows({
   phone,
@@ -822,10 +707,7 @@ function ContactRows({
           href={`tel:${phone.replace(/\s+/g, "")}`}
           className="flex items-center gap-2.5 rounded-lg px-2 py-2.5 font-medium transition-colors hover:bg-muted/60 hover:text-primary"
         >
-          <Phone
-            className="size-4 shrink-0 text-muted-foreground"
-            aria-hidden
-          />
+          <Glyph name="phone" className="size-4 shrink-0 text-muted-foreground" />
           {phone}
         </a>
       )}
@@ -836,10 +718,7 @@ function ContactRows({
           rel="noopener noreferrer"
           className="flex items-center gap-2.5 rounded-lg px-2 py-2.5 font-medium transition-colors hover:bg-muted/60 hover:text-primary"
         >
-          <Globe
-            className="size-4 shrink-0 text-muted-foreground"
-            aria-hidden
-          />
+          <Glyph name="globe" className="size-4 shrink-0 text-muted-foreground" />
           <span className="truncate">{webLabel}</span>
         </a>
       )}
@@ -870,10 +749,17 @@ function TierList({
   return (
     <dl className="space-y-1.5 text-sm">
       {tiers.map((t, i) => (
-        <div key={i} className="flex items-baseline justify-between gap-3">
-          <dt className="text-muted-foreground">
-            {t.label}
-            {t.note && <span className="ml-1 text-xs">({t.note})</span>}
+        <div key={i} className="flex items-center justify-between gap-3">
+          <dt className="flex min-w-0 items-center gap-2 text-muted-foreground">
+            {i === 0 ? (
+              <Glyph name="ticket" className="size-4 shrink-0 -translate-y-px" />
+            ) : (
+              <span aria-hidden className="size-4 shrink-0" />
+            )}
+            <span>
+              {t.label}
+              {t.note && <span className="ml-1 text-xs">({t.note})</span>}
+            </span>
           </dt>
           <dd
             className={cn(
@@ -891,7 +777,6 @@ function TierList({
 
 function VisitCardD({
   openingHours,
-  bestTime,
   ticketFree,
   tiers,
   ticketInfo,
@@ -904,8 +789,9 @@ function VisitCardD({
   return (
     <div className="overflow-hidden rounded-2xl border border-border/60 bg-card">
       <div className="space-y-3 p-5">
-        <div className="flex items-baseline justify-between gap-3">
-          <span className="shrink-0 text-sm text-muted-foreground">
+        <div className="flex items-center justify-between gap-3">
+          <span className="inline-flex shrink-0 items-center gap-2 text-sm text-muted-foreground">
+            <Glyph name="clock" className="size-4 shrink-0 -translate-y-px" />
             Mở cửa
           </span>
           <span
@@ -914,20 +800,7 @@ function VisitCardD({
               !openingHours && "font-medium text-muted-foreground",
             )}
           >
-            {openingHours || "Tự do, cả ngày"}
-          </span>
-        </div>
-        <div className="flex items-baseline justify-between gap-3">
-          <span className="shrink-0 text-sm text-muted-foreground">
-            Thời điểm đẹp
-          </span>
-          <span
-            className={cn(
-              "text-right text-sm font-semibold",
-              !bestTime && "font-medium text-muted-foreground",
-            )}
-          >
-            {bestTime || "Quanh năm"}
+            {openingHours || "Cả ngày"}
           </span>
         </div>
       </div>
@@ -946,7 +819,8 @@ function VisitCardD({
           </div>
           <div className="p-5 pt-1">
             {ticketFree ? (
-              <p className="text-lg font-bold tracking-tight text-primary">
+              <p className="flex items-center gap-2 text-lg font-bold tracking-tight text-primary">
+                <Glyph name="ticket" className="size-4 shrink-0 text-muted-foreground" />
                 Miễn phí
               </p>
             ) : tiers.length > 0 ? (

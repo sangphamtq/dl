@@ -276,19 +276,19 @@ model User {
   notifications      Notification[] @relation("NotifRecipient") // thông báo nhận
   notificationsActed Notification[] @relation("NotifActor") // thông báo do mình gây ra
 
-  checkIns        CheckIn[] // các điểm đến/tỉnh đã đánh dấu "đã đến"
-  reviews         Review[] // đánh giá điểm đến đã viết
-  trips           Trip[] // lịch trình chuyến đi (kể cả lịch trình mẫu nếu là editor)
-  tripMemberships TripMember[] // chuyến của người khác mà mình được mời cùng sửa
-  tripNotes       TripNote[]   @relation("TripNoteAuthor")
-  tripPackItems   TripPackItem[] @relation("TripPackAssignee")
-  tripPackChecks  TripPackCheck[] @relation("TripPackChecker")
-  tripExpensesPaid TripExpense[] @relation("TripExpensePayer")
-  tripFundsKept    Trip[]        @relation("TripFundKeeper")
-  tripExpensesCreated TripExpense[] @relation("TripExpenseCreator")
-  tripExpensesEdited  TripExpense[] @relation("TripExpenseEditor")
-  tripExpensesDeleted TripExpense[] @relation("TripExpenseDeleter")
-  tripExpenseShares TripExpenseShare[] @relation("TripExpenseSharer")
+  checkIns            CheckIn[] // các điểm đến/tỉnh đã đánh dấu "đã đến"
+  reviews             Review[] // đánh giá điểm đến đã viết
+  trips               Trip[] // lịch trình chuyến đi (kể cả lịch trình mẫu nếu là editor)
+  tripMemberships     TripMember[] // chuyến của người khác mà mình được mời cùng sửa
+  tripNotes           TripNote[]         @relation("TripNoteAuthor")
+  tripPackItems       TripPackItem[]     @relation("TripPackAssignee")
+  tripPackChecks      TripPackCheck[]    @relation("TripPackChecker")
+  tripExpensesPaid    TripExpense[]      @relation("TripExpensePayer")
+  tripFundsKept       Trip[]             @relation("TripFundKeeper")
+  tripExpensesCreated TripExpense[]      @relation("TripExpenseCreator")
+  tripExpensesEdited  TripExpense[]      @relation("TripExpenseEditor")
+  tripExpensesDeleted TripExpense[]      @relation("TripExpenseDeleter")
+  tripExpenseShares   TripExpenseShare[] @relation("TripExpenseSharer")
 
   saleProfile   SaleProfile?  @relation("SaleOwner") // hồ sơ CTV (nếu có) — đăng ký làm người bán
   salesReviewed SaleProfile[] @relation("SaleReviewer") // hồ sơ CTV mình đã duyệt (staff)
@@ -639,12 +639,18 @@ model SpotHighlight {
   spot   Spot    @relation(fields: [spotId], references: [id], onDelete: Cascade)
   order  Int     @default(0)
   title  String
-  body   String? // mô tả ngắn (rich text HTML)
+  body   String? // mô tả ngắn (rich text HTML, không chứa ảnh — ảnh chọn qua imageId)
+
+  // Ảnh chọn từ CHÍNH kho ảnh của địa điểm (Image.spotId = spotId, kind gallery) —
+  // kiểm ở tầng app. Xoá ảnh khỏi kho thì điểm nhấn tự rơi về dạng chữ.
+  imageId String?
+  image   Image?  @relation(fields: [imageId], references: [id], onDelete: SetNull)
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
   @@index([spotId])
+  @@index([imageId])
 }
 
 model Specialty {
@@ -868,6 +874,8 @@ model Image {
   thread          Thread?        @relation(fields: [threadId], references: [id], onDelete: Cascade)
   tripId          String?
   trip            Trip?          @relation(fields: [tripId], references: [id], onDelete: Cascade)
+
+  spotHighlights SpotHighlight[]
 
   createdAt DateTime @default(now())
 
@@ -1245,14 +1253,14 @@ model Trip {
   ownerId String
   owner   User   @relation(fields: [ownerId], references: [id], onDelete: Cascade)
 
-  title     String
-  summary   String? // 1 câu — card + SEO (chủ yếu cho lịch trình mẫu)
-  startDate DateTime? @db.Date // null = chuyến chưa định ngày
-  partySize Int? // số người — CHỈ hiển thị, không dùng để tính tiền
+  title      String
+  summary    String? // 1 câu — card + SEO (chủ yếu cho lịch trình mẫu)
+  startDate  DateTime? @db.Date // null = chuyến chưa định ngày
+  partySize  Int? // số người — CHỈ hiển thị, không dùng để tính tiền
   // Tự tính chặng lái giữa các nơi (OSRM, rơi về đường chim bay) và cộng vào giờ.
   // Tắt ⇒ giờ đến = giờ rời mục trước, không chặng, không cảnh báo chặng dài.
   // Theo CHUYẾN, không theo người xem: nó đổi giờ của cả lịch trình.
-  autoTravel Boolean @default(true)
+  autoTravel Boolean   @default(true)
 
   // Chia sẻ: shareId sinh khi bật chia sẻ (null = chưa từng bật).
   shareId    String?        @unique
@@ -1271,18 +1279,18 @@ model Trip {
   // "hiện tại chưa cần"); cột giữ lại cho lúc bật lại, `cloneTrip` vẫn chép.
   originName String?
 
-  days    TripDay[]
-  items   TripItem[]
-  images  Image[] // ảnh bìa (template)
-  members TripMember[]
-  invites TripInvite[]
-  notes    TripNote[]
-  packing  TripPackItem[]
-  expenses TripExpense[]
+  days         TripDay[]
+  items        TripItem[]
+  images       Image[] // ảnh bìa (template)
+  members      TripMember[]
+  invites      TripInvite[]
+  notes        TripNote[]
+  packing      TripPackItem[]
+  expenses     TripExpense[]
   // Người GIỮ quỹ chung (tiền mặt nằm ở người này). null ⇒ chủ chuyến. Số dư của quỹ được gộp vào
   // người giữ khi tính "ai trả ai" — xem `balances()` ở lib/trip-money.ts.
   fundKeeperId String?
-  fundKeeper   User?   @relation("TripFundKeeper", fields: [fundKeeperId], references: [id], onDelete: SetNull)
+  fundKeeper   User?          @relation("TripFundKeeper", fields: [fundKeeperId], references: [id], onDelete: SetNull)
 
   // Khoá lạc quan cho THAO TÁC THEO VỊ TRÍ. `moveItem` đánh số lại cả một vùng
   // chứa, nên hai người cùng kéo trong một ngày sẽ ghi đè nhau LẶNG LẼ: người
@@ -1435,9 +1443,9 @@ model TripExpense {
   amount Int
 
   // `contribution` = một lần GÓP QUỸ chung: `paidById` là người góp, không có `shares`.
-  kind TripExpenseKind @default(expense)
+  kind     TripExpenseKind @default(expense)
   // Khoản chi TRẢ BẰNG QUỸ chung (không ai ứng tiền riêng) — `paidById` bỏ trống.
-  fromFund Boolean @default(false)
+  fromFund Boolean         @default(false)
 
   // LÚC CHI — khác `createdAt` (lúc GHI): có khoản ghi ngay khi trả, có khoản về nhà mới ghi lại.
   // `spentOn` là NGÀY theo giờ Việt Nam; `spentMin` là phút trong ngày, null = không nhớ giờ.
@@ -1587,22 +1595,22 @@ model TripItem {
   activity        Activity?      @relation(fields: [activityId], references: [id], onDelete: Cascade)
 
   // …hoặc mục TỰ NHẬP (chuyến bay, nhà người quen — thứ site không có).
-  customTitle String?
-  customLat   Float?
-  customLng   Float?
+  customTitle   String?
+  customLat     Float?
+  customLng     Float?
   // Mục tự thêm là một NƠI (hàng "Ở đâu") dù không có toạ độ — "Nhà bạn Minh". false + không
   // toạ độ = một VIỆC tại nơi phía trước ("Chờ người"). Xem isTask() ở lib/trip-time.ts.
-  customPlace Boolean @default(false)
+  customPlace   Boolean          @default(false)
   // Địa chỉ gõ tay của mục tự thêm (chỉ là chữ — chưa geocode). Từ khi gộp "nơi / việc" tự thêm thành MỘT kiểu mục:
   // có địa chỉ ⇒ `customPlace = true` (một NƠI, lấy số mốc), không có ⇒ một việc. Ghi ở `addCustomStop`/`updateItem`.
   customAddress String?
   // MỤC ĐẶC BIỆT (chỉ mục tự thêm): đổi cách hiện + thời lượng mặc định, KHÔNG đổi luật nơi/việc (vẫn theo địa chỉ).
   // `transport` tính theo THỜI LƯỢNG (không neo giờ vé) và cắt chuỗi chặng: không vẽ chặng tới/ra khỏi nó.
-  special     TripItemSpecial?
-  travelMode  TravelMode? // chỉ `transport`
-  travelFrom  String?
-  travelTo    String?
-  bookingCode String? // mã chuyến / mã đặt chỗ — KHÔNG phải số tài khoản (xem §Nơi lưu trú)
+  special       TripItemSpecial?
+  travelMode    TravelMode? // chỉ `transport`
+  travelFrom    String?
+  travelTo      String?
+  bookingCode   String? // mã chuyến / mã đặt chỗ — KHÔNG phải số tài khoản (xem §Nơi lưu trú)
 
   createdAt DateTime @default(now())
 
