@@ -23,6 +23,7 @@ import { Pagination } from "@/components/pagination";
 import { PostStats } from "@/components/blog/post-stats";
 import { SortSelect } from "@/components/blog/sort-select";
 import { RiseInView } from "@/components/site/reveal";
+import { BreadcrumbTrail } from "@/components/site/breadcrumb-trail";
 
 export const metadata = {
   title: "Cẩm nang du lịch",
@@ -221,15 +222,7 @@ export default async function BlogPage({
 
       <main className="flex-1">
         <div className="mx-auto max-w-7xl px-4 sm:px-6">
-          <nav className={cn(MICRO, "flex items-center pt-6 text-muted-foreground")}>
-            <Link href="/" className="transition-colors hover:text-primary">
-              Trang chủ
-            </Link>
-            <span className="mx-2 text-border" aria-hidden>
-              /
-            </span>
-            <span className="text-foreground">Cẩm nang</span>
-          </nav>
+          <BreadcrumbTrail current="Cẩm nang" className="pt-6" />
 
           <section className="mt-5 max-w-3xl">
             <h1 className="text-balance font-[family-name:var(--font-display)] text-[clamp(1.75rem,4.4vw,3.25rem)] font-normal uppercase leading-[1.15] tracking-[0.1em] sm:tracking-[0.14em]">

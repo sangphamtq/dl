@@ -5,9 +5,8 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import Image from "next/image";
 import Link from "next/link";
 import { cn } from "@/lib/utils";
-import { Glyph, type GlyphName } from "@/components/site/glyphs";
+import { Glyph } from "@/components/site/glyphs";
 import { FilterChip } from "@/components/site/listing-filter";
-import { compositionLine, countByLabel } from "@/lib/listing-summary";
 import { coverUrl } from "@/lib/place-image";
 import { R_BADGE, R_CARD, R_CTRL } from "@/lib/radius";
 import {
@@ -18,7 +17,6 @@ import {
 } from "@/lib/listing-labels";
 import {
   formatMinutes,
-  hoursSpan,
   openingStatus,
   parseOpeningHours,
   vietnamMinutesNow,
@@ -100,26 +98,6 @@ export function FoodSection({
     }).length;
   }, [eateries, hours, now]);
 
-  const composition = useMemo(
-    () =>
-      compositionLine(
-        countByLabel(
-          eateries.map((e) => label(EATERY_CATEGORY_LABELS, e.category)),
-        ),
-        eateries.length,
-      ),
-    [eateries],
-  );
-  const noticed = useMemo(
-    () => eateries.filter((e) => e.notice).length,
-    [eateries],
-  );
-
-  const span = useMemo(
-    () => hoursSpan(eateries.map((e) => e.openingHours)),
-    [eateries],
-  );
-
   const list = eateries.filter((e) => {
     if (meal !== "all" && !e.meals.includes(meal)) return false;
     if (cat !== "all" && e.category !== cat) return false;
@@ -167,49 +145,11 @@ export function FoodSection({
 
   return (
     <div>
-      <header>
-        <h2 className="text-3xl font-bold tracking-tight sm:text-4xl">
-          Ăn uống ở {placeName}
-        </h2>
-        <div className="mt-3.5 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-muted-foreground">
-          <Stat glyph="bowl">
-            {composition ?? (
-              <>
-                <b className="font-semibold text-foreground">
-                  {eateries.length}
-                </b>{" "}
-                quán
-              </>
-            )}
-          </Stat>
-          {withView > 0 && (
-            <Stat glyph="eye">
-              <b className="font-semibold text-foreground">{withView}</b> chỗ ngồi
-              có view
-            </Stat>
-          )}
-          {span && (
-            <Stat glyph="clock">
-              mở từ{" "}
-              <b className="font-semibold text-foreground">
-                {formatMinutes(span.earliest)}
-              </b>{" "}
-              đến{" "}
-              <b className="font-semibold text-foreground">
-                {formatMinutes(span.latest)}
-              </b>
-            </Stat>
-          )}
-          {noticed > 0 && (
-            <Stat glyph="warn">
-              <b className="font-semibold text-foreground">{noticed}</b> quán có
-              lưu ý
-            </Stat>
-          )}
-        </div>
-      </header>
+      <h2 className="text-3xl font-bold tracking-tight text-balance sm:text-4xl">
+        Ăn uống ở {placeName}
+      </h2>
 
-      <div className="sticky top-12 z-30 -mx-4 mt-8 border-b border-border/60 bg-background/90 px-4 backdrop-blur-lg sm:-mx-6 sm:px-6 lg:top-28">
+      <div className="sticky top-12 z-30 -mx-4 mt-3 border-b sm:mt-4 border-border/60 bg-background/90 px-4 backdrop-blur-lg sm:-mx-6 sm:px-6 lg:top-28">
         <div className="hide-scrollbar flex items-center gap-2 overflow-x-auto py-3">
           <FilterChip
             active={openOnly}
@@ -379,23 +319,6 @@ export function FoodSection({
   );
 }
 
-function Stat({
-  glyph,
-  children,
-}: {
-  glyph: GlyphName;
-  children: React.ReactNode;
-}) {
-  return (
-    <span className="inline-flex items-center gap-1.5">
-      <Glyph
-        name={glyph}
-        className="size-[1.05rem] shrink-0 text-muted-foreground/70"
-      />
-      {children}
-    </span>
-  );
-}
 
 function EateryCard({
   eatery: e,

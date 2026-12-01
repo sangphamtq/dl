@@ -4,6 +4,7 @@ import { Search, MapPin } from "@/components/icons";
 import { searchAll, featuredDestinations } from "@/lib/search";
 import { SearchResults } from "@/components/site/search-results";
 import { R_CARD, R_CTRL } from "@/lib/radius";
+import { BreadcrumbTrail } from "@/components/site/breadcrumb-trail";
 
 export const metadata = { title: "Tìm kiếm" };
 
@@ -22,6 +23,7 @@ export default async function SearchPage({
 
       <main className="flex-1">
         <div className="mx-auto max-w-4xl px-4 py-8 sm:px-6 sm:py-12">
+          <BreadcrumbTrail current="Tìm kiếm" className="mb-5" />
           <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">
             Tìm kiếm
           </h1>

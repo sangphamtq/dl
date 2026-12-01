@@ -12,6 +12,7 @@ import { SORTS, type SortKey } from "@/lib/spot-sort";
 import { SpotCard, type SpotItem } from "@/components/site/spot-card";
 import type { Prisma } from "@/generated/prisma/client";
 import { SpotCategory } from "@/generated/prisma/enums";
+import { BreadcrumbTrail } from "@/components/site/breadcrumb-trail";
 
 const pub = { status: "published" as const };
 
@@ -153,6 +154,7 @@ export default async function DiaDiemPage({
           />
 
           <div className="relative mx-auto flex min-h-[clamp(15rem,22vw,18.5rem)] max-w-7xl flex-col items-center justify-center px-4 py-12 text-center sm:px-6 lg:min-h-[clamp(19rem,26vw,22.5rem)] lg:pb-12 lg:pt-[7rem]">
+            <BreadcrumbTrail tone="onDark" current="Địa điểm" className="mb-5 justify-center" />
             <Curtain>
               <h1 className="font-[family-name:var(--font-display)] text-[clamp(2.5rem,7.5vw,5.5rem)] font-normal uppercase leading-[1.15] tracking-[0.12em] text-white [text-shadow:0_2px_40px_rgba(0,0,0,0.62)] sm:tracking-[0.18em]">
                 Địa điểm

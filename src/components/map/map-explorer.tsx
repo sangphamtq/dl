@@ -9,7 +9,6 @@ import {
   Utensils,
   BedDouble,
   Loader2,
-  ChevronLeft,
   Map as MapIcon,
   List as ListIcon,
   ArrowRight,
@@ -29,6 +28,7 @@ import {
   PRICE_LABELS,
   label,
 } from "@/lib/listing-labels";
+import { BreadcrumbTrail } from "@/components/site/breadcrumb-trail";
 
 const DestinationMapInner = dynamic(
   () => import("@/components/map/destination-map-inner"),
@@ -61,10 +61,12 @@ const CATEGORY_LABELS: Record<GeoType, Record<string, string>> = {
 export function MapExplorer({
   points,
   placeName,
+  parent,
   placeSlug,
 }: {
   points: GeoPoint[];
   placeName: string;
+  parent?: { slug: string; name: string } | null;
   placeSlug: string;
 }) {
   const present = useMemo(() => {
@@ -246,13 +248,14 @@ export function MapExplorer({
         )}
       >
         <div className="border-b border-border/60 p-4">
-          <Link
-            href={`/diem-den/${placeSlug}`}
-            className="inline-flex items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground"
-          >
-            <ChevronLeft className="size-4" aria-hidden />
-            {placeName}
-          </Link>
+          <BreadcrumbTrail
+            trail={[
+              { href: "/diem-den", label: "Điểm đến" },
+              ...(parent ? [{ href: `/diem-den/${parent.slug}`, label: parent.name }] : []),
+              { href: `/diem-den/${placeSlug}`, label: placeName },
+            ]}
+            current="Bản đồ"
+          />
           <h1 className="mt-2 text-xl font-bold tracking-tight">
             Bản đồ {placeName}
           </h1>

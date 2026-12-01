@@ -3,6 +3,7 @@ import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
 import { DaDenBoard } from "@/components/account/da-den-board";
 import { parseMapCardOptions } from "@/lib/map-card";
+import { BreadcrumbTrail } from "@/components/site/breadcrumb-trail";
 
 export const metadata = { title: "Nơi đã đến" };
 
@@ -36,7 +37,7 @@ export default async function DaDenPage() {
     <div className="flex flex-1 flex-col">
       <main className="flex-1">
         <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 sm:py-14">
-
+          <BreadcrumbTrail current="Nơi đã đến" className="mb-6" />
           <DaDenBoard
             initialVisited={initialVisited}
             initialOptions={options}

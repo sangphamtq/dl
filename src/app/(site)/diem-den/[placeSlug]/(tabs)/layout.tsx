@@ -2,6 +2,7 @@ import { notFound } from "next/navigation";
 import { getPlaceHero, getPlaceCounts, buildPlaceTabs } from "@/lib/place-meta";
 import { isStaffViewer } from "@/lib/preview";
 import { PlaceTabs } from "@/components/site/place-tabs";
+import { BreadcrumbTrail } from "@/components/site/breadcrumb-trail";
 
 export default async function PlaceTabsLayout({
   children,
@@ -26,14 +27,18 @@ export default async function PlaceTabsLayout({
   return (
     <div className="flex flex-1 flex-col">
       <main className="flex-1">
-        <PlaceTabs
-          items={buildPlaceTabs(place.slug, counts)}
-          place={{
-            slug: place.slug,
-            name: place.name,
-            image: heroData.heroImages[0]?.url ?? null,
-          }}
-        />
+        <div className="mx-auto max-w-7xl px-4 pb-3 pt-5 sm:px-6">
+          <BreadcrumbTrail
+            trail={[
+              { href: "/diem-den", label: "Điểm đến" },
+              ...(place.parent
+                ? [{ href: `/diem-den/${place.parent.slug}`, label: place.parent.name }]
+                : []),
+              { href: `/diem-den/${place.slug}`, label: place.name },
+            ]}
+          />
+        </div>
+        <PlaceTabs items={buildPlaceTabs(place.slug, counts)} />
         {children}
       </main>
     </div>

@@ -1,12 +1,11 @@
-import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ChevronRight } from "@/components/icons";
 import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
 import { getThread } from "@/lib/community-feed";
 import { ablyEnabled } from "@/lib/ably";
 import { PostCard } from "@/components/community/post-card";
 import { notFoundMetadata } from "@/lib/metadata";
+import { BreadcrumbTrail } from "@/components/site/breadcrumb-trail";
 
 export async function generateMetadata({
   params,
@@ -43,17 +42,11 @@ export default async function ThreadPermalinkPage({
 
       <main className="flex-1">
         <div className="mx-auto max-w-2xl px-4 py-8 sm:px-6 sm:py-10">
-          <nav className="mb-5 flex flex-wrap items-center gap-1.5 text-sm text-muted-foreground">
-            <Link href="/" className="hover:text-foreground">
-              Trang chủ
-            </Link>
-            <ChevronRight className="size-3.5" aria-hidden />
-            <Link href="/cong-dong" className="hover:text-foreground">
-              Cộng đồng
-            </Link>
-            <ChevronRight className="size-3.5" aria-hidden />
-            <span className="text-foreground/70">Bài viết</span>
-          </nav>
+          <BreadcrumbTrail
+            trail={[{ href: "/cong-dong", label: "Cộng đồng" }]}
+            current="Bài viết"
+            className="mb-5"
+          />
 
           <PostCard
             post={post}

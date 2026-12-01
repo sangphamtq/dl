@@ -14,6 +14,7 @@ import { prisma } from "@/lib/prisma";
 import { cn } from "@/lib/utils";
 import { buttonVariants } from "@/components/ui/button";
 import { SALE_SERVICES, saleServiceLabel, isSaleService } from "@/lib/sale";
+import { BreadcrumbTrail } from "@/components/site/breadcrumb-trail";
 
 export const metadata = {
   title: "Cộng tác viên du lịch đã xác minh",
@@ -82,6 +83,7 @@ export default async function SaleDirectoryPage({
       <main className="flex-1">
         <section className="border-b border-border/60 bg-gradient-to-b from-accent/40 to-background">
           <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-14">
+            <BreadcrumbTrail current="Cộng tác viên" className="mb-5" />
             <p className="flex items-center gap-2 text-sm font-semibold text-primary">
               <BadgeCheck className="size-5" aria-hidden />
               Danh bạ đã xác minh

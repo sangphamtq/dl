@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { LucideIcon } from "@/components/icons";
 import { buttonVariants } from "@/components/ui/button";
+import { BreadcrumbTrail } from "@/components/site/breadcrumb-trail";
 import { cn } from "@/lib/utils";
 
 export function ComingSoon({
@@ -14,6 +15,9 @@ export function ComingSoon({
 }) {
   return (
     <main className="relative flex flex-1 items-center justify-center overflow-hidden bg-gradient-to-b from-sky-100/70 via-sky-50/40 to-background dark:from-muted/30 dark:via-muted/10">
+      <div className="absolute inset-x-0 top-0 mx-auto max-w-7xl px-4 pt-6 sm:px-6">
+        <BreadcrumbTrail current={title} />
+      </div>
       <div
         aria-hidden
         className="pointer-events-none absolute -right-40 top-0 -z-10 size-[36rem] rounded-full border border-primary/10 [mask-image:radial-gradient(circle,black,transparent_70%)]"

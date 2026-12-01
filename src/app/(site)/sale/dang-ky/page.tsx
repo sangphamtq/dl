@@ -3,6 +3,7 @@ import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
 import { SaleRegisterForm } from "./sale-form";
 import type { ComboboxOption } from "@/components/ui/combobox";
+import { BreadcrumbTrail } from "@/components/site/breadcrumb-trail";
 
 export const metadata = {
   title: "Đăng ký làm CTV",
@@ -56,6 +57,11 @@ export default async function SaleRegisterPage() {
   return (
     <div className="flex flex-1 flex-col">
       <main className="mx-auto w-full max-w-2xl flex-1 px-4 py-10 sm:px-6">
+        <BreadcrumbTrail
+          trail={[{ href: "/sale", label: "Cộng tác viên" }]}
+          current="Đăng ký"
+          className="mb-5"
+        />
         <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">
           Đăng ký làm cộng tác viên
         </h1>

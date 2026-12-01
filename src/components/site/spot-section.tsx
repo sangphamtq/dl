@@ -4,6 +4,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { Glyph } from "@/components/site/glyphs";
 import {
+  CHIP_ROW_IN_BAR,
   CatChipRow,
   EmptyFilter,
   ViewToggle,
@@ -61,7 +62,7 @@ export function SpotSection({
           effective={effective}
           total={spots.length}
           onChoose={chooseCat}
-          className="mt-0 mr-0 min-w-0 flex-1 pr-6 [mask-image:linear-gradient(to_right,#000_calc(100%-2rem),transparent)] sm:pr-0 sm:[mask-image:none]"
+          className={CHIP_ROW_IN_BAR}
         />
         <div className="ml-auto">
           <ViewToggle view={view} onChange={chooseView} />

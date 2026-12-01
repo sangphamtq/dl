@@ -30,6 +30,7 @@ import {
   Warning,
 } from "@/components/trip/trip-rail";
 import { groupStops } from "@/lib/trip-stops";
+import { BreadcrumbTrail } from "@/components/site/breadcrumb-trail";
 
 export function TripView({
   trip,
@@ -78,6 +79,12 @@ export function TripView({
   return (
     <TripShell
       header={
+        <>
+        <BreadcrumbTrail
+          trail={[{ href: "/lich-trinh", label: "Lịch trình" }]}
+          current={trip.title}
+          className="mb-4"
+        />
         <header className={cn(R_CARD, "relative isolate overflow-hidden")}>
           {trip.coverImage ? (
             <>
@@ -144,6 +151,7 @@ export function TripView({
             </div>
           </div>
         </header>
+        </>
       }
       asideTitle="Gợi ý thêm"
       asideCount={backlog.length}

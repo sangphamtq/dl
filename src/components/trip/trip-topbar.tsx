@@ -7,13 +7,13 @@ import { Glyph } from "@/components/site/glyphs";
 import { cn } from "@/lib/utils";
 import { R_CARD } from "@/lib/radius";
 import { updateTrip } from "@/app/(site)/lich-trinh/actions";
-import { MICRO } from "@/components/trip/trip-rail";
 import { TripShare } from "@/components/trip/trip-share";
 import { TripSectionTabs } from "@/components/trip/trip-side-nav";
 import { Switch } from "@/components/ui/switch";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { TripRefreshButton, type TripSync } from "@/components/trip/trip-refresh-button";
 import type { TripPerson } from "@/lib/trip";
+import { BreadcrumbTrail } from "@/components/site/breadcrumb-trail";
 
 export type TripChrome = {
   id: string;
@@ -58,13 +58,10 @@ export function TripTopbar({
   return (
     <header>
       <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
-        <Link
-          href="/lich-trinh"
-          className={cn(MICRO, "inline-flex items-center gap-1 text-muted-foreground transition-colors hover:text-foreground")}
-        >
-          <Glyph name="back" className="size-3.5" />
-          Lịch trình
-        </Link>
+        <BreadcrumbTrail
+          trail={[{ href: "/lich-trinh", label: "Lịch trình" }]}
+          current={trip.title}
+        />
 
         <div className="flex items-center gap-2.5">
           {sync && <TripRefreshButton sync={sync} />}

@@ -11,6 +11,7 @@ import { Curtain, Rise, RiseInView } from "@/components/site/reveal";
 import { HeroLink } from "@/components/site/hero-link";
 import { getPlanningTripId } from "@/app/(site)/lich-trinh/actions";
 import { MyTrips, MyTripsGuest, SECTION_TITLE } from "@/components/trip/my-trips";
+import { BreadcrumbTrail } from "@/components/site/breadcrumb-trail";
 
 // MỘT trang cho cả "chuyến của tôi" (đã đăng nhập) lẫn lịch trình mẫu (công khai, gánh SEO) — `/lich-trinh/cua-toi`
 // chuyển hướng vĩnh viễn về đây (next.config.ts).
@@ -103,23 +104,7 @@ export default async function TripTemplatesPage({
       return 0;
     });
 
-  const covers = rows.map((t) => coverOf(t));
-  // Ảnh dải mở đầu KHÔNG được trùng ảnh của bất kỳ mẫu nào bên dưới: cùng một
-  // tấm hiện hai lần trong một màn hình thì dải mở đầu đọc ra như một cái thẻ bị
-  // phóng to. Vì mẫu chỉ dùng ảnh bìa (hoặc ảnh điểm dừng đầu tiên), mọi ảnh
-  // điểm dừng KHÁC đều an toàn — và vẫn là ảnh của đúng chuyến đó.
-  const used = new Set(covers.filter(Boolean) as string[]);
-  const heroUrl =
-    rows
-      .flatMap((t) => t.days)
-      .flatMap((d) => d.items)
-      .flatMap((it) => [
-        it.spot?.images[0]?.url,
-        it.activity?.images[0]?.url,
-        it.eatery?.images[0]?.url,
-        it.accommodation?.images[0]?.url,
-      ])
-      .find((u) => u && !used.has(u)) ?? null;
+  const heroUrl = "/du-lich-viet-nam-2020-1.jpg";
 
   return (
     <div className="flex flex-1 flex-col">
@@ -141,6 +126,7 @@ export default async function TripTemplatesPage({
           />
 
           <div className="relative mx-auto flex min-h-[clamp(15rem,22vw,18.5rem)] max-w-7xl flex-col items-center justify-center px-4 py-12 text-center sm:px-6 lg:min-h-[clamp(19rem,26vw,22.5rem)] lg:pb-12 lg:pt-[7rem]">
+            <BreadcrumbTrail tone="onDark" current="Lịch trình" className="mb-5 justify-center" />
             <Curtain>
               <h1 className="font-[family-name:var(--font-display)] text-[clamp(2.5rem,7.5vw,5.5rem)] font-normal uppercase leading-[1.15] tracking-[0.12em] text-white [text-shadow:0_2px_40px_rgba(0,0,0,0.62)] sm:tracking-[0.18em]">
                 Lịch trình

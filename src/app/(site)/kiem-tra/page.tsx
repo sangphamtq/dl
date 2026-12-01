@@ -5,6 +5,7 @@ import { prisma } from "@/lib/prisma";
 import { cn } from "@/lib/utils";
 import { TRUST_CHANNEL_LABELS } from "@/lib/trust";
 import { TrustChecker } from "./trust-checker";
+import { BreadcrumbTrail } from "@/components/site/breadcrumb-trail";
 
 export const metadata = {
   title: "Kiểm tra uy tín",
@@ -86,6 +87,7 @@ export default async function KiemTraPage() {
       <main className="flex-1">
         <section className="bg-primary text-primary-foreground">
           <div className="mx-auto max-w-4xl px-4 pb-28 pt-14 sm:px-6 sm:pb-32 sm:pt-20">
+            <BreadcrumbTrail tone="onDark" current="Kiểm tra uy tín" className="mb-6" />
             <span className="inline-flex items-center gap-1.5 rounded-full bg-primary-foreground/15 px-3 py-1 text-xs font-semibold uppercase tracking-wide backdrop-blur">
               <ShieldCheck className="size-3.5" aria-hidden />
               Công cụ miễn phí

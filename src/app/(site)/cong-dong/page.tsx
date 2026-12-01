@@ -15,6 +15,7 @@ import { CommunityFilter } from "@/components/community/community-filter";
 import { CommunitySort } from "@/components/community/community-sort";
 import { CommunitySidebar } from "@/components/community/community-sidebar";
 import { RealtimeRefresher } from "@/components/community/realtime-refresher";
+import { BreadcrumbTrail } from "@/components/site/breadcrumb-trail";
 
 export const metadata = {
   title: "Cộng đồng",
@@ -110,6 +111,7 @@ export default async function CommunityPage({
 
       <main className="flex-1">
         <div className="mx-auto max-w-6xl px-4 pt-8 sm:px-6 sm:pt-10">
+          <BreadcrumbTrail current="Cộng đồng" className="mb-5" />
           <h1 className="text-2xl font-bold tracking-tight sm:text-[1.75rem]">
             Cộng đồng
           </h1>

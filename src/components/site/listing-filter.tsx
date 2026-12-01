@@ -13,6 +13,11 @@ export type Categorized = {
 
 export type ListViewMode = "grid" | "list";
 
+// Chip row sharing a line with a trailing control (ViewToggle): below `sm` it scrolls
+// and fades out at the right edge so the last chip doesn't run under that control.
+export const CHIP_ROW_IN_BAR =
+  "mt-0 mr-0 min-w-0 flex-1 pr-6 [mask-image:linear-gradient(to_right,#000_calc(100%-2rem),transparent)] sm:pr-0 sm:[mask-image:none]";
+
 export function useCatFilter<T extends Categorized>(items: T[]) {
   const router = useRouter();
   const pathname = usePathname();

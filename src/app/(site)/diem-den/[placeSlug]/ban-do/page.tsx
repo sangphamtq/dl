@@ -38,6 +38,7 @@ export default async function PlaceMapPage({
             points={points}
             placeName={place.name}
             placeSlug={place.slug}
+            parent={place.parent}
           />
         ) : (
           <div className="grid h-full place-items-center px-6 text-center">

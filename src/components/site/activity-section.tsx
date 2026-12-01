@@ -2,8 +2,9 @@
 
 import Link from "next/link";
 import Image from "next/image";
-import { Glyph, type GlyphName } from "@/components/site/glyphs";
+import { Glyph } from "@/components/site/glyphs";
 import {
+  CHIP_ROW_IN_BAR,
   CatChipRow,
   EmptyFilter,
   ViewToggle,
@@ -11,7 +12,6 @@ import {
   useListView,
   type ListViewMode,
 } from "@/components/site/listing-filter";
-import { compositionLine } from "@/lib/listing-summary";
 import { coverUrl } from "@/lib/place-image";
 import { R_BADGE, R_CARD } from "@/lib/radius";
 import { cn } from "@/lib/utils";
@@ -44,57 +44,24 @@ export function ActivitySection({
   const [view, chooseView] = useListView(initialView);
   const items = filtered;
 
-  const paid = items.filter((a) => a.price).length;
-  const organized = items.filter((a) => a.operator).length;
-  const composition =
-    effective === "all" ? compositionLine(cats, activities.length) : null;
-
   return (
     <div>
-      <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-4">
-        <header>
-          <h2 className="text-3xl font-bold tracking-tight text-balance sm:text-4xl">
-            Chơi gì ở {placeName}
-          </h2>
-          <div className="mt-3.5 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-muted-foreground">
-            <Stat glyph="sparkle">
-              {composition ?? (
-                <>
-                  <b className="font-semibold tabular-nums text-foreground">
-                    {items.length}
-                  </b>{" "}
-                  hoạt động
-                </>
-              )}
-            </Stat>
-            {paid > 0 && (
-              <Stat glyph="ticket">
-                <b className="font-semibold tabular-nums text-foreground">
-                  {paid}
-                </b>{" "}
-                có thu phí
-              </Stat>
-            )}
-            {organized > 0 && (
-              <Stat glyph="check">
-                <b className="font-semibold tabular-nums text-foreground">
-                  {organized}
-                </b>{" "}
-                có đơn vị tổ chức
-              </Stat>
-            )}
-          </div>
-        </header>
+      <h2 className="text-3xl font-bold tracking-tight text-balance sm:text-4xl">
+        Chơi gì ở {placeName}
+      </h2>
 
-        <ViewToggle view={view} onChange={chooseView} />
+      <div className="mt-6 flex items-start gap-3 sm:mt-7">
+        <CatChipRow
+          cats={cats}
+          effective={effective}
+          total={activities.length}
+          onChoose={chooseCat}
+          className={CHIP_ROW_IN_BAR}
+        />
+        <div className="ml-auto">
+          <ViewToggle view={view} onChange={chooseView} />
+        </div>
       </div>
-
-      <CatChipRow
-        cats={cats}
-        effective={effective}
-        total={activities.length}
-        onChoose={chooseCat}
-      />
 
       {items.length === 0 ? (
         <EmptyFilter
@@ -118,24 +85,6 @@ export function ActivitySection({
         </ul>
       )}
     </div>
-  );
-}
-
-function Stat({
-  glyph,
-  children,
-}: {
-  glyph: GlyphName;
-  children: React.ReactNode;
-}) {
-  return (
-    <span className="inline-flex items-center gap-1.5">
-      <Glyph
-        name={glyph}
-        className="size-[1.05rem] shrink-0 text-muted-foreground/70"
-      />
-      {children}
-    </span>
   );
 }
 

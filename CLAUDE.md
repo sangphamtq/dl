@@ -91,6 +91,20 @@ Cả `Spot` lẫn `Activity` đều có hai trường (`Json`, helper ở `lib/t
 - Giữ **đúng thứ tự biên tập nhập** (đó là thứ tự gặp trên thực địa).
 - **KHÔNG dựng "xe ôm bản địa" thành `Activity`** — không thoả cả ba tiêu chí trên.
 
+### Trang `/hoat-dong/[slug]` — cùng khung với `/dia-diem/[slug]`
+
+`ActivityHero` (khung của `SpotHero`) → `SpotSectionNav` (chỉ khi ≥ 2 mục) → hai cột → bài viết →
+`PeerBar`. Activity **không có check-in/đánh giá**, nên dòng số liệu của hero là ba thứ chốt một
+VIỆC: **bao lâu · mùa nào (xanh) · giá từ** (`ticketPriceLabel`).
+- `description` lên hero làm câu dẫn; mục "Giới thiệu" chỉ render `content` (qua **`cleanHtml`**)
+  — không lặp `description` ở thân trang.
+- **"Diễn ra ở đâu" ở CỘT CHÍNH** (`ActivitySpots`, soi gương `SpotActivities`): ưu tiên
+  `SpotActivity.blurb`/`imageUrl` rồi mới tới tagline/ảnh bìa của spot; **không ảnh stock**.
+- Cột phải dùng **`VisitCard`** (`components/site/visit-card.tsx`, chung với trang địa điểm — thẻ
+  "cuống vé": hàng dữ kiện → đường đục lỗ → giá → nút **Đặt chỗ** cam → liên hệ) + `ExtraFeesCard`.
+  Hàng dữ kiện của Activity chỉ có **đơn vị tổ chức**; thời lượng/mùa đã ở hero, đừng lặp.
+- `tags` cố ý không hiện (nhãn lọc nội bộ).
+
 ### `Spot.tips` · `Spot.notice` — cùng một khuôn, khác icon
 
 `notice` (lưu ý / cảnh báo) nhập **giống hệt `tips`**: ô nhiều dòng ngay dưới ô Kinh nghiệm trong CMS,
@@ -219,8 +233,10 @@ diem-den/[placeSlug]/
 - Đổi tab thì Next chỉ tải lại `page`, **layout không dựng lại** → `getPlaceHero`,
   `getPlaceCounts`, `getVisitors`, `getReviewSummary`, hết chạy
   lại. Hai hàm đầu bọc **`cache()`** vì layout và page cùng cần trong một request.
-- **Tab con KHÔNG có hero** — danh tính gộp vào thanh tab (`PlaceTabs` nhận prop `place`).
-  Truyền `place` cũng có nghĩa là **bỏ mục "Tổng quan" khỏi dải tab**. **Không có nút "đã
+- **Tab con KHÔNG có hero** — trên cùng là dòng `BreadcrumbTrail` (layout `(tabs)`), rồi tới
+  `PlaceTabs`. **Không có nút back trong thanh tab** (đường dẫn đã lo) và dải tab **giữ mục
+  "Tổng quan"** như ở trang tổng quan. **Thanh tab KHÔNG hiện tên/ảnh điểm đến** — kể cả khi
+  đã dính (bản ẩn/hiện theo cuộn đã thử và bỏ); `PlaceTabs` chỉ nhận `items`. **Không có nút "đã
   đến"/chia sẻ ở tab con** (hành động cấp ĐIỂM ĐẾN) — nhờ vậy layout không cần phiên đăng
   nhập lẫn truy vấn check-in.
 - ⚠️ **Giữ nguyên `h-12` cho `PlaceTabs`**: `FoodSection` (`top-12 lg:top-28`),
@@ -273,6 +289,14 @@ Trước khi dựng/chỉnh giao diện: theo **skill `design`** (`.claude/skill
   (`lib/radius.ts`; CSS ghi số trực tiếp). KHÔNG `rounded-full`/`xl`/`2xl`/`3xl`.
 - **KHÔNG dùng `·` làm dải phân cách** — ngăn bằng khoảng trắng rộng, mốc mỗi mẩu là số/từ
   khoá in đậm.
+- **MỌI trang công khai có đường dẫn — một component duy nhất `BreadcrumbTrail`**
+  (`components/site/breadcrumb-trail.tsx`). Tự thêm gốc "Trang chủ"; `trail` = các cấp cha,
+  `current` = tên trang (chữ, không link). Dưới `sm` chỉ còn "‹ cấp cha" (để chung hàng với nút
+  hành động ở hero). Trên ảnh/nền đặc dùng `tone="onDark"`. **Thêm trang mới thì gắn nó** —
+  đừng tự viết `<nav>` riêng hay link "‹ quay lại" cụt. Ngoại lệ có chủ ý: trang chủ (là gốc),
+  `/login`, `/offline`. Trang `ComingSoon` tự có sẵn.
+  · Nút hành động ở hero chi tiết dùng chung khuôn `HERO_ACTION` / `HERO_ACTION_ON_DARK`
+    (`lib/hero-actions.ts`): cao `h-10`, `R_CARD`, có viền.
 - **Icon thân trang lấy từ `components/site/glyphs.tsx`** (SVG tự vẽ: khung 24, nét 1.8, chỉ
   đường thẳng + cung tròn), KHÔNG phải `@/components/icons`. Hình mới giữ **chiều cao quang
   học ~60–70% khung**. ⚠️ `AddToTripButton` vẫn dùng icon Material (component dùng chung).
@@ -330,19 +354,20 @@ Cột *Trước khi đi* (`place-decision.tsx`) cũng đã gỡ trước đó �
 - ⚠️ **`ListingView` đã XOÁ — đừng dựng lại component "danh sách chung chung"**: mỗi loại có bộ
   trường và bộ câu hỏi khác nhau; cái chung duy nhất là khung lọc, và nó đã tách ra rồi.
   Cũng đừng dựng thẻ riêng cho từng mục xem trước — đó là thứ vừa phải dọn.
-- **Khối mở đầu mọi tab**: không có nhãn nhỏ trên tiêu đề (thanh tab đã nói); tiêu đề theo
-  giọng **"việc + nơi"**; dải dữ kiện **KHÔNG đếm lại thứ màn hình đã đếm** mà dùng
-  **`compositionLine()`** (*Nhiều nhất là biển*…). Dùng "nhiều nhất" chứ không "phần lớn" —
-  trên dữ liệu thật loại đông nhất chỉ chiếm khoảng một phần ba.
+- **Khối mở đầu mọi tab con — MỘT KHUÔN, theo tab Địa điểm**: tiêu đề `h2` (`text-3xl
+  sm:text-4xl`, giọng **"việc + nơi"**, không nhãn nhỏ phía trên) rồi **đi thẳng vào hàng chip lọc**
+  cách `mt-6 sm:mt-7`. **Không dải dữ kiện ở bất kỳ tab con nào** (Địa điểm · Trải nghiệm · Ẩm
+  thực · Lưu trú — đã gỡ cả bốn, `lib/listing-summary.ts`/`compositionLine()` xoá theo).
+  · Chip lọc loại = **`CatChipRow`** (kèm số đếm + "Tất cả"); có nút đổi kiểu xem thì chung một
+    hàng, chip mang `CHIP_ROW_IN_BAR` (mờ mép phải dưới `sm` để không chui dưới nút).
+  · Ẩm thực giữ **bộ lọc DÍNH** riêng (bữa · kiểu · có view · đang mở) — `mt-3 sm:mt-4` vì `py-3`
+    trong thanh đã bù phần còn lại.
 - ⚠️ **TAB TỔNG QUAN KHÔNG CÒN DẢI DỮ KIỆN DƯỚI TIÊU ĐỀ** (dòng *Nhiều nhất là…*  *N chỗ ngồi có
   view*  *N đã xác minh chính chủ*) — **đã gỡ ở CẢ BỐN mục, đừng thêm lại.** Mỗi mục giờ đi thẳng
   từ tiêu đề vào nội dung. Gỡ theo luôn: prop `facts` của ba component, ba truy vấn
   `activityFacts` · `foodFacts` · `stayFacts`, và `StatRow`/`Stat`/`N` trong `preview-tile.tsx`.
-  · **Các TAB CON thì vẫn giữ dải của mình** (`activity-section` · `food-section` ·
-    `accommodation-section`, mỗi tab tự dựng `Stat` riêng) — ở đó luật cũ còn
-    nguyên: **con số phải đếm trên TOÀN BỘ danh sách, không trên mấy mục đang hiện.**
-  · ⚠️ **Tab Địa điểm (`spot-section`) KHÔNG còn dải dữ kiện, thẻ cũng không còn `bestTime`/
-    `notice`** (biên tập yêu cầu) — tiêu đề đi thẳng vào chip lọc. Đừng thêm lại.
+  · Các tab con cũng đã gỡ dải này (xem *Khối mở đầu mọi tab con* ở trên). Thẻ tab Địa điểm
+    không còn `bestTime`/`notice` (biên tập yêu cầu) — đừng thêm lại.
   · Đi cùng lần gỡ này: **số chỗ ở đã xác minh** biến khỏi tab tổng quan. Câu giải thích *"Đã xác
     minh = …"* và huy hiệu trên từng thẻ vẫn còn, nên thông điệp không mất.
   · **Thẻ địa điểm CHỈ CÒN TÊN** (ô lớn thêm một câu mô tả) — `bestTime`, loại địa điểm, huy
@@ -439,8 +464,8 @@ Cột *Trước khi đi* (`place-decision.tsx`) cũng đã gỡ trước đó �
     mép phải khi tên xuống hai dòng) — đúng ngữ pháp "tài khoản đã xác minh" mà ai cũng đọc được.
     Cùng màu với huy hiệu ở `/luu-tru/[slug]` và `/kiem-tra`: **cùng một thứ thì cùng một màu**.
   · ⚠️ **Hai câu chữ của mục này ĐÃ GỠ KHỎI TAB TỔNG QUAN** — câu "Đã xác minh = …" dưới tiêu đề
-    và câu an toàn cọc ở cuối. Dấu tick tự nói; lời cảnh báo cọc vẫn sống nguyên ở **tab Lưu trú**
-    (hai nhóm kèm giải thích) và ở **trang chi tiết `/luu-tru/[slug]`**.
+    và câu an toàn cọc ở cuối. Dấu tick tự nói; lời cảnh báo cọc giờ CHỈ còn ở **trang chi tiết
+    `/luu-tru/[slug]`** (tab Lưu trú cũng đã gỡ).
   · Khu vực lấy bằng `areaOf(address)` — mẩu cuối không trùng tên điểm đến; **không dùng
     `wardName`** (sau sáp nhập 2025 nó mất sức phân biệt).
 - **Đi lại ở tab tổng quan — `transport-brief.tsx`, là một BẢNG SO SÁNH.** Đây là mục duy nhất
@@ -475,9 +500,12 @@ Cột *Trước khi đi* (`place-decision.tsx`) cũng đã gỡ trước đó �
     không gắn Phan Thiết), và **loại bài Di chuyển** khi `Transport` tắt — nó đã có mục riêng.
   · Không còn lượt thích/bình luận trên thẻ, không `rounded-full`/`rounded-2xl`, không nhấc thẻ khi
     hover — tên đổi màu là đủ.
-- **Lưu trú Ở TAB CON** lấy **trạng thái xác minh làm xương sống**: TÁCH HAI NHÓM theo `isVerified`, mỗi
-  nhóm một câu nói rõ trạng thái đó nghĩa là gì (nên **không có** nút lọc "chỉ chỗ đã xác
-  minh"). Thẻ giữ tối thiểu; kênh liên hệ/tag/chính sách cọc **chỉ ở popup / trang chi tiết**.
+- **Lưu trú Ở TAB CON — "Ở đâu tại …", MỘT LƯỚI, xác minh nói NHẸ** (biên tập yêu cầu): không
+  tách nhóm theo `isVerified`, không dải cảnh báo cọc, không làm nhạt ảnh chỗ chưa xác minh. Chỉ
+  còn **huy hiệu "Đã xác minh" góc trên–trái ẢNH** (nền primary); chưa xác minh thì KHÔNG nhãn gì,
+  và dòng tên KHÔNG có tick (biên tập chọn nhãn trong ảnh thay cho tick — khác tab tổng quan).
+  Đừng dựng lại hai nhóm / dải an toàn ở tab này.
+  Thẻ giữ tối thiểu; kênh liên hệ/tag/chính sách cọc **chỉ ở popup / trang chi tiết**.
   · Thẻ có HAI đích tách bằng VỊ TRÍ: link thật ở TÊN + `after:absolute after:inset-0`
     (**đừng bọc cả thẻ trong `<a>` rồi nhét `<button>` vào** — HTML không cho lồng).
   · ⚠️ **"Xem nhanh" có HAI bản tách bằng `@media (pointer: …)`**, không phải breakpoint bề

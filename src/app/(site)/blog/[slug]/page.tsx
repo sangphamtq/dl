@@ -20,6 +20,7 @@ import { extractToc, readingMinutes } from "@/lib/toc";
 import { ablyEnabled } from "@/lib/ably";
 import { auth } from "@/auth";
 import { notFoundMetadata } from "@/lib/metadata";
+import { BreadcrumbTrail } from "@/components/site/breadcrumb-trail";
 
 const dateFmt = new Intl.DateTimeFormat("vi-VN", {
   day: "2-digit",
@@ -167,17 +168,10 @@ export default async function BlogPostPage({
       <main className="flex-1">
         <div className="mx-auto flex max-w-[81.25rem] flex-col items-start gap-10 px-4 py-8 sm:px-6 sm:py-10 lg:flex-row lg:justify-between lg:gap-16 lg:px-8 lg:py-12">
           <article className="w-full min-w-0 lg:w-[52.25rem]">
-            <nav className="flex flex-wrap items-center text-[0.75rem] font-medium uppercase tracking-[0.04em] text-[#2e2e2e]/60 dark:text-white/50">
-              <Link href="/" className="transition-colors hover:text-[#348320]">
-                Trang chủ
-              </Link>
-              <span className="mx-2" aria-hidden>/</span>
-              <Link href="/blog" className="transition-colors hover:text-[#348320]">
-                Cẩm nang
-              </Link>
-              <span className="mx-2" aria-hidden>/</span>
-              <span className="truncate text-[#348320]">{post.title}</span>
-            </nav>
+            <BreadcrumbTrail
+              trail={[{ href: "/blog", label: "Cẩm nang" }]}
+              current={post.title}
+            />
 
             <h1 className="mt-5 text-[1.75rem] font-bold leading-snug text-[#1f2226] sm:text-[2rem] dark:text-white">
               {post.title}

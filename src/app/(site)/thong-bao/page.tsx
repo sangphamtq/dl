@@ -7,6 +7,7 @@ import { initials, timeAgo } from "@/lib/format";
 import { notifMessage } from "@/lib/notification-labels";
 import { cn } from "@/lib/utils";
 import { markAllNotificationsRead } from "./actions";
+import { BreadcrumbTrail } from "@/components/site/breadcrumb-trail";
 
 export const metadata = { title: "Thông báo" };
 
@@ -22,6 +23,7 @@ export default async function NotificationsPage() {
 
       <main className="flex-1">
         <div className="mx-auto max-w-2xl px-4 py-8 sm:px-6 sm:py-10">
+          <BreadcrumbTrail current="Thông báo" className="mb-5" />
           <div className="flex items-center justify-between gap-3">
             <h1 className="flex items-center gap-2 text-2xl font-bold tracking-tight">
               <Bell className="size-6 text-primary" aria-hidden />

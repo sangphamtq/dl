@@ -1,12 +1,14 @@
 import Link from "next/link";
-import { ChevronLeft, ChevronDown, Star } from "@/components/icons";
+import { ChevronDown, Star } from "@/components/icons";
+import { BreadcrumbTrail } from "@/components/site/breadcrumb-trail";
+import { HERO_ACTION } from "@/lib/hero-actions";
+import { cn } from "@/lib/utils";
 import { HeroFrame } from "@/components/site/hero-frame";
 import { PlaceHeroStack, type HeroImage } from "@/components/site/place-hero-stack";
 import { ShareButton } from "@/components/site/share-button";
 import { CheckInButton } from "@/components/site/check-in-button";
 import { PlanTripButton } from "@/components/site/plan-trip-button";
 import { CheckInFaces, type CheckInPerson } from "@/components/site/check-in-faces";
-import { Glyph } from "@/components/site/glyphs";
 import type { PlaceStat } from "@/lib/place-meta";
 
 type PlaceHeroData = {
@@ -43,39 +45,16 @@ export function PlaceHero({
         <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-[1fr_1.4fr] lg:gap-12">
           <div>
             <div className="mb-5 flex items-center justify-between gap-3">
-              {/* Đường dẫn thật — cùng nội dung với hero canh giữa. */}
-              <nav
-                aria-label="Đường dẫn"
-                className="flex min-w-0 items-center gap-1.5 text-sm text-muted-foreground"
-              >
-                {back && (
-                  <Link
-                    href={back.href}
-                    className="group inline-flex shrink-0 items-center gap-1 transition-colors hover:text-foreground"
-                  >
-                    <ChevronLeft
-                      className="size-4 transition-transform group-hover:-translate-x-0.5"
-                      aria-hidden
-                    />
-                    <span className="hidden sm:inline">{back.label}</span>
-                  </Link>
-                )}
-                {place.parent && (
-                  <>
-                    <Glyph
-                      name="chevron-down"
-                      className="hidden size-3.5 shrink-0 -rotate-90 text-border sm:block"
-                    />
-                    <Link
-                      href={`/diem-den/${place.parent.slug}`}
-                      className="min-w-0 truncate underline-offset-4 transition-colors hover:text-foreground hover:underline"
-                    >
-                      {place.parent.name}
-                    </Link>
-                  </>
-                )}
-              </nav>
-              <div className="flex items-center gap-2">
+              <BreadcrumbTrail
+                current={place.name}
+                trail={[
+                  ...(back ? [back] : []),
+                  ...(place.parent
+                    ? [{ href: `/diem-den/${place.parent.slug}`, label: place.parent.name }]
+                    : []),
+                ]}
+              />
+              <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
                 {checkIn && (
                   <CheckInButton
                     targetKind="place"
@@ -86,9 +65,19 @@ export function PlaceHero({
                     initialChecked={checkIn.checked}
                     isAuthed={checkIn.isAuthed}
                     reviewable={place.kind === "destination"}
+                    labelFrom="sm"
+                    className={cn(
+                      HERO_ACTION,
+                      "w-10 justify-center text-foreground hover:text-foreground sm:w-auto sm:px-3.5",
+                      "aria-pressed:border-primary/40 aria-pressed:bg-primary/5 aria-pressed:text-primary-ink aria-pressed:hover:bg-primary/10 aria-pressed:hover:text-primary-ink",
+                    )}
                   />
                 )}
-                <ShareButton title={place.name} iconOnly />
+                <ShareButton
+                  title={place.name}
+                  iconOnly
+                  className={cn(HERO_ACTION, "w-10 justify-center text-foreground")}
+                />
               </div>
             </div>
 

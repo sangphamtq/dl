@@ -24,8 +24,8 @@ import { defaultTripTitle } from "@/lib/trip-title";
 import { addDays, isoDay, MonthGrid, parseDay, shortDay } from "@/components/trip/trip-topbar";
 import { tripBagChanged } from "@/components/trip/trip-bag-events";
 import { createTrip, type TripDestination } from "@/app/(site)/lich-trinh/actions";
+import { BreadcrumbTrail } from "@/components/site/breadcrumb-trail";
 
-const MICRO = "text-[0.6875rem] font-semibold uppercase tracking-[0.14em]";
 const QUICK = 8;
 
 /**
@@ -72,13 +72,10 @@ export function CreateTripForm({
 
   return (
     <form onSubmit={submit} className="mx-auto max-w-2xl px-4 py-8 sm:px-6 sm:py-12">
-      <Link
-        href="/lich-trinh"
-        className={cn(MICRO, "inline-flex items-center gap-1 text-muted-foreground transition-colors hover:text-foreground")}
-      >
-        <Glyph name="back" className="size-3.5" />
-        Lịch trình
-      </Link>
+      <BreadcrumbTrail
+        trail={[{ href: "/lich-trinh", label: "Lịch trình" }]}
+        current="Tạo chuyến"
+      />
       <h1 className="mt-5 font-[family-name:var(--font-display)] text-[clamp(1.75rem,4vw,2.5rem)] font-bold leading-tight tracking-tight">
         Bạn định đi đâu?
       </h1>

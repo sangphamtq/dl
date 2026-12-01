@@ -2,7 +2,6 @@ import Link from "next/link";
 import Image from "next/image";
 import { notFound } from "next/navigation";
 import {
-  ChevronLeft,
   ChevronRight,
   MapPin,
   Phone,
@@ -47,6 +46,7 @@ import { getListingPeers } from "@/lib/peers";
 import { isStaffViewer } from "@/lib/preview";
 import { auth } from "@/auth";
 import { notFoundMetadata } from "@/lib/metadata";
+import { BreadcrumbTrail } from "@/components/site/breadcrumb-trail";
 
 const pub = { status: "published" as const };
 
@@ -110,6 +110,7 @@ export default async function AccommodationPublicPage({
         select: {
           slug: true,
           name: true,
+          parent: { select: { slug: true, name: true } },
           accommodations: {
             where: { ...pub, slug: { not: slug } },
             orderBy: [{ isFeatured: "desc" }, { order: "asc" }, { name: "asc" }],
@@ -199,16 +200,17 @@ export default async function AccommodationPublicPage({
             <div className="grid items-center gap-10 lg:grid-cols-[1fr_1.4fr] lg:gap-12">
               <div>
                 <div className="mb-5 flex items-center justify-between gap-3">
-                  <Link
-                    href={`/diem-den/${acc.place.slug}/luu-tru`}
-                    className="group inline-flex items-center gap-1 text-sm text-muted-foreground transition-colors hover:text-foreground"
-                  >
-                    <ChevronLeft
-                      className="size-4 transition-transform group-hover:-translate-x-0.5"
-                      aria-hidden
-                    />
-                    Nơi lưu trú tại {acc.place.name}
-                  </Link>
+                  <BreadcrumbTrail
+                    trail={[
+                      { href: "/diem-den", label: "Điểm đến" },
+                      ...(acc.place.parent
+                        ? [{ href: `/diem-den/${acc.place.parent.slug}`, label: acc.place.parent.name }]
+                        : []),
+                      { href: `/diem-den/${acc.place.slug}`, label: acc.place.name },
+                      { href: `/diem-den/${acc.place.slug}/luu-tru`, label: "Lưu trú" },
+                    ]}
+                    current={acc.name}
+                  />
                   <div className="flex items-center gap-2">
                     <AddToTripButton
                       target={{ kind: "accommodation", id: acc.id }}

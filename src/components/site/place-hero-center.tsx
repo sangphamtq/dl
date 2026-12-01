@@ -1,13 +1,15 @@
 import Link from "next/link";
-import { ChevronDown, ChevronLeft, Star } from "@/components/icons";
+import { ChevronDown, Star } from "@/components/icons";
 import { PlaceHeroCanvas } from "@/components/site/place-hero-canvas";
+import { BreadcrumbTrail } from "@/components/site/breadcrumb-trail";
+import { HERO_ACTION_ON_DARK } from "@/lib/hero-actions";
+import { cn } from "@/lib/utils";
 import type { HeroImage } from "@/components/site/place-hero-stack";
 import { ShareButton } from "@/components/site/share-button";
 import { CheckInButton } from "@/components/site/check-in-button";
 import { PlanTripButton } from "@/components/site/plan-trip-button";
 import { CheckInFaces, type CheckInPerson } from "@/components/site/check-in-faces";
 import type { PlaceStat } from "@/lib/place-meta";
-import { Glyph } from "@/components/site/glyphs";
 
 type PlaceHeroData = {
   id: string;
@@ -22,14 +24,6 @@ type PlaceHeroData = {
 
 const MICRO = "text-[0.72rem] font-medium uppercase tracking-[0.1em]";
 const DT = `${MICRO} text-white/75`;
-
-const BAR_TYPE = "text-[0.6rem] font-semibold uppercase tracking-[0.14em]";
-const BAR_BTN = `h-9 gap-2 whitespace-nowrap rounded-[6px] px-3 sm:px-4 ${BAR_TYPE}`;
-
-const BAR_BTN_COLLAPSE = `size-9 shrink-0 justify-center rounded-full border border-white/45 hover:border-white sm:h-9 sm:w-auto sm:justify-start sm:gap-2 sm:whitespace-nowrap sm:rounded-[6px] sm:border-white/50 sm:px-4 sm:hover:border-white ${BAR_TYPE}`;
-
-const CIRCLE =
-  "grid size-9 shrink-0 place-items-center rounded-full border border-white/45 transition-colors hover:border-white";
 
 const ITEM =
   "px-2 text-center sm:border-l sm:border-white/25 sm:px-8 sm:first:border-l-0";
@@ -62,54 +56,18 @@ export function PlaceHeroCenter({
       images={heroImages}
       compact={!hasMeta && heroImages.length < 2}
       topBar={
-        // Dưới `sm` XUỐNG HAI HÀNG: đường dẫn một hàng, nút một hàng. Ở 320px
-        // cụm nút bên phải ăn gần hết bề ngang, để chung một hàng thì tên tỉnh
-        // bị `truncate` cụt còn đúng một ký tự — mà đó là mẩu tin đáng giữ nhất
-        // của hàng này trên điện thoại.
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
-          {/* ĐƯỜNG DẪN THẬT, không phải một nút back cụt.
-              Tên tỉnh cha trước đây nằm thành một hàng riêng ngay trên tên điểm
-              đến — giữa ảnh, nên phải đeo ba lớp bóng đổ mới đọc được. Ở đây nó
-              về đúng chỗ của nó (CLAUDE.md: "phân cấp thể hiện qua breadcrumb"),
-              nằm trong dải trên vốn đã có scrim riêng, nên KHÔNG cần bóng.
-              Khổ hẹp bỏ chữ "Điểm đến" và dấu nối, giữ lại tỉnh cha — cấp cụ thể
-              hơn thì đáng giữ hơn; bản trước ở khổ đó chỉ còn trơ một mũi tên. */}
-          <nav
-            aria-label="Đường dẫn"
-            className="flex min-w-0 items-center gap-2.5"
-          >
-            {back && (
-              <Link
-                href={back.href}
-                className="group inline-flex shrink-0 items-center gap-2.5 text-white/85 transition-colors hover:text-white"
-              >
-                <span className={`${CIRCLE} group-hover:border-white/60`}>
-                  <ChevronLeft
-                    className="size-[1.15rem] transition-transform group-hover:-translate-x-0.5"
-                    aria-hidden
-                  />
-                </span>
-                <span className={MICRO}>{back.label}</span>
-              </Link>
-            )}
-            {place.parent && (
-              <>
-                <Glyph
-                  name="chevron-down"
-                  className="size-3.5 shrink-0 -rotate-90 text-white/45"
-                />
-                <Link
-                  href={`/diem-den/${place.parent.slug}`}
-                  // Cấp hiện tại sáng hơn một bậc so với "Điểm đến": phân cấp
-                  // bằng ĐỘ SÁNG thay cho bóng đổ.
-                  className={`${MICRO} min-w-0 truncate text-white underline-offset-4 transition-colors hover:underline`}
-                >
-                  {place.parent.name}
-                </Link>
-              </>
-            )}
-          </nav>
-          <div className="flex items-center gap-2 self-end sm:self-auto">
+        <div className="flex items-center justify-between gap-3">
+          <BreadcrumbTrail
+            current={place.name}
+            tone="onDark"
+            trail={[
+              ...(back ? [back] : []),
+              ...(place.parent
+                ? [{ href: `/diem-den/${place.parent.slug}`, label: place.parent.name }]
+                : []),
+            ]}
+          />
+          <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
             {checkIn && (
               <>
                 <PlanTripButton
@@ -117,7 +75,10 @@ export function PlaceHeroCenter({
                   placeName={place.name}
                   isAuthed={checkIn.isAuthed}
                   compact
-                  className={`${BAR_BTN} bg-warm text-warm-foreground hover:bg-warm/90`}
+                  className={cn(
+                    HERO_ACTION_ON_DARK,
+                    "gap-1.5 px-2.5 text-sm font-medium shadow-none sm:px-3.5",
+                  )}
                 />
                 <CheckInButton
                   targetKind="place"
@@ -130,14 +91,18 @@ export function PlaceHeroCenter({
                   reviewable={place.kind === "destination"}
                   tone="onDark"
                   labelFrom="sm"
-                  className={BAR_BTN_COLLAPSE}
+                  className={cn(
+                    HERO_ACTION_ON_DARK,
+                    "w-10 justify-center sm:w-auto sm:px-3.5",
+                    "aria-pressed:border-white/70 aria-pressed:bg-white/20 aria-pressed:text-white aria-pressed:hover:bg-white/25 aria-pressed:hover:text-white",
+                  )}
                 />
               </>
             )}
             <ShareButton
               title={place.name}
               iconOnly
-              className={`${CIRCLE} text-white/85 hover:bg-transparent hover:text-white`}
+              className={cn(HERO_ACTION_ON_DARK, "w-10 justify-center")}
             />
           </div>
         </div>

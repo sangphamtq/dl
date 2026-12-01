@@ -9,7 +9,6 @@ import {
   MessageCircle,
   Phone,
   ShieldAlert,
-  ArrowLeft,
   MessagesSquare,
 } from "@/components/icons";
 import { prisma } from "@/lib/prisma";
@@ -17,6 +16,7 @@ import { isStaffViewer } from "@/lib/preview";
 import { saleServiceLabel, SALE_LEVEL_LABELS } from "@/lib/sale";
 import { StayShare } from "@/components/site/stay-share";
 import { notFoundMetadata } from "@/lib/metadata";
+import { BreadcrumbTrail } from "@/components/site/breadcrumb-trail";
 
 function zaloHref(v: string): string {
   if (/^https?:\/\//i.test(v)) return v;
@@ -123,13 +123,10 @@ export default async function SaleProfilePage({
   return (
     <div className="flex flex-1 flex-col">
       <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-6 sm:px-6 sm:py-8">
-        <Link
-          href="/sale"
-          className="inline-flex items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground"
-        >
-          <ArrowLeft className="size-4" aria-hidden />
-          Cộng tác viên
-        </Link>
+        <BreadcrumbTrail
+          trail={[{ href: "/sale", label: "Cộng tác viên" }]}
+          current={p.displayName}
+        />
 
         {!verified && (
           <p className="mt-4 rounded-xl border border-warm/30 bg-warm/5 px-4 py-2 text-sm text-warm">

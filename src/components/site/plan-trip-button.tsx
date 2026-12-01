@@ -258,12 +258,17 @@ export function PlanTripButton({
         ) : (
           <Route className="size-4" aria-hidden />
         )}
-        <span>
-          Lên lịch trình
-          {!compact && (
+        {compact ? (
+          <span>
+            <span className="hidden sm:inline">Lên lịch trình</span>
+            <span className="sm:hidden">Lịch trình</span>
+          </span>
+        ) : (
+          <span>
+            Lên lịch trình
             <span className="hidden sm:inline"> đi {placeName}</span>
-          )}
-        </span>
+          </span>
+        )}
       </Button>
 
       {dialogs}

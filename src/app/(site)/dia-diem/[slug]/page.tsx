@@ -22,9 +22,7 @@ import {
 import {
   parseExtraFees,
   parseTicketTiers,
-  tierPriceLabel,
   ticketPriceLabel,
-  type TicketTier,
 } from "@/lib/tickets";
 import {
   SPOT_CATEGORY_LABELS,
@@ -47,6 +45,7 @@ import { SpotHero } from "@/components/site/spot-hero";
 import { buildSpotNavItems } from "@/lib/spot-nav";
 import { PeerBar } from "@/components/site/peer-bar";
 import { ExtraFeesCard } from "@/components/site/extra-fees-card";
+import { VisitCard } from "@/components/site/visit-card";
 import { getListingPeers } from "@/lib/peers";
 import {
   ReviewsSection,
@@ -486,8 +485,15 @@ export default async function SpotPublicPage({
             </div>
 
             <aside className="space-y-6 lg:sticky lg:top-32 lg:self-start">
-              <VisitCardD
-                openingHours={spot.openingHours}
+              <VisitCard
+                rows={[
+                  {
+                    glyph: "clock",
+                    label: "Mở cửa",
+                    value: spot.openingHours || "Cả ngày",
+                    muted: !spot.openingHours,
+                  },
+                ]}
                 ticketFree={spot.ticketFree}
                 tiers={tiers}
                 ticketInfo={spot.ticketInfo}
@@ -653,16 +659,6 @@ function SectionHead({
   );
 }
 
-type VisitProps = {
-  openingHours: string | null;
-  ticketFree: boolean;
-  tiers: TicketTier[];
-  ticketInfo: string | null;
-  bookingUrl: string | null;
-  phone: string | null;
-  website: string | null;
-};
-
 function paragraphs(text: string): string[] {
   return text
     .split(/\n\s*\n/)
@@ -687,160 +683,3 @@ function AdviceItem({ tone, text }: { tone: "tip" | "warn"; text: string }) {
     </li>
   );
 }
-
-function ContactRows({
-  phone,
-  website,
-}: {
-  phone: string | null;
-  website: string | null;
-}) {
-  if (!phone && !website) return null;
-  const webLabel = website
-    ?.replace(/^https?:\/\//, "")
-    .replace(/^www\./, "")
-    .replace(/\/$/, "");
-  return (
-    <div className="border-t border-border/60 p-2 text-sm">
-      {phone && (
-        <a
-          href={`tel:${phone.replace(/\s+/g, "")}`}
-          className="flex items-center gap-2.5 rounded-lg px-2 py-2.5 font-medium transition-colors hover:bg-muted/60 hover:text-primary"
-        >
-          <Glyph name="phone" className="size-4 shrink-0 text-muted-foreground" />
-          {phone}
-        </a>
-      )}
-      {website && (
-        <a
-          href={website}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="flex items-center gap-2.5 rounded-lg px-2 py-2.5 font-medium transition-colors hover:bg-muted/60 hover:text-primary"
-        >
-          <Glyph name="globe" className="size-4 shrink-0 text-muted-foreground" />
-          <span className="truncate">{webLabel}</span>
-        </a>
-      )}
-    </div>
-  );
-}
-
-function BookButton({ href }: { href: string }) {
-  return (
-    <a
-      href={href}
-      target="_blank"
-      rel="noopener noreferrer"
-      className="inline-flex w-full items-center justify-center rounded-lg bg-warm px-4 py-2.5 text-sm font-semibold text-warm-foreground transition-colors hover:bg-warm/90"
-    >
-      Đặt chỗ
-    </a>
-  );
-}
-
-function TierList({
-  tiers,
-  accent = true,
-}: {
-  tiers: TicketTier[];
-  accent?: boolean;
-}) {
-  return (
-    <dl className="space-y-1.5 text-sm">
-      {tiers.map((t, i) => (
-        <div key={i} className="flex items-center justify-between gap-3">
-          <dt className="flex min-w-0 items-center gap-2 text-muted-foreground">
-            {i === 0 ? (
-              <Glyph name="ticket" className="size-4 shrink-0 -translate-y-px" />
-            ) : (
-              <span aria-hidden className="size-4 shrink-0" />
-            )}
-            <span>
-              {t.label}
-              {t.note && <span className="ml-1 text-xs">({t.note})</span>}
-            </span>
-          </dt>
-          <dd
-            className={cn(
-              "font-semibold tabular-nums",
-              accent && "text-primary",
-            )}
-          >
-            {tierPriceLabel(t)}
-          </dd>
-        </div>
-      ))}
-    </dl>
-  );
-}
-
-function VisitCardD({
-  openingHours,
-  ticketFree,
-  tiers,
-  ticketInfo,
-  bookingUrl,
-  phone,
-  website,
-}: VisitProps) {
-  const hasTicket = ticketFree || tiers.length > 0 || !!ticketInfo;
-  const hasStub = hasTicket || !!bookingUrl;
-  return (
-    <div className="overflow-hidden rounded-2xl border border-border/60 bg-card">
-      <div className="space-y-3 p-5">
-        <div className="flex items-center justify-between gap-3">
-          <span className="inline-flex shrink-0 items-center gap-2 text-sm text-muted-foreground">
-            <Glyph name="clock" className="size-4 shrink-0 -translate-y-px" />
-            Mở cửa
-          </span>
-          <span
-            className={cn(
-              "text-right text-sm font-semibold",
-              !openingHours && "font-medium text-muted-foreground",
-            )}
-          >
-            {openingHours || "Cả ngày"}
-          </span>
-        </div>
-      </div>
-      {hasStub && (
-        <>
-          <div className="relative h-4">
-            <span
-              aria-hidden
-              className="absolute -left-2 top-1/2 size-4 -translate-y-1/2 rounded-full bg-background"
-            />
-            <span
-              aria-hidden
-              className="absolute -right-2 top-1/2 size-4 -translate-y-1/2 rounded-full bg-background"
-            />
-            <div className="absolute inset-x-4 top-1/2 border-t border-dashed border-border" />
-          </div>
-          <div className="p-5 pt-1">
-            {ticketFree ? (
-              <p className="flex items-center gap-2 text-lg font-bold tracking-tight text-primary">
-                <Glyph name="ticket" className="size-4 shrink-0 text-muted-foreground" />
-                Miễn phí
-              </p>
-            ) : tiers.length > 0 ? (
-              <TierList tiers={tiers} />
-            ) : null}
-            {ticketInfo && (
-              <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
-                {ticketInfo}
-              </p>
-            )}
-            {bookingUrl && (
-              <div className="mt-4">
-                <BookButton href={bookingUrl} />
-              </div>
-            )}
-          </div>
-        </>
-      )}
-      <ContactRows phone={phone} website={website} />
-    </div>
-  );
-}
-

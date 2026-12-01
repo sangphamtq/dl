@@ -1,8 +1,5 @@
-import Link from "next/link";
-import {
-  ChevronLeft,
-} from "@/components/icons";
 import { HeroFrame } from "@/components/site/hero-frame";
+import { BreadcrumbTrail } from "@/components/site/breadcrumb-trail";
 import { type HeroImage } from "@/components/site/place-hero-stack";
 import { SpotHeroGallery } from "@/components/site/spot-hero-gallery";
 import { PlaceVideos, type PlaceVideo } from "@/components/site/tiktok-videos";
@@ -10,15 +7,9 @@ import { CheckInButton } from "@/components/site/check-in-button";
 import { AddToTripButton } from "@/components/site/add-to-trip-button";
 import { CheckInFaces, type CheckInPerson } from "@/components/site/check-in-faces";
 import { ShareButton } from "@/components/site/share-button";
-import { Glyph } from "@/components/site/glyphs";
 import { SolidStar } from "@/components/site/star-rating";
-import { R_CARD } from "@/lib/radius";
+import { HERO_ACTION as ACTION } from "@/lib/hero-actions";
 import { cn } from "@/lib/utils";
-
-const ACTION = cn(
-  R_CARD,
-  "h-10 whitespace-nowrap border border-border bg-background hover:border-foreground/30 hover:bg-muted/60",
-);
 
 export type SpotHeroProps = {
   id: string;
@@ -57,7 +48,7 @@ export function SpotHero({
     <HeroFrame images={heroImages.map((i) => i.url)} ambient={false}>
       <div className="mx-auto max-w-7xl px-4 pb-10 pt-6 sm:px-6 sm:pb-6 sm:pt-5">
         <div className="mb-6 flex items-center justify-between gap-3">
-          <SpotBreadcrumb place={place} />
+          <SpotBreadcrumb place={place} current={name} />
           <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
             <AddToTripButton
               target={{ kind: "spot", id }}
@@ -153,47 +144,24 @@ export function SpotHero({
   );
 }
 
-function SpotBreadcrumb({ place }: { place: SpotHeroProps["place"] }) {
-  const trail = [
-    { href: "/diem-den", label: "Điểm đến" },
-    ...(place.parent
-      ? [{ href: `/diem-den/${place.parent.slug}`, label: place.parent.name }]
-      : []),
-    { href: `/diem-den/${place.slug}`, label: place.name },
-    { href: `/diem-den/${place.slug}/dia-diem`, label: "Địa điểm" },
-  ];
-  const last = trail[trail.length - 1];
-
+function SpotBreadcrumb({
+  place,
+  current,
+}: {
+  place: SpotHeroProps["place"];
+  current: string;
+}) {
   return (
-    <nav aria-label="Đường dẫn" className="flex min-w-0 items-center text-sm text-muted-foreground">
-      <Link
-        href={last.href}
-        className="group inline-flex max-w-full items-center gap-1 transition-colors hover:text-foreground sm:hidden"
-      >
-        <ChevronLeft
-          className="size-4 shrink-0 transition-transform group-hover:-translate-x-0.5"
-          aria-hidden
-        />
-        <span className="truncate">{last.label}</span>
-      </Link>
-      <ol className="hidden min-w-0 items-center gap-1.5 sm:flex">
-        {trail.map((c, i) => (
-          <li key={c.href} className="flex min-w-0 items-center gap-1.5">
-            {i > 0 && (
-              <Glyph
-                name="chevron-down"
-                className="size-3.5 shrink-0 -rotate-90 text-muted-foreground/50"
-              />
-            )}
-            <Link
-              href={c.href}
-              className="truncate transition-colors hover:text-foreground"
-            >
-              {c.label}
-            </Link>
-          </li>
-        ))}
-      </ol>
-    </nav>
+    <BreadcrumbTrail
+      current={current}
+      trail={[
+        { href: "/diem-den", label: "Điểm đến" },
+        ...(place.parent
+          ? [{ href: `/diem-den/${place.parent.slug}`, label: place.parent.name }]
+          : []),
+        { href: `/diem-den/${place.slug}`, label: place.name },
+        { href: `/diem-den/${place.slug}/dia-diem`, label: "Địa điểm" },
+      ]}
+    />
   );
 }

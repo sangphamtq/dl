@@ -38,3 +38,20 @@ export function buildSpotNavItems(
   ];
   return items.filter((x): x is SectionItem => Boolean(x));
 }
+
+export function buildActivityNavItems(
+  placeSlug: string,
+  flags: { hasIntro: boolean; hasSpots: boolean },
+): SectionItem[] {
+  const items: (SectionItem | false)[] = [
+    flags.hasIntro && { id: "gioi-thieu", label: "Giới thiệu" },
+    flags.hasSpots && { id: "o-dau", label: "Diễn ra ở đâu" },
+    {
+      id: "ban-do",
+      label: "Bản đồ",
+      href: `/diem-den/${placeSlug}/ban-do`,
+      icon: "map",
+    },
+  ];
+  return items.filter((x): x is SectionItem => Boolean(x));
+}

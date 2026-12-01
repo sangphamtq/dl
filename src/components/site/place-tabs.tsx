@@ -1,12 +1,9 @@
 "use client";
 
 import Link, { useLinkStatus } from "next/link";
-import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { NavIcon, type NavIconName } from "@/components/site/nav-icons";
-import { Glyph } from "@/components/site/glyphs";
-import { R_BADGE } from "@/lib/radius";
 import { cn } from "@/lib/utils";
 import type { PlaceTab } from "@/lib/place-meta";
 
@@ -46,13 +43,7 @@ function TabLabel({ label }: { label: string }) {
   );
 }
 
-export function PlaceTabs({
-  items,
-  place,
-}: {
-  items: PlaceTab[];
-  place?: { slug: string; name: string; image: string | null };
-}) {
+export function PlaceTabs({ items }: { items: PlaceTab[] }) {
   const pathname = usePathname();
   const tabRefs = useRef<Record<string, HTMLAnchorElement | null>>({});
 
@@ -80,55 +71,14 @@ export function PlaceTabs({
   const mapTab = items.find((it) => it.icon === "map");
   const communityTab = items.find((it) => it.icon === "community");
   const navItems = items.filter(
-    (it) =>
-      it.icon !== "map" &&
-      it.icon !== "community" &&
-      !(place && it.icon === "overview"),
+    (it) => it.icon !== "map" && it.icon !== "community",
   );
 
   if (navItems.length <= 1 && !mapTab && !communityTab) return null;
 
   return (
     <div className="sticky top-0 z-40 border-b border-border/60 bg-background lg:top-16">
-        <div className="mx-auto flex h-12 max-w-7xl items-center gap-3 px-4 font-heading sm:px-6">
-          {place && (
-            <>
-              <Link
-                href={`/diem-den/${place.slug}`}
-                className="group -ml-1 flex min-w-0 shrink-0 items-center gap-2 pr-1 text-sm"
-                title={`Về tổng quan ${place.name}`}
-              >
-                <Glyph
-                  name="back"
-                  className="size-4 shrink-0 text-muted-foreground transition-transform group-hover:-translate-x-0.5"
-                />
-                {place.image && (
-                  <span
-                    className={cn(
-                      R_BADGE,
-                      "relative size-7 shrink-0 overflow-hidden bg-muted",
-                    )}
-                  >
-                    <Image
-                      src={place.image}
-                      alt=""
-                      fill
-                      sizes="28px"
-                      className="object-cover"
-                    />
-                  </span>
-                )}
-                <span className="hidden truncate font-semibold tracking-tight transition-colors group-hover:text-primary sm:block">
-                  {place.name}
-                </span>
-              </Link>
-              <span
-                aria-hidden
-                className="h-5 w-px shrink-0 bg-border/70"
-              />
-            </>
-          )}
-
+        <div className="mx-auto flex h-12 max-w-7xl items-center px-4 font-heading sm:px-6">
           <nav
             ref={(el) => {
               navRef.current = el;
@@ -181,7 +131,7 @@ export function PlaceTabs({
               dọc + icon, KHÔNG bằng một khối nền riêng: khối nền làm chúng nặng
               hơn cả tab nội dung. Mobile chỉ còn icon để không giành chỗ dải tab. */}
           {(communityTab || mapTab) && (
-            <div className="flex shrink-0 items-center gap-1 border-l border-border/60 pl-3">
+            <div className="ml-3 flex shrink-0 items-center gap-1 border-l border-border/60 pl-3">
               {[communityTab, mapTab].map((tab) => {
                 if (!tab) return null;
                 const active = pathname === tab.href;
