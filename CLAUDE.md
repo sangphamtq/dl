@@ -396,6 +396,12 @@ Cột *Trước khi đi* (`place-decision.tsx`) cũng đã gỡ trước đó �
   · **Mỗi thứ nói MỘT lần**: nhãn điểm cộng / lưu ý CHỈ ở cột tổng hợp (3 + 2 nổi nhất), **không
     lặp dưới từng đánh giá**; dòng phân bố chỉ in SỐ LƯỢT, không in thêm % (thanh màu đã cho tỉ lệ);
     mở sẵn **5** đánh giá.
+  · **Lúc CHƯA có đánh giá: GIỮ NGUYÊN khung hai cột** (đánh giá đầu tiên không làm mục đổi
+    hình). Trái: "Chưa có đánh giá" + một câu mời + nút **Viết đánh giá** (cùng nút với lúc có
+    đánh giá). Phải: **chính thang 5 câu cảm nhận** (chấm màu · câu · số sao), bấm câu nào là mở
+    form với câu đó CHỌN SẴN (`presetStance` của `ReviewForm` — KHÁC `initial`: `initial` chuyển
+    form sang chế độ "Sửa"). Tiêu đề mục giữ cỡ `lead` như lúc có đánh giá. ⚠️ Đừng quay lại hộp
+    viền + nút xanh: hộp viền mà không bấm được là sai quy ước §3.
 - **Giá chỉ nói khi CÓ BÁN VÉ** — 6/8 địa điểm Phan Thiết vào tự do nên "Miễn phí" lặp sáu lần
   không phân biệt được gì. Huy hiệu dựng từ `ticketTiers`, cố ý **không rơi về `ticketInfo`**
   (trường đó là câu văn, nhét vào huy hiệu góc ảnh thì vỡ). *Luật này còn hiệu lực cho các mục
@@ -403,8 +409,10 @@ Cột *Trước khi đi* (`place-decision.tsx`) cũng đã gỡ trước đó �
 - ⚠️ **Ở TRANG ĐIỂM ĐẾN: không hover zoom ảnh, không gạch chân tên** (đã gỡ ở `preview-tile.tsx`,
   `experience-preview.tsx`, `place-card.tsx`, `spot-section.tsx` (tab Địa điểm) và thẻ lịch trình mẫu trong `page.tsx`). Dấu hiệu
   bấm được duy nhất của các mục xem trước là **TÊN ĐỔI MÀU** (`group-hover:text-primary`); thẻ nào
-  có viền thì viền đổi màu. Hai trang danh sách `/diem-den` và `/dia-diem` **vẫn giữ zoom** —
-  đây là quyết định riêng cho trang điểm đến.
+  có viền thì viền đổi màu.
+  · **Hai trang danh sách `/diem-den` và `/dia-diem` cũng ĐÃ GỠ** zoom ảnh + gạch chân tên
+    (`destination-filter.tsx`, `spot-card.tsx`). Thẻ ở đó là ảnh phủ chữ trắng nên không đổi màu tên
+    được; dấu hiệu bấm được còn lại là **lớp phủ tối đậm lên** khi rê (`opacity` 80% → 92%) — giữ nó.
 - ⚠️ **"Xem tất cả" của các mục xem trước KHÔNG tô nền** (`PreviewAllRow` trong `preview-tile.tsx`,
   dùng chung cho trải nghiệm & ăn uống): nó là **dòng cuối cùng của chính danh sách** — hairline,
   xấp ảnh, con số cỡ `--font-display`, mũi tên ở mép phải. Nổi bật đến từ CON SỐ, không từ màu.
@@ -519,6 +527,14 @@ Cột *Trước khi đi* (`place-decision.tsx`) cũng đã gỡ trước đó �
 - **Popup chi tiết** hai cột từ `lg`, thanh ghim đáy với **"Chỉ đường"** làm nút chính; khoá
   `lg:h-[min(88vh,44rem)]` — để cao tự do thì ảnh hụt lại và hở mảng trắng. Cột phải xếp theo
   THỨ TỰ QUYẾT ĐỊNH, **giờ mở cửa ở TRÊN mô tả**.
+  · Cột phải (`eatery-detail.tsx`): loại · tên · **trạng thái mở cửa NGAY DƯỚI TÊN** (chấm + chữ,
+    màu `-ink`) · nút lịch trình → hàng *giờ · đẹp nhất (xanh) · lưu ý (cam)* → mô tả → hàng *hợp
+    bữa · nhìn ra · địa chỉ (+ bản đồ gập) · điện thoại*. Hàng kẻ hairline, **không hộp nền/viền**.
+  · **Mỗi thứ nói MỘT lần**: KHÔNG huy hiệu trạng thái / hướng nhìn trên ảnh, KHÔNG dòng khu vực
+    dưới tên (đã có Địa chỉ), KHÔNG thẻ "Xem thực đơn" — lối vào thực đơn DUY NHẤT là công tắc
+    **"Ảnh quán N | Thực đơn N"** góc trái–trên ảnh. `tags` không hiện (nhãn lọc nội bộ).
+  · ⚠️ **Góc phải–trên của ảnh để TRỐNG**: nút đóng của popup nằm đó (trên mobile ảnh ở trên
+    cùng). Số đếm "2/8" cũ từng đè lên nó — dải ảnh nhỏ đã nói đang ở tấm nào, không cần số.
 - **MỘT carousel cho cả ảnh quán lẫn ảnh thực đơn** (`@/components/ui/carousel` trên embla) —
   **không tự viết bộ chuyển ảnh**; khác nhau chỉ ở `cover` vs `contain`.
   · Mũi tên phải **tự dựng đè lên ảnh** (mặc định neo `-left-12`, tức NGOÀI khung); ẩn dưới `sm`.
@@ -695,8 +711,27 @@ pnpm set-role <email> [role] · pnpm seed:*
   · Đổi lại: trang nào stream chậm thì F5 về gần đỉnh thay vì đúng chỗ cũ (lệch ~150–250px).
     Khôi phục đúng vị trí đòi `scrollRestoration = "manual"` + tự lưu/khôi phục, **chưa làm**.
 - Màn chờ **hoãn 120ms** mới hiện — đo trên mạng chậm, đừng kết luận từ máy dev.
+- **Trang công khai dùng SKELETON theo hình của chính trang**, ghép từ bộ khối dựng
+  `components/site/skeletons.tsx` (`SkeletonPage` · `PhotoBannerSkeleton` · `DetailHeroSkeleton` ·
+  `NavBarSkeleton` · `DetailBodySkeleton` · `CardGrid`…). `PageLoading` (logo quay) chỉ còn là màn
+  dự phòng: gốc `app/loading.tsx` và các trang soạn chuyến.
+  · **Luôn bọc trong `SkeletonPage`** — nó mang lớp `page-loading` (hoãn 120ms, `check:loading`
+    dò) và `<LoadingFlag/>` (đục header phủ ảnh khi chưa có hero bên dưới).
+  · Mảng hero của skeleton dùng **mã màu cứng tối** (`#1d2420`, thanh `white/15`) như hero thật.
+  · ⚠️ **Một `loading.tsx` bọc cả route CON không có `loading.tsx` riêng** — logo quay thì vô hại,
+    skeleton thì sai hình. Hai chỗ đã phải đọc `usePathname()`: `lich-trinh/loading.tsx` (chỉ vẽ
+    dải hero ở đúng `/lich-trinh`, còn `cua-toi/*` về `PageLoading`) và `[placeSlug]/loading.tsx`
+    (layout `(tabs)` là async nên treo Ở TRÊN `(tabs)/loading.tsx` ⇒ vào thẳng một tab từ ngoài
+    rơi vào boundary này; sâu hơn 2 đoạn thì vẽ hình tab). **Thêm route con mới dưới một trang
+    có skeleton ⇒ cho nó `loading.tsx` riêng hoặc rẽ nhánh theo pathname.**
+  · Đổi bố cục trang nào thì sửa skeleton của trang đó — không gì báo khi hai bên lệch nhau.
 - **Tab con của trang điểm đến có màn chờ RIÊNG** (`(tabs)/loading.tsx`): khung xám nội tuyến,
   **không** dùng `PageLoading` (nó `min-h-svh`, sẽ đội trang cao vọt).
+  · Chỉ vẽ THÂN tab (đường dẫn + `PlaceTabs` nằm ở layout, không dựng lại). `loading.tsx` không có
+    `params` nên là client component đọc **`usePathname()`** để chọn khung: Địa điểm/Trải nghiệm
+    (chip + nút đổi kiểu xem) · Lưu trú (chip, thẻ có dòng loại) · Ẩm thực (thanh lọc dính 2 hàng +
+    dòng đếm) · Di chuyển (bài viết + mục lục từ `lg`). ⚠️ **Đổi bố cục một tab thì sửa khung tương
+    ứng ở đây** — không gì báo khi hai bên lệch nhau. Giữ lớp `page-loading` (`check:loading` dò nó).
 
 ## PWA
 

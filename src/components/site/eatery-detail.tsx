@@ -105,7 +105,7 @@ export function EateryDetail({
     .map((m) => label(MEAL_LABELS, m))
     .filter(Boolean) as string[];
   const viewLabel = label(VIEW_TYPE_LABELS, data.viewType);
-  const area = data.wardName ?? "";
+  const category = data.category ? label(EATERY_CATEGORY_LABELS, data.category) : null;
 
   const fullAddress =
     [data.address, data.wardName, data.provinceName]
@@ -116,6 +116,7 @@ export function EateryDetail({
         return acc;
       }, [])
       .join(", ") || null;
+  const street = data.address?.trim() || fullAddress;
 
   const hasMap = data.lat != null && data.lng != null;
   const directions = hasMap
@@ -123,8 +124,6 @@ export function EateryDetail({
     : null;
 
   const sv = status ? statusView(status) : null;
-
-  const street = data.address?.trim() || fullAddress;
 
   return (
     <div className="flex max-h-[inherit] flex-col lg:grid lg:h-[min(88vh,44rem)] lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)]">
@@ -149,8 +148,8 @@ export function EateryDetail({
                     onClick={() => setZoom(i)}
                     aria-label={`Phóng to thực đơn ${i + 1}`}
                     className={cn(
-                      "group absolute inset-0 flex w-full items-center justify-center p-4 sm:p-6",
-                      many ? "pb-[9.5rem]" : "pb-[5.5rem]",
+                      "group absolute inset-0 flex w-full cursor-zoom-in items-center justify-center px-4 sm:px-6",
+                      many ? "pb-24 pt-16" : "pb-6 pt-16",
                     )}
                   >
                     {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -160,10 +159,6 @@ export function EateryDetail({
                       draggable={false}
                       className={cn(R_CARD, "max-h-full max-w-full select-none object-contain shadow-2xl transition-transform duration-200 group-hover:scale-[1.01]")}
                     />
-                    <span className={cn(R_BADGE, "pointer-events-none absolute left-4 top-4 inline-flex items-center gap-1.5 bg-background/90 px-2.5 py-1 text-xs font-semibold shadow-sm backdrop-blur")}>
-                      <Glyph name="expand" className="size-3.5" />
-                      Bấm để phóng to
-                    </span>
                   </button>
                 ) : (
                   <Image
@@ -180,22 +175,21 @@ export function EateryDetail({
           </CarouselContent>
         </Carousel>
 
-        {!isMenu && (
+        {!isMenu && many && (
           <div
-            className="pointer-events-none absolute inset-0 bg-gradient-to-b from-black/35 via-transparent to-black/55"
+            className="pointer-events-none absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-black/50 to-transparent"
             aria-hidden
           />
         )}
 
-        {!isMenu && (
-          <div className="absolute left-4 top-4 flex flex-wrap items-center gap-2">
-            {status && <StatusPill status={status} />}
-            {viewLabel && (
-              <span className={cn(R_BADGE, "inline-flex items-center gap-1 bg-background/90 px-2.5 py-1 text-xs font-semibold shadow-sm backdrop-blur-sm")}>
-                <Glyph name="eye" className="size-3.5 shrink-0 text-primary" />
-                Nhìn ra {viewLabel.toLowerCase()}
-              </span>
-            )}
+        {menu.length > 0 && (
+          <div
+            role="tablist"
+            aria-label="Ảnh của quán"
+            className={cn(R_CTRL, "absolute left-4 top-4 flex overflow-hidden bg-background/90 p-0.5 text-xs font-semibold shadow-sm backdrop-blur")}
+          >
+            <MediaTab on={!isMenu} onClick={() => changeTab("anh")} label="Ảnh quán" count={gallery.length} />
+            <MediaTab on={isMenu} onClick={() => changeTab("menu")} label="Thực đơn" count={menu.length} />
           </div>
         )}
 
@@ -206,147 +200,85 @@ export function EateryDetail({
           </>
         )}
 
-        {(isMenu || many) && (
-          <span className={cn(R_BADGE, "absolute right-4 top-4 inline-flex items-center gap-1.5 bg-background/85 px-2.5 py-1 text-xs font-semibold shadow-sm backdrop-blur")}>
-            {isMenu && (
-              <>
-                <Glyph name="bowl" className="size-3.5 shrink-0" />
-                Thực đơn
-              </>
-            )}
-            {many && (
-              <span className="tabular-nums">
-                {shot + 1}/{slides.length}
-              </span>
-            )}
-          </span>
+        {many && (
+          <div className="pointer-events-auto absolute inset-x-0 bottom-0 -m-1 flex gap-2 overflow-x-auto p-1 px-5 pb-5 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+            {slides.map((im, i) => (
+              <button
+                key={im.id}
+                type="button"
+                onClick={() => api?.scrollTo(i)}
+                aria-label={`Xem ảnh ${i + 1}`}
+                aria-current={i === shot}
+                className={cn(
+                  R_BADGE,
+                  "relative size-12 shrink-0 overflow-hidden ring-2 transition-all sm:size-14",
+                  isMenu && "bg-background",
+                  i === shot
+                    ? "ring-white"
+                    : "opacity-70 ring-white/0 hover:opacity-100",
+                )}
+              >
+                <Image
+                  src={im.url}
+                  alt=""
+                  fill
+                  sizes="56px"
+                  className={isMenu ? "object-contain p-0.5" : "object-cover"}
+                />
+              </button>
+            ))}
+          </div>
         )}
-
-        <div className="pointer-events-none absolute inset-x-0 bottom-0 flex flex-col gap-2.5 p-4">
-          {menu.length > 0 && (
-            <div className="flex">
-              <MediaSwitch
-                preview={(isMenu ? gallery : menu)[0]}
-                label={isMenu ? "Ảnh quán" : "Thực đơn"}
-                count={(isMenu ? gallery : menu).length}
-                fit={isMenu ? "cover" : "contain"}
-                onClick={() => changeTab(isMenu ? "anh" : "menu")}
-              />
-            </div>
-          )}
-
-          {many && (
-            <div className="pointer-events-auto -m-1 flex gap-2 overflow-x-auto p-1 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-              {slides.map((im, i) => (
-                <button
-                  key={im.id}
-                  type="button"
-                  onClick={() => api?.scrollTo(i)}
-                  aria-label={`Xem ảnh ${i + 1}`}
-                  aria-current={i === shot}
-                  className={cn(
-                    R_BADGE,
-                    "relative size-14 shrink-0 overflow-hidden ring-2 transition-all",
-                    isMenu && "bg-background",
-                    i === shot
-                      ? "ring-white"
-                      : "opacity-70 ring-white/0 hover:opacity-100",
-                  )}
-                >
-                  <Image
-                    src={im.url}
-                    alt=""
-                    fill
-                    sizes="56px"
-                    className={isMenu ? "object-contain p-0.5" : "object-cover"}
-                  />
-                </button>
-              ))}
-            </div>
-          )}
-        </div>
       </div>
 
       <div className="flex min-h-0 flex-1 flex-col">
-        <div className="min-h-0 flex-1 overflow-y-auto px-5 py-6 sm:px-7">
-          {data.category && (
-            <p className="text-sm font-semibold text-warm">
-              {label(EATERY_CATEGORY_LABELS, data.category)}
-            </p>
+        <div className="min-h-0 flex-1 overflow-y-auto px-5 pb-6 pt-6 sm:px-7 lg:pt-7">
+          {category && (
+            <p className="pr-10 text-sm font-medium text-muted-foreground">{category}</p>
           )}
-          <DialogTitle className="mt-1 font-[family-name:var(--font-display)] text-2xl font-semibold leading-tight tracking-tight text-balance sm:text-3xl">
+          <DialogTitle className="mt-1 pr-10 font-[family-name:var(--font-display)] text-2xl font-semibold leading-tight tracking-tight text-balance sm:text-3xl">
             {data.name}
           </DialogTitle>
-          {area && (
-            <p className="mt-2 flex items-center gap-1.5 text-sm text-muted-foreground">
-              <Glyph name="pin" className="size-4 shrink-0" />
-              {area}
-            </p>
-          )}
           <DialogDescription className="sr-only">
             Thông tin chi tiết quán {data.name}
           </DialogDescription>
 
-          {/* Lưu vào lịch trình — đặt ở đây chứ KHÔNG nhét vào thanh ghim đáy:
-              thanh đó có "Chỉ đường" làm nút chính, thêm một nút nữa vào là hai
-              lời mời tranh nhau. Đây cũng là chỗ luôn hiện, kể cả quán không có
-              số điện thoại/website nên không có thanh ghim. */}
-          <div className="mt-3">
+          {sv && (
+            <p className="mt-2.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
+              <span className={cn("inline-flex items-center gap-2 font-semibold", sv.tone)}>
+                <span className={cn("size-2 shrink-0 rounded-full", sv.dot)} aria-hidden />
+                {sv.label}
+              </span>
+              {sv.detail && <span className="text-muted-foreground">{sv.detail}</span>}
+            </p>
+          )}
+
+          <div className="mt-4">
             <AddToTripButton
               target={{ kind: "eatery", id: data.id }}
               name={data.name}
-              className="h-8 px-3 text-xs"
+              variant="bare"
+              className={cn(R_CTRL, "h-9 border border-border bg-background px-3 text-sm hover:border-foreground/30 hover:bg-muted/60")}
             />
           </div>
 
-          {(data.openingHours || sv || data.bestTime) && (
-            <div className={cn(R_CARD, "mt-4 space-y-2 bg-muted/50 p-4")}>
-              {sv && (
-                <p
-                  className={cn(
-                    "flex items-center gap-2 text-sm font-semibold",
-                    sv.tone,
-                  )}
-                >
-                  <span
-                    className={cn("size-2 shrink-0 rounded-full", sv.dot)}
-                    aria-hidden
-                  />
-                  {sv.label}
-                  {sv.detail && (
-                    <span className="font-normal text-muted-foreground">
-                      · {sv.detail}
-                    </span>
-                  )}
-                </p>
-              )}
-              {data.openingHours && (
-                <p className="flex items-center gap-2 text-sm text-muted-foreground">
-                  <Glyph name="clock" className="size-4 shrink-0" />
-                  <span className="tabular-nums">{data.openingHours}</span>
-                </p>
-              )}
-              {data.bestTime && (
-                <p className="flex items-start gap-2 text-sm font-medium text-primary">
-                  <Glyph name="sunrise" className="mt-0.5 size-4 shrink-0" />
-                  <span className="leading-snug">
-                    Đẹp nhất: {data.bestTime}
-                  </span>
-                </p>
-              )}
-            </div>
-          )}
-
-          {/* Cảnh báo: nền cam nhạt, KHÔNG viền — cột này đã nhiều khung rồi */}
-          {data.notice && (
-            <div className={cn(R_CARD, "mt-3 flex items-start gap-2.5 bg-warm/10 px-4 py-3 text-sm")}>
-              <Glyph
-                name="warn"
-                className="mt-0.5 size-4 shrink-0 text-warm"
-              />
-              <span className="leading-relaxed">{data.notice}</span>
-            </div>
-          )}
+          <dl className="mt-6 divide-y divide-border/60 border-y border-border/60">
+            {data.openingHours && (
+              <Row glyph="clock" label="Giờ mở cửa">
+                <span className="tabular-nums">{data.openingHours}</span>
+              </Row>
+            )}
+            {data.bestTime && (
+              <Row glyph="sunrise" label="Đẹp nhất" tone="season">
+                {data.bestTime}
+              </Row>
+            )}
+            {data.notice && (
+              <Row glyph="warn" label="Lưu ý" tone="warn">
+                {data.notice}
+              </Row>
+            )}
+          </dl>
 
           {data.description && (
             <p className="mt-5 whitespace-pre-line leading-7 text-foreground/90">
@@ -354,70 +286,13 @@ export function EateryDetail({
             </p>
           )}
 
-          {menu.length > 0 && !isMenu && (
-            <button
-              type="button"
-              onClick={() => changeTab("menu")}
-              className={cn(R_CARD, "mt-5 flex w-full items-center gap-3 border border-border/60 bg-card p-3 text-left transition-colors hover:border-border hover:bg-muted/40")}
-            >
-              <span className={cn(R_BADGE, "relative size-12 shrink-0 overflow-hidden bg-muted")}>
-                <Image
-                  src={menu[0].url}
-                  alt=""
-                  fill
-                  sizes="48px"
-                  className="object-cover"
-                />
-              </span>
-              <span className="min-w-0 flex-1">
-                <span className="block text-sm font-semibold">
-                  Xem thực đơn
-                </span>
-                <span className="block text-xs text-muted-foreground">
-                  {menu.length} ảnh chụp thực đơn · bấm để phóng to
-                </span>
-              </span>
-              <Glyph name="forward" className="size-4 text-muted-foreground" />
-            </button>
-          )}
-
-          {/* ── Thông tin còn lại: hàng gạch chân, KHÔNG bọc thẻ ──
-                 Giờ mở cửa đã lên khối trên; ở đây chỉ còn thứ chưa nói ở đâu.
-                 Bỏ viền ngoài để cột bớt "hộp chồng hộp". */}
-          {(street || mealLabels.length > 0 || viewLabel || data.phone) && (
+          {(mealLabels.length > 0 || viewLabel || street || data.phone) && (
             <dl className="mt-6 divide-y divide-border/60 border-y border-border/60">
-              {street && (
-                <Row glyph="pin" label="Địa chỉ">
-                  <span className="block leading-snug">{street}</span>
-                  {hasMap && (
-                    <button
-                      type="button"
-                      onClick={() => setMapOpen((v) => !v)}
-                      aria-expanded={mapOpen}
-                      className="mt-1.5 inline-flex items-center gap-1 text-xs font-medium text-primary hover:underline"
-                    >
-                      {mapOpen ? "Ẩn bản đồ" : "Xem trên bản đồ"}
-                      <Glyph
-                        name="chevron-down"
-                        className={cn(
-                          "size-3.5 transition-transform",
-                          mapOpen && "rotate-180",
-                        )}
-                      />
-                    </button>
-                  )}
-                </Row>
-              )}
               {mealLabels.length > 0 && (
                 <Row glyph="bowl" label="Hợp bữa">
-                  <span className="mt-0.5 flex flex-wrap gap-1.5">
+                  <span className="flex flex-wrap gap-x-4 gap-y-0.5">
                     {mealLabels.map((m) => (
-                      <span
-                        key={m}
-                        className={cn(R_BADGE, "bg-muted px-2 py-0.5 text-xs font-medium text-muted-foreground")}
-                      >
-                        {m}
-                      </span>
+                      <span key={m}>{m}</span>
                     ))}
                   </span>
                 </Row>
@@ -427,9 +302,28 @@ export function EateryDetail({
                   {viewLabel}
                 </Row>
               )}
+              {street && (
+                <Row glyph="pin" label="Địa chỉ">
+                  <span className="block leading-snug">{street}</span>
+                  {hasMap && (
+                    <button
+                      type="button"
+                      onClick={() => setMapOpen((v) => !v)}
+                      aria-expanded={mapOpen}
+                      className="mt-1.5 inline-flex items-center gap-1 text-xs font-medium text-primary-ink hover:underline"
+                    >
+                      {mapOpen ? "Ẩn bản đồ" : "Xem trên bản đồ"}
+                      <Glyph
+                        name="chevron-down"
+                        className={cn("size-3.5 transition-transform", mapOpen && "rotate-180")}
+                      />
+                    </button>
+                  )}
+                </Row>
+              )}
               {data.phone && (
                 <Row glyph="phone" label="Điện thoại">
-                  <a href={`tel:${data.phone}`} className="hover:underline">
+                  <a href={`tel:${data.phone}`} className="tabular-nums hover:underline">
                     {data.phone}
                   </a>
                 </Row>
@@ -438,26 +332,13 @@ export function EateryDetail({
           )}
 
           {hasMap && mapOpen && (
-            <div className={cn(R_CARD, "mt-4 overflow-hidden border border-border/60")}>
+            <div className={cn(R_CARD, "mt-4 overflow-hidden bg-muted")}>
               <iframe
                 title={`Bản đồ ${data.name}`}
                 className="aspect-[16/10] w-full"
                 loading="lazy"
                 src={googleEmbedSrc(data.lat!, data.lng!)}
               />
-            </div>
-          )}
-
-          {data.tags.length > 0 && (
-            <div className="mt-6 flex flex-wrap gap-1.5">
-              {data.tags.map((t) => (
-                <span
-                  key={t}
-                  className={cn(R_BADGE, "bg-muted px-2.5 py-1 text-xs text-muted-foreground")}
-                >
-                  {t}
-                </span>
-              ))}
             </div>
           )}
         </div>
@@ -475,18 +356,18 @@ export function EateryDetail({
                 Chỉ đường
               </a>
             )}
-            {data.phone && (
-              <IconAction href={`tel:${data.phone}`} glyph="phone" label="Gọi quán" />
-            )}
             {data.bookingUrl && (
               <a
                 href={data.bookingUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className={cn(R_CTRL, "inline-flex items-center gap-1.5 bg-warm px-4 py-2.5 text-sm font-semibold text-warm-foreground transition-colors hover:bg-warm/90")}
+                className={cn(R_CTRL, "inline-flex items-center gap-1.5 bg-warm px-4 py-2.5 text-sm font-semibold text-warm-foreground transition-colors hover:bg-warm/90", !directions && "flex-1 justify-center")}
               >
                 <Glyph name="external" className="size-4" /> Đặt bàn
               </a>
+            )}
+            {data.phone && (
+              <IconAction href={`tel:${data.phone}`} glyph="phone" label="Gọi quán" />
             )}
             {data.website && (
               <IconAction href={data.website} glyph="globe" label="Website" external />
@@ -503,6 +384,34 @@ export function EateryDetail({
         onClose={() => setZoom(null)}
       />
     </div>
+  );
+}
+
+function MediaTab({
+  on,
+  onClick,
+  label: text,
+  count,
+}: {
+  on: boolean;
+  onClick: () => void;
+  label: string;
+  count: number;
+}) {
+  return (
+    <button
+      type="button"
+      role="tab"
+      aria-selected={on}
+      onClick={onClick}
+      className={cn(
+        "inline-flex h-8 items-center gap-1.5 px-3 transition-colors",
+        on ? "bg-foreground text-background" : "text-foreground/75 hover:text-foreground",
+      )}
+    >
+      {text}
+      <span className={cn("tabular-nums", on ? "opacity-60" : "opacity-50")}>{count}</span>
+    </button>
   );
 }
 
@@ -635,63 +544,36 @@ function ArrowBtn({
   );
 }
 
-function MediaSwitch({
-  preview,
-  label,
-  count,
-  fit,
-  onClick,
-}: {
-  preview: { url: string; alt: string | null };
-  label: string;
-  count: number;
-  fit: "cover" | "contain";
-  onClick: () => void;
-}) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      className={cn(R_CARD, "pointer-events-auto inline-flex items-center gap-2.5 bg-background/90 p-1.5 pr-3 text-left shadow-sm backdrop-blur transition-colors hover:bg-background")}
-    >
-      <span className={cn(R_BADGE, "relative size-10 shrink-0 overflow-hidden bg-muted")}>
-        <Image
-          src={preview.url}
-          alt=""
-          fill
-          sizes="40px"
-          className={fit === "contain" ? "object-contain p-0.5" : "object-cover"}
-        />
-      </span>
-      <span className="min-w-0">
-        <span className="block text-xs font-semibold leading-tight">{label}</span>
-        <span className="block text-[0.6875rem] leading-tight text-muted-foreground">
-          {count} ảnh
-        </span>
-      </span>
-      <Glyph name="forward" className="size-4 shrink-0 text-muted-foreground" />
-    </button>
-  );
-}
-
 function Row({
   glyph,
   label: name,
+  tone,
   children,
 }: {
   glyph: GlyphName;
   label: string;
+  tone?: "season" | "warn";
   children: React.ReactNode;
 }) {
   return (
     <div className="flex items-start gap-3 py-3">
       <Glyph
         name={glyph}
-        className="mt-0.5 size-4 shrink-0 text-muted-foreground"
+        className={cn(
+          "mt-0.5 size-4 shrink-0",
+          tone === "season" ? "text-primary-ink" : tone === "warn" ? "text-warm-ink" : "text-muted-foreground",
+        )}
       />
       <div className="min-w-0 flex-1">
         <dt className="text-xs text-muted-foreground">{name}</dt>
-        <dd className="text-sm">{children}</dd>
+        <dd
+          className={cn(
+            "text-sm leading-relaxed",
+            tone === "season" && "font-medium text-primary-ink",
+          )}
+        >
+          {children}
+        </dd>
       </div>
     </div>
   );
@@ -732,14 +614,14 @@ function statusView(s: OpeningStatus): {
       return {
         label: "Đang mở",
         detail: `đến ${formatMinutes(s.closesAt)}`,
-        tone: "text-primary",
+        tone: "text-primary-ink",
         dot: "bg-primary",
       };
     case "closingSoon":
       return {
         label: "Sắp đóng",
         detail: `đóng lúc ${formatMinutes(s.closesAt)}`,
-        tone: "text-warm",
+        tone: "text-warm-ink",
         dot: "bg-warm",
       };
     case "opensLater":
@@ -757,21 +639,4 @@ function statusView(s: OpeningStatus): {
         dot: "bg-muted-foreground/50",
       };
   }
-}
-
-function StatusPill({ status }: { status: OpeningStatus }) {
-  const s = statusView(status);
-  const withDetail = status.kind === "closingSoon" || status.kind === "opensLater";
-  return (
-    <span
-      className={cn(
-        R_BADGE,
-        "inline-flex items-center gap-1.5 bg-background/90 px-2.5 py-1 text-xs font-semibold shadow-sm backdrop-blur-sm",
-        s.tone,
-      )}
-    >
-      <span className={cn("size-1.5 shrink-0 rounded-full", s.dot)} aria-hidden />
-      {withDetail && s.detail ? `${s.label} · ${s.detail}` : s.label}
-    </span>
-  );
 }

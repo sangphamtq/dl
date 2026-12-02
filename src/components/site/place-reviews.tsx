@@ -19,7 +19,7 @@ import {
 import { toast } from "sonner";
 import { Glyph } from "@/components/site/glyphs";
 import { cn } from "@/lib/utils";
-import { R_BADGE, R_CARD, R_CTRL } from "@/lib/radius";
+import { R_BADGE, R_CTRL } from "@/lib/radius";
 import { SHEET, SHEET_BTN_SOFT, SHEET_OVERLAY } from "@/lib/sheet-ui";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
@@ -140,6 +140,7 @@ export function ReviewsSection({
   const [showAll, setShowAll] = useState(false);
   const [stanceFilter, setStanceFilter] = useState<ReviewStance | null>(null);
   const [contentOnly, setContentOnly] = useState(false);
+  const [preset, setPreset] = useState<ReviewStance | null>(null);
   const router = useRouter();
 
   useEffect(() => {
@@ -156,11 +157,12 @@ export function ReviewsSection({
     };
   }, [target.id, router]);
 
-  function onWrite() {
+  function onWrite(stance: ReviewStance | null = null) {
     if (!isAuthed) {
       setLoginOpen(true);
       return;
     }
+    setPreset(stance);
     setOpenKey((k) => k + 1);
     setFormOpen(true);
   }
@@ -177,7 +179,7 @@ export function ReviewsSection({
   const writeBtn = (
     <button
       type="button"
-      onClick={onWrite}
+      onClick={() => onWrite()}
       className="inline-flex h-10 w-full items-center justify-center gap-2 rounded-[10px] border border-border bg-background px-4 text-sm font-semibold transition-colors hover:border-foreground/30 hover:bg-muted/60"
     >
       <PenLine className="size-4" aria-hidden />
@@ -190,7 +192,7 @@ export function ReviewsSection({
       <SectionHeading
         serif={serif}
         title={`Vivu-er nói gì về ${target.name}`}
-        size={hasReviews ? "lead" : "minor"}
+        size="lead"
       />
 
       {hasReviews ? (
@@ -255,7 +257,7 @@ export function ReviewsSection({
                     key={r.id}
                     review={r}
                     target={target}
-                    onEdit={onWrite}
+                    onEdit={() => onWrite()}
                   />
                 ))}
               </ul>
@@ -279,19 +281,47 @@ export function ReviewsSection({
           </div>
         </div>
       ) : (
-        <div className={cn(R_CARD, "mt-6 border border-border bg-card p-5 sm:p-6")}>
-          <p className="font-medium">Chưa có đánh giá nào</p>
-          <p className="mt-1 max-w-sm text-sm text-muted-foreground">
-            Là Vivu-er đầu tiên chia sẻ cảm nhận về {target.name}.
-          </p>
-          <button
-            type="button"
-            onClick={onWrite}
-            className={cn(R_CTRL, "mt-4 inline-flex items-center gap-1.5 bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90")}
-          >
-            <PenLine className="size-4" aria-hidden />
-            Đánh dấu đã đến & đánh giá
-          </button>
+        // Same two-column frame as the populated state, so the first review doesn't reshape
+        // the section. The scale itself is the call to action: picking a sentence opens the
+        // form with it already chosen.
+        <div className="mt-7 grid grid-cols-1 gap-8 md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] md:gap-0">
+          <div className="md:pr-10 lg:pr-14">
+            <p className="font-[family-name:var(--font-display)] text-3xl font-semibold leading-tight tracking-tight">
+              Chưa có đánh giá
+            </p>
+            <p className="mt-2 max-w-xs text-sm leading-relaxed text-muted-foreground">
+              Đã đến {target.name}? Cảm nhận của bạn sẽ là điều đầu tiên người sau đọc được.
+            </p>
+            <div className="mt-6 md:max-w-xs">{writeBtn}</div>
+          </div>
+
+          <div className="border-t border-border pt-6 md:border-l md:border-t-0 md:pl-10 md:pt-0 lg:pl-14">
+            <p className="text-sm font-medium">Bạn thấy {target.name} thế nào?</p>
+            <ul className="-mx-2 mt-3">
+              {REVIEW_STANCES.map((s) => (
+                <li key={s.value}>
+                  <button
+                    type="button"
+                    onClick={() => onWrite(myReview ? null : s.value)}
+                    className={cn(
+                      R_CTRL,
+                      "group flex w-full items-center gap-3 px-2 py-2.5 text-left text-sm transition-colors hover:bg-muted/60",
+                    )}
+                  >
+                    <span className={cn("size-2.5 shrink-0 rounded-[3px]", BAR_TONE[s.tone])} aria-hidden />
+                    <span className="min-w-0 flex-1 text-foreground/85 transition-colors group-hover:text-foreground">
+                      {s.label}
+                    </span>
+                    <StarRating value={s.stars} size="size-3.5" />
+                  </button>
+                </li>
+              ))}
+            </ul>
+            <p className="mt-4 flex items-center gap-1.5 text-xs text-muted-foreground">
+              <Glyph name="check" className="size-3.5 shrink-0" />
+              Gửi đánh giá là tự đánh dấu bạn đã đến.
+            </p>
+          </div>
         </div>
       )}
 
@@ -312,6 +342,7 @@ export function ReviewsSection({
           defaultExpanded
           target={target}
           initial={myReview}
+          presetStance={preset}
         />
       )}
     </section>
@@ -630,17 +661,20 @@ export function ReviewForm({
   defaultExpanded,
   target,
   initial,
+  presetStance = null,
 }: {
   open: boolean;
   onOpenChange: (v: boolean) => void;
   defaultExpanded: boolean;
   target: ReviewFormTarget;
   initial: MyReview | null;
+  /** Pre-select a stance for a NEW review without switching the form into edit mode. */
+  presetStance?: ReviewStance | null;
 }) {
   const router = useRouter();
   const [pending, startTransition] = useTransition();
   const [stance, setStance] = useState<ReviewStance | null>(
-    initial?.stance ?? null,
+    initial?.stance ?? presetStance,
   );
   const [highlights, setHighlights] = useState<string[]>(
     initial?.highlights ?? [],

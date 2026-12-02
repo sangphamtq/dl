@@ -1,5 +1,14 @@
-import { PageLoading } from "@/components/site/page-loading";
+import {
+  SkeletonPage,
+  DetailHeroSkeleton,
+  DetailBodySkeleton,
+} from "@/components/site/skeletons";
 
 export default function Loading() {
-  return <PageLoading />;
+  return (
+    <SkeletonPage>
+      <DetailHeroSkeleton facts={false} />
+      <DetailBodySkeleton />
+    </SkeletonPage>
+  );
 }
