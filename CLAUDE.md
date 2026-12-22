@@ -494,6 +494,15 @@ Cột *Trước khi đi* (`place-decision.tsx`) cũng đã gỡ trước đó �
     chỉ trả lời *từ đâu · bằng gì · bao lâu · bao nhiêu*.
   · ⚠️ **"Phổ biến" để XÁM, không mượn màu cam**: nó là ghi chú trung tính, không phải cảnh báo
     (bản cũ dùng `text-warm-ink`, lệch quy ước màu §3).
+- **Thời tiết ở tab tổng quan — `weather-forecast.tsx` + `lib/weather.ts` (MET Norway Locationforecast 2.0)**:
+  mục đầu của nhóm *lên kế hoạch*. Trái: "Bây giờ" (+ gió/ẩm/mây) · dòng xanh *ngày đẹp/ít mưa nhất* (bỏ qua hôm nay
+  vì chỉ còn nửa ngày) · biểu đồ 24 giờ (mỗi 3 giờ). Phải: 7 ngày, vạch nhiệt trên CÙNG một thang, mưa chỉ in khi ≥ 0,5 mm.
+  Hero có thẻ `HeroWeather` (bấm → `#thoi-tiet`); skeleton cả ba kiểu hero chừa chỗ cho thẻ này. Ban đêm icon đổi sang
+  trăng (`weatherGlyph(kind, night)`, `night` đọc từ hậu tố `_night` của MET).
+  Toạ độ `Place.lat/lng` → `PLACE_COORDS`; không có toạ độ hoặc API hỏng/quá 4s ⇒ **mục biến mất**, không báo lỗi.
+  · ⚠️ Điều khoản MET **bắt buộc** `User-Agent` định danh (thiếu là 403), cache (`revalidate` 30 phút), toạ độ ≤ 4 số lẻ, và
+    **ghi nguồn "MET Norway"** (CC BY 4.0) — dòng chân của mục, đừng gỡ. Đặt `MET_USER_AGENT` (tên app + liên hệ) ở môi trường thật.
+  · Ngày tính theo giờ VN (UTC+7 cố định). Hình của ngày = cái XẤU hơn trong hai khung 6 giờ ban ngày (07–13, 13–19).
 - **Lịch trình mẫu ở tab tổng quan — `trip-template-preview.tsx`, HÀNH TRÌNH BẰNG ẢNH**: mỗi mẫu
   một hàng (hairline), trái là tên + số điểm dừng, phải là chuỗi NGÀY nối bằng một vạch — mỗi
   ngày một **xấp ảnh 44px** (≤3 ảnh THẬT của điểm dừng trong ngày, `kind: "gallery"`, bỏ chỗ ở)

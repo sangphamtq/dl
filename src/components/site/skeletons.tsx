@@ -111,7 +111,13 @@ export function CardGrid({
 
 /** Hero of /dia-diem/[slug] · /hoat-dong/[slug] · /luu-tru/[slug]: breadcrumb + actions,
  *  title block on the left, photo mosaic on the right. */
-export function DetailHeroSkeleton({ facts = true }: { facts?: boolean }) {
+export function DetailHeroSkeleton({
+  facts = true,
+  weather = false,
+}: {
+  facts?: boolean;
+  weather?: boolean;
+}) {
   return (
     <div className="mx-auto w-full max-w-7xl px-4 pb-10 pt-6 sm:px-6 sm:pb-6 sm:pt-5">
       <div className="mb-6 flex items-center justify-between gap-3">
@@ -133,6 +139,7 @@ export function DetailHeroSkeleton({ facts = true }: { facts?: boolean }) {
               <Bar className="h-4 w-24" />
             </div>
           )}
+          {weather && <Block className="mt-6 h-[4.75rem] w-[min(26.5rem,100%)]" />}
         </div>
         <div className="grid aspect-[4/3] grid-cols-1 gap-1.5 sm:aspect-[16/10] sm:grid-cols-[2fr_1fr]">
           <Block className="h-full" />

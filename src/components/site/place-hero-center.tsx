@@ -10,6 +10,9 @@ import { CheckInButton } from "@/components/site/check-in-button";
 import { PlanTripButton } from "@/components/site/plan-trip-button";
 import { CheckInFaces, type CheckInPerson } from "@/components/site/check-in-faces";
 import type { PlaceStat } from "@/lib/place-meta";
+import { HeroWeather } from "@/components/site/hero-weather";
+import type { Weather } from "@/lib/weather";
+
 
 type PlaceHeroData = {
   id: string;
@@ -36,6 +39,7 @@ export function PlaceHeroCenter({
   checkIn,
   visitors,
   reviews,
+  weather,
 }: {
   place: PlaceHeroData;
   heroImages: HeroImage[];
@@ -44,6 +48,7 @@ export function PlaceHeroCenter({
   checkIn?: { checked: boolean; isAuthed: boolean };
   visitors?: { total: number; people: CheckInPerson[] };
   reviews?: { stars: number; total: number };
+  weather?: Weather | null;
 }) {
   const metaCount =
     stats.length +
@@ -187,6 +192,12 @@ export function PlaceHeroCenter({
               </div>
             )}
           </dl>
+        )}
+
+        {weather && (
+          <div className="mt-6 flex justify-center sm:mt-8">
+            <HeroWeather weather={weather} onDark />
+          </div>
         )}
 
       </div>

@@ -10,6 +10,9 @@ import { CheckInButton } from "@/components/site/check-in-button";
 import { PlanTripButton } from "@/components/site/plan-trip-button";
 import { CheckInFaces, type CheckInPerson } from "@/components/site/check-in-faces";
 import type { PlaceStat } from "@/lib/place-meta";
+import { HeroWeather } from "@/components/site/hero-weather";
+import type { Weather } from "@/lib/weather";
+
 
 type PlaceHeroData = {
   id: string;
@@ -32,6 +35,7 @@ export function PlaceHeroCover({
   checkIn,
   visitors,
   reviews,
+  weather,
 }: {
   place: PlaceHeroData;
   heroImages: HeroImage[];
@@ -40,6 +44,7 @@ export function PlaceHeroCover({
   checkIn?: { checked: boolean; isAuthed: boolean };
   visitors?: { total: number; people: CheckInPerson[] };
   reviews?: { stars: number; total: number };
+  weather?: Weather | null;
 }) {
   const reviewsHref = `/diem-den/${place.slug}#danh-gia`;
   const hasReviews = !!reviews && reviews.total > 0;
@@ -166,6 +171,8 @@ export function PlaceHeroCover({
             ))}
           </div>
         )}
+
+        {weather && <HeroWeather weather={weather} onDark className="mt-6 sm:mt-7" />}
       </div>
     </PlaceHeroCanvas>
   );

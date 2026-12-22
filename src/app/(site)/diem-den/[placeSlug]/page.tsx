@@ -26,6 +26,8 @@ import { PlaceTabs } from "@/components/site/place-tabs";
 import { ReviewsSection, type ReviewListItem } from "@/components/site/place-reviews";
 import { summarizeReviews } from "@/lib/review-meta";
 import { Glyph } from "@/components/site/glyphs";
+import { WeatherForecast } from "@/components/site/weather-forecast";
+import { getWeather, placeCoords } from "@/lib/weather";
 import { R_CARD } from "@/lib/radius";
 
 import { ticketPriceLabel } from "@/lib/tickets";
@@ -119,6 +121,8 @@ export default async function PlaceDetailPage({
       isFeatured: true,
       viewCount: true,
       provinceName: true,
+      lat: true,
+      lng: true,
       parentId: true,
       parent: { select: { slug: true, name: true } },
       images: {
@@ -222,7 +226,8 @@ export default async function PlaceDetailPage({
 
   const session = await auth();
   const userId = session?.user?.id;
-  const [checkInRow, visitors, tripTemplates] = await Promise.all([
+  const coords = placeCoords(place);
+  const [checkInRow, visitors, tripTemplates, weather] = await Promise.all([
     userId
       ? prisma.checkIn.findUnique({
           where: { userId_placeId: { userId, placeId: place.id } },
@@ -256,6 +261,7 @@ export default async function PlaceDetailPage({
         },
       },
     }),
+    coords ? getWeather(coords[0], coords[1]) : Promise.resolve(null),
   ]);
   const checkIn = { checked: !!checkInRow, isAuthed: !!userId };
 
@@ -446,7 +452,8 @@ export default async function PlaceDetailPage({
     see: showChildren || place.spots.length > 0 || place.activities.length > 0,
     needs:
       place.eateries.length > 0 || drinkVenues.length > 0 || place.accommodations.length > 0,
-    plan: !!transportPost || place.transports.length > 0 || tripTemplates.length > 0,
+    plan:
+      !!weather || !!transportPost || place.transports.length > 0 || tripTemplates.length > 0,
     empty: !hasAnyContent,
     voice: (COMMUNITY_ENABLED && community.total > 0) || isDestination,
     read: true,
@@ -473,6 +480,7 @@ export default async function PlaceDetailPage({
             checkIn={checkIn}
             visitors={visitors}
             reviews={heroReviews}
+            weather={weather}
           />
         ) : settings.heroLayout === "cover" ? (
           <PlaceHeroCover
@@ -483,6 +491,7 @@ export default async function PlaceDetailPage({
             checkIn={checkIn}
             visitors={visitors}
             reviews={heroReviews}
+            weather={weather}
           />
         ) : (
           <PlaceHeroCenter
@@ -493,6 +502,7 @@ export default async function PlaceDetailPage({
             checkIn={checkIn}
             visitors={visitors}
             reviews={heroReviews}
+            weather={weather}
           />
         )}
 
@@ -601,6 +611,15 @@ export default async function PlaceDetailPage({
 
         {groups.plan && (
           <Band tint={tintOf("plan")}>
+        {weather && (
+            <section id="thoi-tiet" className="scroll-mt-32">
+              <SectionHeading serif title={`Thời tiết ở ${place.name}`} />
+              <div className="mt-7">
+                <WeatherForecast weather={weather} />
+              </div>
+            </section>
+        )}
+
         {transportPost && (
             <section id="di-chuyen" className="scroll-mt-32">
               <SectionHeading serif title={`Đi lại ở ${place.name}`} />

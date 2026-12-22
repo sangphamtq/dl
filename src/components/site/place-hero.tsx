@@ -1,6 +1,9 @@
 import { BreadcrumbTrail } from "@/components/site/breadcrumb-trail";
 import { HERO_ACTION } from "@/lib/hero-actions";
 import { cn } from "@/lib/utils";
+import { HeroWeather } from "@/components/site/hero-weather";
+import type { Weather } from "@/lib/weather";
+
 import { HeroFrame } from "@/components/site/hero-frame";
 import { type HeroImage } from "@/components/site/place-hero-stack";
 import { SpotHeroGallery } from "@/components/site/spot-hero-gallery";
@@ -31,6 +34,7 @@ export function PlaceHero({
   checkIn,
   visitors,
   reviews,
+  weather,
 }: {
   place: PlaceHeroData;
   heroImages: HeroImage[];
@@ -39,6 +43,7 @@ export function PlaceHero({
   checkIn?: { checked: boolean; isAuthed: boolean };
   visitors?: { total: number; people: CheckInPerson[] };
   reviews?: { stars: number; total: number };
+  weather?: Weather | null;
 }) {
   const reviewsHref = `/diem-den/${place.slug}#danh-gia`;
   const hasVisitors = !!visitors && visitors.total > 0;
@@ -151,6 +156,8 @@ export function PlaceHero({
                 ))}
               </div>
             )}
+
+            {weather && <HeroWeather weather={weather} className="mt-6" />}
           </div>
 
           <div className="relative z-[45]">

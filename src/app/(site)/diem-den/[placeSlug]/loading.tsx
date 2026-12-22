@@ -32,7 +32,7 @@ export default function Loading() {
 
   return (
     <SkeletonPage>
-      {layout === "classic" ? <DetailHeroSkeleton /> : <PhotoHeroSkeleton cover={layout === "cover"} />}
+      {layout === "classic" ? <DetailHeroSkeleton weather /> : <PhotoHeroSkeleton cover={layout === "cover"} />}
       <NavBarSkeleton items={[84, 80, 92, 76, 84]} />
       <div className="mx-auto w-full max-w-7xl px-4 py-14 sm:px-6 sm:py-20">
         <Bar className="h-8 w-64" />
@@ -43,6 +43,7 @@ export default function Loading() {
 }
 
 // Mirrors PlaceHeroCanvas: `center` = name centred, tiles below; `cover` = name bottom-left, photo index bottom-right.
+// Both carry the HeroWeather card slot (most destinations have coordinates).
 function PhotoHeroSkeleton({ cover }: { cover: boolean }) {
   return (
     <section className="bg-[#1d2420]">
@@ -64,6 +65,7 @@ function PhotoHeroSkeleton({ cover }: { cover: boolean }) {
                 <Bar dark className="h-5 w-20" />
                 <Bar dark className="h-5 w-32" />
               </div>
+              <Block dark className="mt-6 h-[4.75rem] w-[min(26.5rem,100%)] sm:mt-7" />
             </div>
             <div className="w-full lg:w-[21rem]">
               <div className="hidden lg:block">
@@ -89,6 +91,7 @@ function PhotoHeroSkeleton({ cover }: { cover: boolean }) {
                 <Ctrl dark className="h-12 w-20" />
                 <Ctrl dark className="h-12 w-20" />
               </div>
+              <Block dark className="mt-6 h-[4.75rem] w-[min(26.5rem,100%)] sm:mt-8" />
             </div>
             <div className="flex justify-center gap-2">
               {Array.from({ length: 4 }).map((_, i) => (
