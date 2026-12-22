@@ -52,7 +52,7 @@ export async function SiteHeader({
 
   return (
     <HeaderChrome heroLayout={heroLayout}>
-      <div className="mx-auto flex h-16 w-full max-w-7xl items-center gap-1 px-4 [text-shadow:0_1px_2px_rgb(0_0_0/0.28)] group-data-[tone=light]/header:[text-shadow:none] sm:gap-2 sm:px-6">
+      <div className="mx-auto flex h-14 w-full max-w-7xl items-center gap-1 px-4 [text-shadow:0_1px_2px_rgb(0_0_0/0.28)] group-data-[tone=light]/header:[text-shadow:none] sm:gap-2 sm:px-6">
         <div className="flex shrink-0 items-center gap-1 sm:gap-2">
           <MobileNav
             links={MOBILE_LINKS}
@@ -118,7 +118,7 @@ export async function SiteHeader({
             </>
           ) : (
             <LoginButton
-              className="ml-2 inline-flex h-9 items-center rounded-[10px] bg-brand px-4 text-sm font-semibold text-brand-foreground shadow-[inset_0_1px_0_rgb(255_255_255/0.22),0_1px_2px_rgb(0_0_0/0.18)] transition-[background-color,transform] duration-200 [text-shadow:none] hover:bg-brand/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-transparent active:scale-[0.98] motion-reduce:transition-none motion-reduce:active:scale-100"
+              className="ml-2 inline-flex h-9 cursor-pointer items-center rounded-[6px] border border-foreground/30 px-3.5 font-heading text-[0.9375rem] font-medium text-foreground transition-colors duration-200 hover:border-foreground/60 hover:bg-foreground/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             />
           )}
         </div>

@@ -69,7 +69,7 @@ const HERO_BG = "bg-[#1d2420]";
 export function PhotoBannerSkeleton() {
   return (
     <section className={cn("relative", HERO_BG)}>
-      <div className="mx-auto flex min-h-[clamp(15rem,22vw,18.5rem)] max-w-7xl flex-col items-center justify-center px-4 py-12 sm:px-6 lg:min-h-[clamp(19rem,26vw,22.5rem)] lg:pb-12 lg:pt-[7rem]">
+      <div className="mx-auto flex min-h-[clamp(15rem,22vw,18.5rem)] max-w-7xl flex-col items-center justify-center px-4 py-12 sm:px-6 lg:min-h-[clamp(19rem,26vw,22.5rem)] lg:pb-12 lg:pt-[6.5rem]">
         <Bar dark className="h-3.5 w-36" />
         <Bar dark className="mt-6 h-12 w-[min(30rem,80%)] sm:h-16" />
         <Bar dark className="mt-6 h-5 w-[min(26rem,70%)]" />

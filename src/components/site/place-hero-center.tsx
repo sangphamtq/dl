@@ -54,7 +54,6 @@ export function PlaceHeroCenter({
   return (
     <PlaceHeroCanvas
       images={heroImages}
-      compact={!hasMeta && heroImages.length < 2}
       topBar={
         <div className="flex items-center justify-between gap-3">
           <BreadcrumbTrail
@@ -71,6 +70,7 @@ export function PlaceHeroCenter({
             {checkIn && (
               <>
                 <PlanTripButton
+                  image={heroImages[0]?.url ?? null}
                   placeId={place.id}
                   placeName={place.name}
                   isAuthed={checkIn.isAuthed}
@@ -170,6 +170,7 @@ export function PlaceHeroCenter({
                 <dt className={DT}>Đã đến</dt>
                 <dd className="mt-1.5 flex h-8 items-center justify-center">
                   <CheckInFaces
+                    image={heroImages[0]?.url ?? null}
                     people={visitors.people}
                     total={visitors.total}
                     tone="onDark"

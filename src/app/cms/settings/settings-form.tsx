@@ -113,15 +113,20 @@ export function SettingsForm({
                 <SelectItem value="center">
                   Ảnh tràn viền · tên ở giữa
                 </SelectItem>
+                <SelectItem value="cover">
+                  Ảnh tràn viền · tên góc dưới trái
+                </SelectItem>
                 <SelectItem value="classic">
-                  2 cột · chữ trái, chồng ảnh phải
+                  2 cột · chữ trái, lưới ảnh phải
                 </SelectItem>
               </SelectContent>
             </Select>
             <p className="text-xs text-muted-foreground">
               {values.heroLayout === "center"
-                ? "Ảnh phủ gần trọn màn hình, tên đặt giữa — mạnh về thị giác, hợp khi ảnh bìa đẹp."
-                : "Chữ bên trái, chồng ảnh bên phải — nhiều thông tin hơn ngay màn hình đầu."}
+                ? "Ảnh tràn viền, tên và số liệu đặt giữa, dải ảnh nhỏ bên dưới — mạnh về thị giác, hợp khi ảnh bìa đẹp."
+                : values.heroLayout === "cover"
+                  ? "Ảnh tràn viền kiểu bìa tạp chí: tên góc dưới trái, dải ảnh nhỏ góc dưới phải — thấp hơn, lộ ảnh nhiều hơn."
+                  : "Chữ bên trái, lưới ảnh bên phải — cùng khung với trang chi tiết địa điểm."}
             </p>
           </div>
         </FormSection>

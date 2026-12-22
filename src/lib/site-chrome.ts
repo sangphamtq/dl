@@ -12,7 +12,7 @@ export function isMapRoute(pathname: string): boolean {
 /**
  * Header site: `overlay` = trong suốt đè lên hero ảnh (đậm lại khi cuộn); còn lại = thanh TRẮNG dính trên đầu.
  * Trang lịch trình (soạn · mẫu · chia sẻ) cũng là thanh trắng dính như mọi trang — bản "chìm vào đầu trang" đã bỏ (biên
- * tập: "header đang chìm"). Mọi thứ dính bên dưới ở trang đó lùi đúng `h-16` của header (`lg:top-16`).
+ * tập: "header đang chìm"). Mọi thứ dính bên dưới ở trang đó lùi đúng `h-14` của header (`lg:top-14`).
  */
 export function chromeFor(pathname: string, heroLayout: HeroLayout): { overlay: boolean } {
   const overlay =
@@ -20,6 +20,6 @@ export function chromeFor(pathname: string, heroLayout: HeroLayout): { overlay: 
     pathname === "/diem-den" ||
     pathname === "/dia-diem" ||
     pathname === "/lich-trinh" ||
-    (PLACE_DETAIL.test(pathname) && heroLayout === "center");
+    (PLACE_DETAIL.test(pathname) && heroLayout !== "classic");
   return { overlay };
 }

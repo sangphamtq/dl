@@ -83,6 +83,15 @@ export const STANCE_TEXT: Record<StanceTone, string> = {
   negative: "text-destructive",
 };
 
+// Fill for stance swatches/bars (backgrounds only, never text). Shared by the reviews section and visitor list.
+export const STANCE_BAR: Record<StanceTone, string> = {
+  positive: "bg-primary",
+  posSoft: "bg-primary/45",
+  neutral: "bg-foreground/15",
+  negSoft: "bg-foreground/25",
+  negative: "bg-foreground/40",
+};
+
 export function stanceMeta(value: ReviewStance) {
   return REVIEW_STANCES.find((s) => s.value === value) ?? REVIEW_STANCES[0];
 }

@@ -31,7 +31,7 @@ export default async function PlaceMapPage({
   const points = await getPlaceGeoPoints(place.id);
 
   return (
-    <div className="flex h-dvh flex-col lg:h-[calc(100dvh-4rem)]">
+    <div className="flex h-dvh flex-col lg:h-[calc(100dvh-3.5rem)]">
       <main className="min-h-0 flex-1">
         {points.length > 0 ? (
           <MapExplorer

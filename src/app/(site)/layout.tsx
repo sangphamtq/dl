@@ -4,6 +4,7 @@ import { SiteFooter } from "@/components/site/site-footer";
 import { FooterGate } from "@/components/site/footer-gate";
 import { TripDock } from "@/components/trip/trip-dock";
 import { getTripBag } from "@/app/(site)/lich-trinh/actions";
+import { HeroLayoutProvider } from "@/components/site/hero-layout-context";
 
 export default async function SiteLayout({
   children,
@@ -15,7 +16,7 @@ export default async function SiteLayout({
   return (
     <div className="flex flex-1 flex-col">
       <SiteHeader heroLayout={heroLayout} />
-      {children}
+      <HeroLayoutProvider value={heroLayout}>{children}</HeroLayoutProvider>
       <FooterGate>
         <SiteFooter />
       </FooterGate>

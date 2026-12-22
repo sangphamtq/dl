@@ -3,17 +3,21 @@
 import { useEffect, useRef, useState, useTransition } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { CalendarDays, Loader2, Route, Sparkles } from "@/components/icons";
+import { Loader2, Route } from "@/components/icons";
+import { Glyph } from "@/components/site/glyphs";
 import { cn } from "@/lib/utils";
 import { LoginDrawer } from "@/components/site/login-drawer";
 import { tripBagChanged } from "@/components/trip/trip-bag-events";
+import { Dialog as DialogPrimitive } from "radix-ui";
 import {
   Dialog,
-  DialogContent,
+  DialogClose,
   DialogDescription,
-  DialogHeader,
-  DialogTitle,
+  DialogOverlay,
+  DialogPortal,
 } from "@/components/ui/dialog";
+import { SheetHeader } from "@/components/site/sheet-header";
+import { SHEET, SHEET_BTN_SOFT, SHEET_OVERLAY } from "@/lib/sheet-ui";
 import { Button } from "@/components/ui/button";
 import {
   cloneTrip,
@@ -27,6 +31,7 @@ const INTENT_KEY = "halivivu:plan-intent";
 export function PlanTripButton({
   placeId,
   placeName,
+  image,
   isAuthed,
   className,
   compact = false,
@@ -34,6 +39,7 @@ export function PlanTripButton({
 }: {
   placeId: string;
   placeName: string;
+  image?: string | null;
   isAuthed?: boolean;
   className?: string;
   compact?: boolean;
@@ -54,6 +60,19 @@ export function PlanTripButton({
     } catch {
       /* chế độ riêng tư chặn storage — chỉ mất phần tự mở lại */
     }
+  }
+
+  const [busy, setBusy] = useState<string | null>(null);
+
+  function run(id: string, task: () => Promise<unknown>) {
+    setBusy(id);
+    start(async () => {
+      try {
+        await task();
+      } finally {
+        setBusy(null);
+      }
+    });
   }
 
   function go(id: string) {
@@ -112,109 +131,91 @@ export function PlanTripButton({
   const dialogs = (
     <>
         <Dialog open={options !== null} onOpenChange={(o) => !o && setOptions(null)}>
-          <DialogContent className="sm:max-w-md">
-            <DialogHeader>
-              <DialogTitle>Lên lịch trình đi {placeName}</DialogTitle>
-              <DialogDescription>
-                Chọn nơi bắt đầu — chuyến bạn chọn sẽ thành chuyến đang lên lịch trình.
+          <DialogPortal>
+            <DialogOverlay className={SHEET_OVERLAY} />
+            <DialogPrimitive.Content
+              onOpenAutoFocus={(e) => e.preventDefault()}
+              className={cn(SHEET, "max-w-md")}
+            >
+              <SheetHeader image={image} label="Lên lịch trình" title={placeName} />
+              <DialogDescription className="sr-only">
+                Tiếp tục một chuyến đang có, sao một lịch trình mẫu, hoặc tạo chuyến mới.
               </DialogDescription>
-            </DialogHeader>
 
-            <div className="max-h-[60vh] space-y-4 overflow-y-auto">
-              {options && options.trips.length > 0 && (
-                <section>
-                  <h3 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-                    Tiếp tục chuyến đang có
-                  </h3>
-                  <ul className="mt-2 space-y-1">
+              <div className="min-h-0 flex-1 space-y-6 overflow-y-auto px-5 pb-2 pt-5 sm:px-6">
+                {options && options.trips.length > 0 && (
+                  <PlanGroup title="Tiếp tục chuyến của bạn">
                     {options.trips.map((t) => (
-                      <li key={t.id}>
-                        <button
-                          type="button"
-                          disabled={pending}
-                          onClick={() =>
-                            start(async () => {
-                              const res = await setPlanningTrip(t.id);
-                              if (!res.ok) {
-                                toast.error(res.error);
-                                return;
-                              }
-                              go(t.id);
-                            })
-                          }
-                          className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left transition-colors hover:bg-muted disabled:opacity-50"
-                        >
-                          <Route className="size-4 shrink-0 text-primary" aria-hidden />
-                          <span className="min-w-0">
-                            <span className="block truncate text-sm font-medium">{t.title}</span>
-                            <span className="block text-xs text-muted-foreground">
-                              {t.count} mục
-                            </span>
-                          </span>
-                        </button>
-                      </li>
+                      <PlanRow
+                        key={t.id}
+                        busy={busy === t.id}
+                        disabled={pending}
+                        tile={<Glyph name="route" className="size-5" />}
+                        title={t.title}
+                        sub={
+                          <>
+                            <b className="font-semibold tabular-nums text-foreground">{t.count}</b> mục đã thêm
+                          </>
+                        }
+                        onClick={() =>
+                          run(t.id, async () => {
+                            const res = await setPlanningTrip(t.id);
+                            if (!res.ok) return toast.error(res.error);
+                            go(t.id);
+                          })
+                        }
+                      />
                     ))}
-                  </ul>
-                </section>
-              )}
+                  </PlanGroup>
+                )}
 
-              {options && options.templates.length > 0 && (
-                <section>
-                  <h3 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-                    Bắt đầu từ lịch trình mẫu
-                  </h3>
-                  <ul className="mt-2 space-y-1">
+                {options && options.templates.length > 0 && (
+                  <PlanGroup title="Bắt đầu từ lịch trình mẫu">
                     {options.templates.map((t) => (
-                      <li key={t.id}>
-                        <button
-                          type="button"
-                          disabled={pending}
-                          onClick={() =>
-                            start(async () => {
-                              const res = await cloneTrip(t.id);
-                              if (!res.ok) {
-                                toast.error(res.error);
-                                return;
-                              }
-                              toast.success(`Đã sao “${t.title}” về lịch trình của bạn`);
-                              go(res.data.id);
-                            })
-                          }
-                          className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left transition-colors hover:bg-muted disabled:opacity-50"
-                        >
-                          <Sparkles className="size-4 shrink-0 text-warm" aria-hidden />
-                          <span className="min-w-0">
-                            <span className="block truncate text-sm font-medium">{t.title}</span>
-                            <span className="block text-xs text-muted-foreground">
-                              {t.days} ngày · sao về rồi sửa thoải mái
-                            </span>
+                      <PlanRow
+                        key={t.id}
+                        busy={busy === t.id}
+                        disabled={pending}
+                        tileClassName="bg-primary/10 text-primary-ink"
+                        tile={
+                          <span className="flex flex-col items-center leading-none">
+                            <span className="text-lg font-bold tabular-nums">{t.days}</span>
+                            <span className="mt-0.5 text-[0.6rem] font-medium">ngày</span>
                           </span>
-                        </button>
-                      </li>
+                        }
+                        title={t.title}
+                        sub="Sao về rồi sửa thoải mái"
+                        onClick={() =>
+                          run(t.id, async () => {
+                            const res = await cloneTrip(t.id);
+                            if (!res.ok) return toast.error(res.error);
+                            toast.success(`Đã sao “${t.title}” về lịch trình của bạn`);
+                            go(res.data.id);
+                          })
+                        }
+                      />
                     ))}
-                  </ul>
-                </section>
-              )}
+                  </PlanGroup>
+                )}
+              </div>
 
-              <button
-                type="button"
-                disabled={pending}
-                onClick={() => {
-                  setOptions(null);
-                  router.push(newTripHref);
-                }}
-                className="flex w-full items-center gap-3 rounded-xl border border-dashed px-3 py-2.5 text-left transition-colors hover:bg-muted disabled:opacity-50"
-              >
-                <CalendarDays className="size-4 shrink-0 text-muted-foreground" aria-hidden />
-                <span>
-                  <span className="block text-sm font-medium">Tạo chuyến mới</span>
-                  <span className="block text-xs text-muted-foreground">
-                    Bắt đầu từ trang trắng cho {placeName}
-                  </span>
-                </span>
-              </button>
-            </div>
-          </DialogContent>
+              <div className="flex gap-2 px-5 pb-5 pt-4 sm:grid sm:grid-cols-2 sm:px-6">
+                <DialogClose className={cn(SHEET_BTN_SOFT, "shrink-0 px-5")}>Huỷ</DialogClose>
+                <button
+                  type="button"
+                  disabled={pending}
+                  onClick={() => {
+                    setOptions(null);
+                    router.push(newTripHref);
+                  }}
+                  className="inline-flex h-10 min-w-0 flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-[10px] bg-warm px-4 text-sm font-medium text-warm-foreground transition-colors hover:bg-warm/90 disabled:opacity-50"
+                >
+                  <Glyph name="plus" className="size-4" />
+                  Tạo chuyến mới
+                </button>
+              </div>
+            </DialogPrimitive.Content>
+          </DialogPortal>
         </Dialog>
 
         <LoginDrawer
@@ -273,5 +274,68 @@ export function PlanTripButton({
 
       {dialogs}
     </>
+  );
+}
+
+function PlanGroup({ title, children }: { title: string; children: React.ReactNode }) {
+  return (
+    <section>
+      <h3 className="text-base font-semibold">{title}</h3>
+      <ul className="mt-3 space-y-1.5">{children}</ul>
+    </section>
+  );
+}
+
+function PlanRow({
+  tile,
+  tileClassName,
+  title,
+  sub,
+  busy = false,
+  disabled,
+  onClick,
+}: {
+  tile: React.ReactNode;
+  tileClassName?: string;
+  title: string;
+  sub: React.ReactNode;
+  busy?: boolean;
+  disabled?: boolean;
+  onClick: () => void;
+}) {
+  return (
+    <li>
+      <button
+        type="button"
+        disabled={disabled}
+        aria-busy={busy || undefined}
+        onClick={onClick}
+        className={cn(
+          "group flex w-full cursor-pointer items-center gap-3 rounded-[10px] bg-foreground/[0.04] p-2.5 text-left transition-colors hover:bg-foreground/[0.08] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-default",
+          disabled && !busy && "opacity-50",
+        )}
+      >
+        <span
+          className={cn(
+            "flex size-11 shrink-0 items-center justify-center rounded-[6px] bg-background text-muted-foreground",
+            tileClassName,
+          )}
+        >
+          {tile}
+        </span>
+        <span className="min-w-0 flex-1">
+          <span className="block truncate text-[0.9375rem] font-medium">{title}</span>
+          <span className="mt-0.5 block truncate text-xs text-muted-foreground">{sub}</span>
+        </span>
+        {busy ? (
+          <Loader2 className="size-4 shrink-0 animate-spin text-muted-foreground" aria-hidden />
+        ) : (
+          <Glyph
+            name="forward"
+            className="size-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5 group-hover:text-foreground"
+          />
+        )}
+      </button>
+    </li>
   );
 }

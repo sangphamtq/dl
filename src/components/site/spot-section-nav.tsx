@@ -115,7 +115,7 @@ export function SpotSectionNav({
       <div ref={sentinelRef} aria-hidden className="h-0" />
       <div
         className={cn(
-          "sticky top-0 lg:top-16 z-40 border-b border-border/60 bg-background/80 backdrop-blur-lg transition-shadow duration-200",
+          "sticky top-0 lg:top-14 z-40 border-b border-border/60 bg-background/80 backdrop-blur-lg transition-shadow duration-200",
           stuck && "shadow-sm",
         )}
       >

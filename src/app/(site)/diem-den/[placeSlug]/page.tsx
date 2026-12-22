@@ -21,6 +21,7 @@ import { getSettings } from "@/lib/settings";
 import { PlaceViewTracker } from "@/components/site/place-view-tracker";
 import { PlaceHero } from "@/components/site/place-hero";
 import { PlaceHeroCenter } from "@/components/site/place-hero-center";
+import { PlaceHeroCover } from "@/components/site/place-hero-cover";
 import { PlaceTabs } from "@/components/site/place-tabs";
 import { ReviewsSection, type ReviewListItem } from "@/components/site/place-reviews";
 import { summarizeReviews } from "@/lib/review-meta";
@@ -465,6 +466,16 @@ export default async function PlaceDetailPage({
       <main className="flex-1">
         {settings.heroLayout === "classic" ? (
           <PlaceHero
+            place={place}
+            heroImages={heroImages}
+            stats={stats}
+            back={{ href: "/diem-den", label: "Điểm đến" }}
+            checkIn={checkIn}
+            visitors={visitors}
+            reviews={heroReviews}
+          />
+        ) : settings.heroLayout === "cover" ? (
+          <PlaceHeroCover
             place={place}
             heroImages={heroImages}
             stats={stats}

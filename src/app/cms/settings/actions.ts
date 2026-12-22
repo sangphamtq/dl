@@ -43,10 +43,9 @@ export async function updateSettings(input: SettingsInput): Promise<Result> {
     facebookUrl: clean(input.facebookUrl),
     instagramUrl: clean(input.instagramUrl),
     youtubeUrl: clean(input.youtubeUrl),
-    heroLayout:
-      input.heroLayout === HeroLayout.classic
-        ? HeroLayout.classic
-        : HeroLayout.center,
+    heroLayout: Object.values(HeroLayout).includes(input.heroLayout)
+      ? input.heroLayout
+      : HeroLayout.center,
   };
 
   await prisma.siteSetting.upsert({

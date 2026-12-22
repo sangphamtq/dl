@@ -77,7 +77,7 @@ export function PlaceTabs({ items }: { items: PlaceTab[] }) {
   if (navItems.length <= 1 && !mapTab && !communityTab) return null;
 
   return (
-    <div className="sticky top-0 z-40 border-b border-border/60 bg-background lg:top-16">
+    <div className="sticky top-0 z-40 border-b border-border/60 bg-background lg:top-14">
         <div className="mx-auto flex h-12 max-w-7xl items-center px-4 font-heading sm:px-6">
           <nav
             ref={(el) => {

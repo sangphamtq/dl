@@ -197,7 +197,7 @@ export default async function ActivityPublicPage({
             <aside
               className={cn(
                 "space-y-6 lg:sticky lg:self-start",
-                showNav ? "lg:top-32" : "lg:top-28",
+                showNav ? "lg:top-30" : "lg:top-26",
               )}
             >
               <VisitCard

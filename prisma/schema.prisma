@@ -28,6 +28,7 @@ enum PlaceKind {
 enum HeroLayout {
   classic
   center
+  cover
 }
 
 // Cấu hình site dạng singleton (luôn 1 bản ghi id="singleton").

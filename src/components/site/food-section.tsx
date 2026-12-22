@@ -149,7 +149,7 @@ export function FoodSection({
         Ăn uống ở {placeName}
       </h2>
 
-      <div className="sticky top-12 z-30 -mx-4 mt-3 border-b sm:mt-4 border-border/60 bg-background/90 px-4 backdrop-blur-lg sm:-mx-6 sm:px-6 lg:top-28">
+      <div className="sticky top-12 z-30 -mx-4 mt-3 border-b sm:mt-4 border-border/60 bg-background/90 px-4 backdrop-blur-lg sm:-mx-6 sm:px-6 lg:top-26">
         <div className="hide-scrollbar flex items-center gap-2 overflow-x-auto py-3">
           <FilterChip
             active={openOnly}

@@ -16,7 +16,7 @@ export default async function BanDoPage({
   const [sp, points] = await Promise.all([searchParams, getDestinationMapPoints()]);
 
   return (
-    <div className="flex h-dvh flex-col lg:h-[calc(100dvh-4rem)]">
+    <div className="flex h-dvh flex-col lg:h-[calc(100dvh-3.5rem)]">
       <main className="min-h-0 flex-1">
         {points.length === 0 ? (
           <div className="grid h-full place-items-center px-6 text-center">

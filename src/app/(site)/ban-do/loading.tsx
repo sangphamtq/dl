@@ -8,7 +8,7 @@ import {
 // Map pages: list panel on the left (below the map on mobile), map filling the rest.
 export default function Loading() {
   return (
-    <SkeletonPage className="h-dvh lg:h-[calc(100dvh-4rem)] lg:flex-row">
+    <SkeletonPage className="h-dvh lg:h-[calc(100dvh-3.5rem)] lg:flex-row">
       <div className="order-2 flex flex-col gap-4 border-t border-border/60 p-4 lg:order-1 lg:w-[26rem] lg:border-r lg:border-t-0 lg:p-5">
         <Bar className="h-4 w-40" />
         <Bar className="hidden h-8 w-48 lg:block" />

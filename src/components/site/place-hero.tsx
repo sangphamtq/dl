@@ -1,14 +1,14 @@
-import Link from "next/link";
-import { ChevronDown, Star } from "@/components/icons";
 import { BreadcrumbTrail } from "@/components/site/breadcrumb-trail";
 import { HERO_ACTION } from "@/lib/hero-actions";
 import { cn } from "@/lib/utils";
 import { HeroFrame } from "@/components/site/hero-frame";
-import { PlaceHeroStack, type HeroImage } from "@/components/site/place-hero-stack";
+import { type HeroImage } from "@/components/site/place-hero-stack";
+import { SpotHeroGallery } from "@/components/site/spot-hero-gallery";
 import { ShareButton } from "@/components/site/share-button";
 import { CheckInButton } from "@/components/site/check-in-button";
 import { PlanTripButton } from "@/components/site/plan-trip-button";
 import { CheckInFaces, type CheckInPerson } from "@/components/site/check-in-faces";
+import { SolidStar } from "@/components/site/star-rating";
 import type { PlaceStat } from "@/lib/place-meta";
 
 type PlaceHeroData = {
@@ -22,6 +22,7 @@ type PlaceHeroData = {
   parent: { slug: string; name: string } | null;
 };
 
+// Same frame as SpotHero (`/dia-diem/[slug]`): change one, change the other.
 export function PlaceHero({
   place,
   heroImages,
@@ -39,49 +40,67 @@ export function PlaceHero({
   visitors?: { total: number; people: CheckInPerson[] };
   reviews?: { stars: number; total: number };
 }) {
-  return (
-    <HeroFrame images={heroImages.map((i) => i.url)}>
-      <div className="mx-auto max-w-7xl px-4 pb-14 pt-6 sm:px-6 sm:pb-12 sm:pt-5">
-        <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-[1fr_1.4fr] lg:gap-12">
-          <div>
-            <div className="mb-5 flex items-center justify-between gap-3">
-              <BreadcrumbTrail
-                current={place.name}
-                trail={[
-                  ...(back ? [back] : []),
-                  ...(place.parent
-                    ? [{ href: `/diem-den/${place.parent.slug}`, label: place.parent.name }]
-                    : []),
-                ]}
-              />
-              <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
-                {checkIn && (
-                  <CheckInButton
-                    targetKind="place"
-                    targetId={place.id}
-                    targetName={place.name}
-                    targetImage={heroImages[0]?.url ?? null}
-                    redirectTo={`/diem-den/${place.slug}`}
-                    initialChecked={checkIn.checked}
-                    isAuthed={checkIn.isAuthed}
-                    reviewable={place.kind === "destination"}
-                    labelFrom="sm"
-                    className={cn(
-                      HERO_ACTION,
-                      "w-10 justify-center text-foreground hover:text-foreground sm:w-auto sm:px-3.5",
-                      "aria-pressed:border-primary/40 aria-pressed:bg-primary/5 aria-pressed:text-primary-ink aria-pressed:hover:bg-primary/10 aria-pressed:hover:text-primary-ink",
-                    )}
-                  />
-                )}
-                <ShareButton
-                  title={place.name}
-                  iconOnly
-                  className={cn(HERO_ACTION, "w-10 justify-center text-foreground")}
-                />
-              </div>
-            </div>
+  const reviewsHref = `/diem-den/${place.slug}#danh-gia`;
+  const hasVisitors = !!visitors && visitors.total > 0;
+  const hasReviews = !!reviews && reviews.total > 0;
+  const shownStats = stats.filter((s) => s.value > 0);
 
-            <h1 className="text-balance font-[family-name:var(--font-display)] text-[clamp(1.875rem,5vw,3rem)] font-normal uppercase leading-[1.1] tracking-[0.06em] text-foreground sm:tracking-[0.1em]">
+  return (
+    <HeroFrame images={heroImages.map((i) => i.url)} ambient={false}>
+      <div className="mx-auto max-w-7xl px-4 pb-10 pt-6 sm:px-6 sm:pb-6 sm:pt-5">
+        <div className="mb-6 flex items-center justify-between gap-3">
+          <BreadcrumbTrail
+            current={place.name}
+            trail={[
+              ...(back ? [back] : []),
+              ...(place.parent
+                ? [{ href: `/diem-den/${place.parent.slug}`, label: place.parent.name }]
+                : []),
+            ]}
+          />
+          <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
+            {checkIn && (
+              <PlanTripButton
+                image={heroImages[0]?.url ?? null}
+                placeId={place.id}
+                placeName={place.name}
+                isAuthed={checkIn.isAuthed}
+                compact
+                className={cn(
+                  HERO_ACTION,
+                  "gap-1.5 px-2.5 text-sm font-medium text-foreground shadow-none hover:text-foreground sm:px-3.5",
+                )}
+              />
+            )}
+            {checkIn && (
+              <CheckInButton
+                targetKind="place"
+                targetId={place.id}
+                targetName={place.name}
+                targetImage={heroImages[0]?.url ?? null}
+                redirectTo={`/diem-den/${place.slug}`}
+                initialChecked={checkIn.checked}
+                isAuthed={checkIn.isAuthed}
+                reviewable={place.kind === "destination"}
+                labelFrom="sm"
+                className={cn(
+                  HERO_ACTION,
+                  "w-10 justify-center text-foreground hover:text-foreground sm:w-auto sm:px-3.5",
+                  "aria-pressed:border-primary/40 aria-pressed:bg-primary/5 aria-pressed:text-primary-ink aria-pressed:hover:bg-primary/10 aria-pressed:hover:text-primary-ink",
+                )}
+              />
+            )}
+            <ShareButton
+              title={place.name}
+              iconOnly
+              className={cn(HERO_ACTION, "w-10 justify-center text-foreground")}
+            />
+          </div>
+        </div>
+
+        <div className="grid items-center gap-10 lg:grid-cols-[1fr_1.4fr] lg:gap-12">
+          <div>
+            <h1 className="text-balance text-4xl font-bold leading-[1.08] tracking-tight sm:text-5xl">
               {place.name}
             </h1>
             {place.tagline && (
@@ -90,84 +109,52 @@ export function PlaceHero({
               </p>
             )}
 
-            {checkIn && (
-              <div className="mt-6">
-                <PlanTripButton
-                  placeId={place.id}
-                  placeName={place.name}
-                  isAuthed={checkIn.isAuthed}
-                  className="h-11 px-6 text-base"
-                />
-              </div>
-            )}
-
-            {(stats.length > 0 ||
-              (visitors && visitors.total > 0) ||
-              (reviews && reviews.total > 0)) && (
-              <div className="mt-8 flex flex-wrap items-center gap-x-3 gap-y-3 text-sm sm:gap-x-7">
-                {stats.length > 0 && (
-                  <dl className="flex flex-wrap items-center gap-x-3 gap-y-3 sm:gap-x-7">
-                    {stats.map((s) => (
-                      <div
-                        key={s.label}
-                        className="flex items-center gap-1.5 sm:gap-2"
-                      >
-                        <s.icon
-                          className="size-4 shrink-0 text-muted-foreground"
-                          aria-hidden
-                        />
-                        <dd className="font-semibold tabular-nums">
-                          {s.value.toLocaleString("vi-VN")}
-                        </dd>
-                        <dt className="hidden text-muted-foreground sm:block">
-                          {s.label}
-                        </dt>
-                      </div>
-                    ))}
-                  </dl>
-                )}
-                {reviews && reviews.total > 0 && (
-                  <Link
-                    href={`/diem-den/${place.slug}#danh-gia`}
-                    scroll
-                    className="group inline-flex items-center gap-1.5"
-                  >
-                    <Star
-                      className="size-4 shrink-0 fill-warm text-warm"
-                      aria-hidden
-                    />
-                    <span className="font-semibold tabular-nums">
-                      {reviews.stars.toFixed(1).replace(".", ",")}
-                    </span>
-                    <span className="whitespace-nowrap text-muted-foreground transition-colors group-hover:text-foreground">
-                      · {reviews.total}
-                      <span className="hidden sm:inline"> đánh giá</span>
-                    </span>
-                    <ChevronDown
-                      className="hidden size-4 text-muted-foreground transition-transform group-hover:translate-y-0.5 sm:block"
-                      aria-hidden
-                    />
-                  </Link>
-                )}
-                {visitors && visitors.total > 0 && (
+            {(hasVisitors || hasReviews || shownStats.length > 0) && (
+              <div className="mt-7 flex flex-wrap items-center gap-x-7 gap-y-3 text-sm">
+                {hasVisitors && (
                   <CheckInFaces
+                    image={heroImages[0]?.url ?? null}
                     people={visitors.people}
                     total={visitors.total}
                     placeName={place.name}
-                    reviewsHref={
-                      reviews && reviews.total > 0
-                        ? `/diem-den/${place.slug}#danh-gia`
-                        : undefined
+                    reviewsHref={hasReviews ? reviewsHref : undefined}
+                    className="gap-2.5 hover:opacity-100 [&_[data-slot=avatar]]:size-7 [&_[data-slot=avatar-group]]:-translate-y-[1.5px]"
+                    label={
+                      <span className="whitespace-nowrap">
+                        <b className="font-semibold tabular-nums text-foreground">
+                          {visitors.total}
+                        </b>{" "}
+                        Vivu-er đã đến
+                      </span>
                     }
-                    dense
                   />
                 )}
+                {hasReviews && (
+                  <a
+                    href={reviewsHref}
+                    aria-label={`Điểm ${reviews.stars.toFixed(1).replace(".", ",")} trên 5 từ ${reviews.total} đánh giá`}
+                    className="group inline-flex items-center gap-1.5 whitespace-nowrap"
+                  >
+                    <SolidStar className="size-4 shrink-0 -translate-y-[1.5px] text-warm" />
+                    <b className="font-semibold tabular-nums transition-colors group-hover:text-primary-ink">
+                      {reviews.stars.toFixed(1).replace(".", ",")}
+                    </b>
+                  </a>
+                )}
+                {shownStats.map((s) => (
+                  <span key={s.label} className="whitespace-nowrap text-muted-foreground">
+                    <b className="font-semibold tabular-nums text-foreground">
+                      {s.value.toLocaleString("vi-VN")}
+                    </b>{" "}
+                    {s.label}
+                  </span>
+                ))}
               </div>
             )}
           </div>
 
-          <div className="relative z-10">
-            <PlaceHeroStack images={heroImages} />
+          <div className="relative z-[45]">
+            <SpotHeroGallery images={heroImages} name={place.name} />
           </div>
         </div>
       </div>

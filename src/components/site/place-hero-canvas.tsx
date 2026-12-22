@@ -16,7 +16,32 @@ import { HeroLightbox } from "@/components/site/hero-lightbox";
 import type { HeroImage } from "@/components/site/place-hero-stack";
 import { R_BADGE } from "@/lib/radius";
 
-const TILE = `group relative aspect-[3/4] w-14 cursor-pointer overflow-hidden transition-all duration-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-black/50 sm:w-24 ${R_BADGE}`;
+const TILE_BASE = `group relative aspect-[3/4] cursor-pointer overflow-hidden transition-all duration-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-black/50 ${R_BADGE}`;
+
+export type HeroCanvasVariant = "center" | "cover";
+
+const V = {
+  center: {
+    overlay: "bg-[rgba(8,22,15,0.34)]",
+    row: "flex flex-col gap-8 pt-10 sm:pt-14",
+    content: "min-w-0",
+  },
+  cover: {
+    overlay:
+      "bg-[linear-gradient(to_top,rgba(8,22,15,0.8),rgba(8,22,15,0.34)_55%,rgba(8,22,15,0.3))]",
+    row: "flex flex-col gap-8 pt-20 sm:pt-28 lg:flex-row lg:items-end lg:justify-between lg:gap-16 lg:pt-28",
+    content: "min-w-0 lg:max-w-[46rem]",
+  },
+} as const;
+
+const CENTER_TILE = cn(TILE_BASE, "w-14 sm:w-24");
+const CENTER_SIZES = "(min-width: 640px) 96px, 56px";
+const CENTER_NARROW = 5;
+
+const FILE_NAME = /\.(jpe?g|png|webp|gif|avif|heic)$/i;
+
+const WHITE_FOCUS =
+  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-transparent";
 
 const CONTENT_HITS = [
   "[&_a]:pointer-events-auto",
@@ -33,14 +58,15 @@ export function PlaceHeroCanvas({
   images,
   topBar,
   children,
-  compact = false,
+  variant = "center",
+  placeName,
   intervalMs = 6500,
 }: {
+  variant?: HeroCanvasVariant;
+  placeName?: string;
   images: HeroImage[];
   topBar?: React.ReactNode;
   children: React.ReactNode;
-  /** Nơi có ít nội dung (một ảnh, chưa có số liệu) — xem chú thích ở chiều cao. */
-  compact?: boolean;
   intervalMs?: number;
 }) {
   const shots = images.slice(0, 5);
@@ -82,7 +108,13 @@ export function PlaceHeroCanvas({
   if (n === 0) return null;
   const active = shots[index];
   const rest = total - n;
+  const v = V[variant];
+  const restNarrow = total - Math.min(n, CENTER_NARROW);
   const more = images[n] ?? null;
+  const openAll = () => {
+    setLbIndex(rest > 0 ? n : index);
+    setLightbox(true);
+  };
 
   return (
     <section className="relative isolate w-full overflow-hidden bg-neutral-900">
@@ -120,50 +152,36 @@ export function PlaceHeroCanvas({
           </CarouselContent>
         </Carousel>
 
-        {/* MỘT lớp phủ duy nhất, đều và nhẹ — xanh rừng rất sâu thay cho đen
-            thuần (đen rút sạch màu khỏi ảnh). Giữ đúng một lớp: chồng nhiều
-            gradient lên nhau là cách cũ làm ảnh đục. */}
-        <div className="pointer-events-none absolute inset-0 bg-[rgba(8,22,15,0.34)]" />
+        {/* ONE overlay layer only (stacking gradients muddied the photo); deep green, not black. */}
+        <div className={cn("pointer-events-none absolute inset-0", v.overlay)} />
       </div>
 
       <div
         className={cn(
-                    // CHIỀU CAO CO THEO NỘI DUNG. Mặc định hero ăn trọn khung nhìn, nhưng
-          // nơi mới có một ảnh và chưa có đánh giá/lượt đến (Tà Xùa) thì không
-          // có dải ảnh nhỏ lẫn dải số liệu — ép 100svh ở đó để lại gần nửa dưới
-          // trống trơn, đọc ra như trang bị hụt nội dung chứ không phải một hero
-          // rộng rãi.
-                    "pointer-events-none relative mx-auto flex h-auto min-h-[32rem] w-full max-w-7xl flex-col px-4 pb-12 pt-[calc(env(safe-area-inset-top)+0.875rem)] sm:px-6 sm:pb-16 lg:pb-20 lg:pt-[calc(4rem+1.25rem)]",
-          compact
-            ? "lg:min-h-[34rem]"
-            : "lg:h-[100svh] lg:max-h-[58rem] lg:min-h-[38rem]",
+          "pointer-events-none relative mx-auto flex w-full max-w-7xl flex-col px-4 pb-12 pt-[calc(env(safe-area-inset-top)+0.875rem)] sm:px-6 sm:pb-16 lg:pb-20 lg:pt-[calc(3.5rem+1.25rem)]",
           CONTENT_HITS,
         )}
       >
         {topBar}
 
-        <div
-          className={cn(
-            "flex flex-col",
-            "min-h-0 flex-1 justify-between gap-8 pt-6",
-          )}
-        >
-          <div
-            className={cn(
-              "min-w-0",
-              "flex flex-1 flex-col justify-center",
-            )}
-          >
-            {children}
-          </div>
+        <div className={v.row}>
+          <div className={v.content}>{children}</div>
 
-          <div
-            className={cn(
-              "shrink-0",
-              "flex flex-col items-center text-center",
-              n === 1 && "hidden",
-            )}
-          >
+          {variant === "cover" ? (
+            <CoverIndex
+              shots={shots}
+              placeName={placeName}
+              index={index}
+              total={total}
+              playing={playing}
+              paused={paused}
+              intervalMs={intervalMs}
+              onPick={(i) => api?.scrollTo(i)}
+              onTogglePause={() => setPaused((p) => !p)}
+              onOpenAll={openAll}
+            />
+          ) : (
+          <div className={cn("flex shrink-0 flex-col items-center text-center", n === 1 && "hidden")}>
             <div className="flex w-full flex-col items-center gap-3.5">
               <div className="flex w-full items-center justify-center gap-1.5 sm:gap-2.5">
                 {shots.map((img, i) => (
@@ -174,7 +192,8 @@ export function PlaceHeroCanvas({
                     aria-label={img.alt || `Ảnh ${i + 1}`}
                     aria-current={i === index ? "true" : undefined}
                     className={cn(
-                      TILE,
+                      CENTER_TILE,
+                      i >= CENTER_NARROW && "hidden sm:block",
                       i === index
                         ? "shadow-[0_0_0_2px_var(--warm-bright)]"
                         // Tách ô khỏi ảnh nền bằng một vòng SÁNG mảnh thay cho
@@ -188,7 +207,7 @@ export function PlaceHeroCanvas({
                       src={img.url}
                       alt=""
                       fill
-                      sizes="(min-width: 640px) 96px, 56px"
+                      sizes={CENTER_SIZES}
                       className="object-cover"
                     />
                     <span
@@ -207,13 +226,10 @@ export function PlaceHeroCanvas({
 
                 <button
                   type="button"
-                  onClick={() => {
-                    setLbIndex(rest > 0 ? n : index);
-                    setLightbox(true);
-                  }}
+                  onClick={openAll}
                   aria-label={`Xem tất cả ${total} ảnh`}
                   title={`Xem tất cả ${total} ảnh`}
-                  className={cn(TILE, "ring-1 ring-white/25 hover:ring-white/60")}
+                  className={cn(CENTER_TILE, "ring-1 ring-white/25 hover:ring-white/60")}
                 >
                   {more ? (
                     <>
@@ -221,7 +237,7 @@ export function PlaceHeroCanvas({
                         src={more.url}
                         alt=""
                         fill
-                        sizes="(min-width: 640px) 96px, 56px"
+                        sizes={CENTER_SIZES}
                         className="object-cover"
                       />
                       <span
@@ -242,8 +258,13 @@ export function PlaceHeroCanvas({
                       và tooltip. */}
                   <span className="relative flex h-full flex-col items-center justify-center gap-1 text-white">
                     <LayoutGrid className="size-4 shrink-0" aria-hidden />
+                    {restNarrow > 0 && (
+                      <span className="text-[0.65rem] font-semibold leading-none tabular-nums sm:hidden">
+                        +{restNarrow}
+                      </span>
+                    )}
                     {rest > 0 && (
-                      <span className="text-[0.65rem] font-semibold leading-none tabular-nums">
+                      <span className="hidden text-[0.65rem] font-semibold leading-none tabular-nums sm:inline">
                         +{rest}
                       </span>
                     )}
@@ -291,6 +312,7 @@ export function PlaceHeroCanvas({
               </div>
             </div>
           </div>
+          )}
         </div>
       </div>
 
@@ -311,5 +333,201 @@ export function PlaceHeroCanvas({
         />
       )}
     </section>
+  );
+}
+
+function CoverIndex({
+  shots,
+  placeName,
+  index,
+  total,
+  playing,
+  paused,
+  intervalMs,
+  onPick,
+  onTogglePause,
+  onOpenAll,
+}: {
+  shots: HeroImage[];
+  placeName?: string;
+  index: number;
+  total: number;
+  playing: boolean;
+  paused: boolean;
+  intervalMs: number;
+  onPick: (i: number) => void;
+  onTogglePause: () => void;
+  onOpenAll: () => void;
+}) {
+  const n = shots.length;
+  if (n < 2) return null;
+  const active = shots[index];
+  // `alt` is often the upload filename ("pt.jpeg") — only use it when it reads like words.
+  const label = (img: HeroImage, i: number) =>
+    img.caption ||
+    (img.alt && !FILE_NAME.test(img.alt) ? img.alt : null) ||
+    placeName ||
+    `Ảnh ${i + 1}`;
+  const listed = shots.some((s) => s.caption);
+  const pad = (i: number) => String(i + 1).padStart(2, "0");
+
+  // Key on `playing` too: the advance timer restarts on resume, so the bar must restart with it.
+  const fill = (
+    <span
+      key={`${index}-${playing}`}
+      aria-hidden
+      className={cn("absolute inset-0 bg-white", playing && "hero-progress")}
+      style={playing ? { animationDuration: `${intervalMs}ms` } : undefined}
+    />
+  );
+
+  const pause = (
+    <button
+      type="button"
+      onClick={onTogglePause}
+      aria-label={paused ? "Tiếp tục" : "Tạm dừng"}
+      className={cn(
+        "-ml-2.5 inline-flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-[6px] text-white/70 transition-colors hover:bg-white/10 hover:text-white",
+        WHITE_FOCUS,
+      )}
+    >
+      {paused ? <Play className="size-4" aria-hidden /> : <Pause className="size-4" aria-hidden />}
+    </button>
+  );
+
+  const all = (
+    <button
+      type="button"
+      onClick={onOpenAll}
+      className={cn(
+        "inline-flex h-9 shrink-0 cursor-pointer items-center gap-2 rounded-[6px] border border-white/30 px-3 text-sm font-medium text-white transition-colors hover:border-white/60 hover:bg-white/10",
+        WHITE_FOCUS,
+      )}
+    >
+      <LayoutGrid className="size-4" aria-hidden />
+      <span>
+        <span className="hidden sm:inline">Xem tất cả </span>
+        <b className="font-semibold tabular-nums">{total}</b> ảnh
+      </span>
+    </button>
+  );
+
+  return (
+    <div className="w-full min-w-0 shrink-0 lg:w-[21rem]">
+      <ol className={cn("hidden", listed && "lg:block")}>
+        {shots.map((img, i) => {
+          const on = i === index;
+          return (
+            <li key={i} className="relative flex items-center">
+              <button
+                type="button"
+                onClick={() => onPick(i)}
+                aria-current={on ? "true" : undefined}
+                className={cn(
+                  "group flex min-w-0 flex-1 cursor-pointer items-center gap-3 py-2 text-left",
+                  WHITE_FOCUS,
+                )}
+              >
+                <span
+                  className={cn(
+                    "w-5 shrink-0 text-xs font-semibold tabular-nums transition-colors",
+                    on ? "text-white" : "text-white/45 group-hover:text-white/80",
+                  )}
+                >
+                  {pad(i)}
+                </span>
+                <span className="relative h-9 w-12 shrink-0 overflow-hidden rounded-[4px]">
+                  <Image src={img.url} alt="" fill sizes="48px" className="object-cover" />
+                  <span
+                    aria-hidden
+                    className={cn(
+                      "absolute inset-0 bg-black transition-opacity duration-500",
+                      on ? "opacity-0" : "opacity-40 group-hover:opacity-10",
+                    )}
+                  />
+                </span>
+                <span
+                  className={cn(
+                    "truncate text-[0.9375rem] font-medium transition-colors",
+                    on ? "text-white" : "text-white/60 group-hover:text-white",
+                  )}
+                >
+                  {label(img, i)}
+                </span>
+              </button>
+              {on && img.href && (
+                <Link
+                  href={img.href}
+                  aria-label={`Xem ${label(img, i)}`}
+                  className={cn(
+                    "ml-2 inline-flex size-8 shrink-0 items-center justify-center rounded-[6px] text-white/70 transition-colors hover:bg-white/10 hover:text-white",
+                    WHITE_FOCUS,
+                  )}
+                >
+                  <ArrowUpRight className="size-4" aria-hidden />
+                </Link>
+              )}
+              <span aria-hidden className="absolute inset-x-0 bottom-0 h-px overflow-hidden bg-white/15">
+                {on && fill}
+              </span>
+            </li>
+          );
+        })}
+      </ol>
+
+      <div className={cn("flex gap-1.5", listed ? "lg:hidden" : "lg:gap-2")}>
+        {shots.map((img, i) => (
+          <button
+            key={i}
+            type="button"
+            onClick={() => onPick(i)}
+            aria-label={label(img, i)}
+            aria-current={i === index ? "true" : undefined}
+            className={cn("group min-w-0 flex-1 cursor-pointer py-2", WHITE_FOCUS)}
+          >
+            {!listed && (
+              <span className="relative mb-2.5 hidden aspect-[4/3] overflow-hidden rounded-[4px] lg:block">
+                <Image src={img.url} alt="" fill sizes="64px" className="object-cover" />
+                <span
+                  aria-hidden
+                  className={cn(
+                    "absolute inset-0 bg-black transition-opacity duration-500",
+                    i === index ? "opacity-0" : "opacity-40 group-hover:opacity-10",
+                  )}
+                />
+              </span>
+            )}
+            <span className="relative block h-[3px] overflow-hidden rounded-[3px] bg-white/25 transition-colors group-hover:bg-white/45">
+              {i === index && fill}
+            </span>
+          </button>
+        ))}
+      </div>
+
+      <div className={cn("mt-1 flex items-center justify-between gap-3", listed && "lg:mt-3")}>
+        <div className="flex min-w-0 items-center gap-1">
+          {pause}
+          <p className={cn("flex min-w-0 items-baseline gap-2 text-sm", listed && "lg:hidden")}>
+            <span className="shrink-0 text-xs font-semibold tabular-nums text-white/55">
+              {pad(index)}/{pad(n - 1)}
+            </span>
+            {active.href ? (
+              <Link
+                key={index}
+                href={active.href}
+                className="animate-in truncate fade-in font-medium text-white/90 duration-500 hover:text-white"
+              >
+                {label(active, index)}
+              </Link>
+            ) : (
+              <span key={index} className="animate-in truncate fade-in font-medium text-white/90 duration-500">
+                {label(active, index)}
+              </span>
+            )}
+          </p>
+        </div>
+        {all}
+      </div>
+    </div>
   );
 }

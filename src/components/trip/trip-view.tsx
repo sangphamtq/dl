@@ -195,7 +195,7 @@ export function TripView({
       }
       main={
         <>
-          <div className="sticky top-0 z-20 flex items-stretch gap-2 border-b border-border/60 bg-background py-2 lg:top-16">
+          <div className="sticky top-0 z-20 flex items-stretch gap-2 border-b border-border/60 bg-background py-2 lg:top-14">
             <div className="min-w-0 flex-1">
               <TripDayStrip days={days} activeId={activeDay?.id ?? null} onPick={pickDay} />
             </div>

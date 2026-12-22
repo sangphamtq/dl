@@ -97,6 +97,7 @@ export function SpotHero({
               <div className="mt-7 flex flex-wrap items-center gap-x-7 gap-y-3 text-sm">
                 {visitors.total > 0 && (
                   <CheckInFaces
+                    image={heroImages[0]?.url ?? null}
                     people={visitors.people}
                     total={visitors.total}
                     placeName={name}

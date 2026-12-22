@@ -63,7 +63,7 @@ export function TransportArticle({ post }: { post: TransportArticleData }) {
       </article>
 
       {toc.length >= 2 && (
-        <aside className="hidden lg:sticky lg:top-28 lg:block lg:w-[20rem] lg:shrink-0">
+        <aside className="hidden lg:sticky lg:top-26 lg:block lg:w-[20rem] lg:shrink-0">
           <ArticleTocBox items={toc} />
         </aside>
       )}

@@ -239,11 +239,18 @@ diem-den/[placeSlug]/
   đã dính (bản ẩn/hiện theo cuộn đã thử và bỏ); `PlaceTabs` chỉ nhận `items`. **Không có nút "đã
   đến"/chia sẻ ở tab con** (hành động cấp ĐIỂM ĐẾN) — nhờ vậy layout không cần phiên đăng
   nhập lẫn truy vấn check-in.
-- ⚠️ **Giữ nguyên `h-12` cho `PlaceTabs`**: `FoodSection` (`top-12 lg:top-28`),
-  `TransportSection`, `PlaceReviews` (`lg:top-28`) đều neo theo con số đó và cái sai sẽ im lặng.
+- ⚠️ **Giữ nguyên `h-12` cho `PlaceTabs`** và **`h-14` cho header site** (chỉ hiện từ `lg`):
+  `FoodSection` (`top-12 lg:top-26`), `TransportSection`, `PlaceReviews` (`lg:top-26` = 3.5rem
+  header + 3rem tab) đều neo theo hai con số đó và cái sai sẽ im lặng. Đổi chiều cao header thì
+  grep cả `lg:top-14`, `lg:pt-[6.5rem]`, `100dvh-3.5rem`, `calc(3.5rem+…)`.
 - ⚠️ **Đổi tab thì CUỘN LÊN ĐỈNH — mặc định của Next, đừng ghi đè.** `scroll={false}` đã thử và
   bỏ: nó chỉ chạy giữa các tab con, còn Tổng quan ↔ tab con thì `PlaceTabs` unmount/mount lại
   nên không hiệu chỉnh được — mà đó mới là chỗ lệch nhiều nhất.
+- **`SiteSetting.heroLayout` có BA kiểu** (chọn ở CMS → Cài đặt): `center` (`PlaceHeroCenter`, tên giữa) ·
+  `cover` (`PlaceHeroCover`, tên góc dưới–trái; góc dưới–phải là **chỉ mục ảnh** `CoverIndex` — số · ảnh nhỏ · chú thích, vạch chạy dưới tấm đang hiện; dưới `lg` thu thành dải vạch. Ảnh không chú thích lấy TÊN ĐIỂM ĐẾN, đừng rơi về `alt` — `alt` thường là tên file) — hai kiểu này CHUNG `PlaceHeroCanvas`,
+  khác nhau ở bảng `V[variant]`, và header đè lên ảnh ở cả hai (`chromeFor`) · `classic` (`PlaceHero`, cùng
+  khung với `SpotHero`). Skeleton đọc kiểu qua `useHeroLayout()` (context dựng ở `(site)/layout.tsx`) —
+  thêm kiểu mới thì thêm nhánh ở `[placeSlug]/loading.tsx`.
 - ⚠️ Còn treo: `SiteSetting.heroLayout` chỉ áp cho trang tổng quan; `ban-do` chưa vào group nên
   vào đó là mất thanh tab.
 

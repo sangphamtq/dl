@@ -590,9 +590,23 @@
   animation: hero-pan 22s ease-in-out infinite alternate;
 }
 
+@keyframes hero-progress {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+.hero-progress {
+  transform-origin: left;
+  animation: hero-progress linear backwards;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .hero-line,
   .hero-rise,
+  .hero-progress,
   .hero-pan {
     animation: none;
   }

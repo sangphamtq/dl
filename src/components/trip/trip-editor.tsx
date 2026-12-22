@@ -333,7 +333,7 @@ export function TripEditor({
           <>
           <div className={cn(tab === null ? undefined : "hidden")}>
             {/* Dưới lg neo ngay DƯỚI thanh chọn khung nhìn (cũng dính `top-0`) — không thì dải ngày chui xuống dưới nó. */}
-            <div className="sticky top-[var(--trip-pane-bar,0px)] z-20 flex items-stretch gap-2 border-b border-border/60 bg-background py-2 lg:top-16">
+            <div className="sticky top-[var(--trip-pane-bar,0px)] z-20 flex items-stretch gap-2 border-b border-border/60 bg-background py-2 lg:top-14">
               <div className="min-w-0 flex-1">
                 <TripDayStrip days={days} activeId={activeDay?.id ?? null} onPick={pickDay} />
               </div>

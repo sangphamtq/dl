@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useState, useTransition } from "react";
-import Image from "next/image";
 import { useRouter } from "next/navigation";
 import {
   Loader2,
@@ -9,11 +8,9 @@ import {
   Trash2,
   ThumbsUp,
   TriangleAlert,
-  MapPin,
   Plus,
   MoreHorizontal,
   Info,
-  XIcon,
   type LucideIcon,
 } from "@/components/icons";
 import { toast } from "sonner";
@@ -21,6 +18,7 @@ import { Glyph } from "@/components/site/glyphs";
 import { cn } from "@/lib/utils";
 import { R_BADGE, R_CTRL } from "@/lib/radius";
 import { SHEET, SHEET_BTN_SOFT, SHEET_OVERLAY } from "@/lib/sheet-ui";
+import { SheetHeader } from "@/components/site/sheet-header";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
@@ -30,7 +28,6 @@ import {
   DialogDescription,
   DialogOverlay,
   DialogPortal,
-  DialogTitle,
 } from "@/components/ui/dialog";
 import {
   DropdownMenu,
@@ -58,6 +55,7 @@ import {
   type ReviewStance,
   type ReviewSummary,
   type StanceTone,
+  STANCE_BAR,
 } from "@/lib/review-meta";
 
 export type ReviewListItem = {
@@ -78,13 +76,7 @@ export type MyReview = {
   content: string | null;
 };
 
-const BAR_TONE: Record<StanceTone, string> = {
-  positive: "bg-primary",
-  posSoft: "bg-primary/45",
-  neutral: "bg-foreground/15",
-  negSoft: "bg-foreground/25",
-  negative: "bg-foreground/40",
-};
+const BAR_TONE = STANCE_BAR;
 const STANCE_SELECTED: Record<StanceTone, string> = {
   positive: "bg-primary/[0.12] text-primary-ink",
   posSoft: "bg-primary/[0.12] text-primary-ink",
@@ -200,7 +192,7 @@ export function ReviewsSection({
         // một khối bấm được, và nền trang (xám ở điểm đến, trắng ở địa điểm) khác
         // nhau nên tấm nền riêng sẽ chìm ở một trong hai nơi.
         <div className="mt-7 grid grid-cols-1 gap-10 md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] md:gap-0">
-          <div className="md:sticky md:top-28 md:self-start md:pr-10 lg:pr-14">
+          <div className="md:sticky md:top-28 md:self-start lg:top-26 md:pr-10 lg:pr-14">
             <Summary
               summary={summary}
               action={writeBtn}
@@ -727,32 +719,11 @@ export function ReviewForm({
       <DialogPortal>
         <DialogOverlay className={SHEET_OVERLAY} />
         <DialogPrimitive.Content className={cn(SHEET, "max-w-lg")}>
-          <div className="flex items-center gap-3.5 px-5 pb-4 pt-5 sm:px-6">
-            <div className="relative size-12 shrink-0 overflow-hidden rounded-[10px] bg-muted">
-              {target.image ? (
-                <Image src={target.image} alt="" fill sizes="48px" className="object-cover" />
-              ) : (
-                <span className="flex size-full items-center justify-center text-muted-foreground">
-                  <MapPin className="size-5" aria-hidden />
-                </span>
-              )}
-            </div>
-            <div className="min-w-0 flex-1">
-              <p className="text-xs text-muted-foreground">
-                {initial ? "Sửa đánh giá" : "Đánh dấu đã đến"}
-              </p>
-              <DialogTitle className="mt-0.5 truncate font-[family-name:var(--font-display)] text-xl font-semibold leading-tight tracking-tight">
-                {target.name}
-              </DialogTitle>
-            </div>
-            <DialogPrimitive.Close
-              aria-label="Đóng"
-              className="grid size-9 shrink-0 place-items-center self-start rounded-[10px] bg-foreground/[0.05] text-foreground/70 transition-colors hover:bg-foreground/[0.1] hover:text-foreground"
-            >
-              <XIcon className="size-[1.125rem]" />
-            </DialogPrimitive.Close>
-          </div>
-          <div aria-hidden className="h-px bg-border" />
+          <SheetHeader
+            image={target.image}
+            label={initial ? "Sửa đánh giá" : "Đánh dấu đã đến"}
+            title={target.name}
+          />
           <DialogDescription className="sr-only">
             Chọn cảm nhận chung (bắt buộc), thêm nhãn điểm cộng / cần lưu ý và viết
             cảm nhận nếu muốn.
