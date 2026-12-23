@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { prefetchFor } from "@/lib/prefetch";
 import { usePathname } from "next/navigation";
 import { signOut } from "next-auth/react";
 import { LoginButton } from "./login-button";
@@ -104,6 +105,7 @@ export function MobileMenuSheet({
               <Link
                 key={href}
                 href={href}
+                prefetch={prefetchFor(href)}
                 onClick={close}
                 aria-current={isOn(href) ? "page" : undefined}
                 className={cn(

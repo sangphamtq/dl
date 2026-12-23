@@ -26,7 +26,7 @@ type PlaceHeroData = {
 };
 
 const MICRO = "text-[0.72rem] font-medium uppercase tracking-[0.1em]";
-const DT = `${MICRO} text-white/75`;
+const DT = `${MICRO} text-white/70`;
 
 const ITEM =
   "px-2 text-center sm:border-l sm:border-white/25 sm:px-8 sm:first:border-l-0";
@@ -158,7 +158,7 @@ export function PlaceHeroCenter({
                     <span className="tabular-nums">
                       {reviews.stars.toFixed(1).replace(".", ",")}
                     </span>
-                    <span className="hidden text-sm font-normal text-white/75 transition-colors group-hover:text-white sm:inline">
+                    <span className="hidden text-sm font-normal text-white/70 transition-colors group-hover:text-white sm:inline">
                       {reviews.total} nhận xét
                     </span>
                     <ChevronDown

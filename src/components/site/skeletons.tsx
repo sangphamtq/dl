@@ -1,23 +1,39 @@
 import { LoadingFlag } from "@/components/site/loading-flag";
 import { R_CARD, R_CTRL } from "@/lib/radius";
 import { cn } from "@/lib/utils";
+import {
+  HERO_LINK_TEXT,
+  LH_ACTIONS,
+  LH_BG,
+  LH_BTN,
+  LH_INNER,
+  LH_ROW,
+  LH_SUB,
+  LH_SUB_GAP,
+  LH_TITLE,
+} from "@/lib/listing-hero-ui";
 
 // Route skeletons are built from these pieces so every page waits in its own shape.
 // Two invariants carried over from PageLoading:
-//  · `page-loading` (CSS: appears after 120ms; `pnpm check:loading` looks for it).
+//  · `page-loading` (marker for `pnpm check:loading`; shown at once, no delay — see globals.css).
 //  · <LoadingFlag/> turns the overlay header solid while there is no hero under it.
+//
+// `hero`: a DARK banner standing in for a photo hero. Pass it here (not in children) so
+// LoadingFlag is skipped: the overlay header does sit on a hero, it must stay transparent.
 export function SkeletonPage({
   label = "Đang tải trang",
   className,
+  hero,
   children,
 }: {
   label?: string;
   className?: string;
+  hero?: React.ReactNode;
   children: React.ReactNode;
 }) {
   return (
     <>
-      <LoadingFlag />
+      {hero ?? <LoadingFlag />}
       <div
         className={cn("page-loading flex flex-1 flex-col", className)}
         role="status"
@@ -30,8 +46,8 @@ export function SkeletonPage({
   );
 }
 
-export function Bar({ className, dark = false }: { className?: string; dark?: boolean }) {
-  return <div className={cn("rounded-[3px]", dark ? "bg-white/15" : "bg-muted", className)} />;
+export function Bar({ className, dark = false, style }: { className?: string; dark?: boolean; style?: React.CSSProperties }) {
+  return <div style={style} className={cn("rounded-[3px]", dark ? "bg-white/15" : "bg-muted", className)} />;
 }
 
 export function Block({ className, dark = false }: { className?: string; dark?: boolean }) {
@@ -59,26 +75,6 @@ export function Lines({ widths, className }: { widths: string[]; className?: str
         <Bar key={i} className={cn("h-4", w)} />
       ))}
     </div>
-  );
-}
-
-// Hero colours are literal, not tokens: the real heroes are dark photos in both themes.
-const HERO_BG = "bg-[#1d2420]";
-
-/** Centered photo banner of /diem-den · /dia-diem · /lich-trinh. */
-export function PhotoBannerSkeleton() {
-  return (
-    <section className={cn("relative", HERO_BG)}>
-      <div className="mx-auto flex min-h-[clamp(15rem,22vw,18.5rem)] max-w-7xl flex-col items-center justify-center px-4 py-12 sm:px-6 lg:min-h-[clamp(19rem,26vw,22.5rem)] lg:pb-12 lg:pt-[6.5rem]">
-        <Bar dark className="h-3.5 w-36" />
-        <Bar dark className="mt-6 h-12 w-[min(30rem,80%)] sm:h-16" />
-        <Bar dark className="mt-6 h-5 w-[min(26rem,70%)]" />
-        <div className="mt-8 flex gap-3 sm:gap-4">
-          <Ctrl dark className="h-12 w-36 sm:w-44" />
-          <Ctrl dark className="h-12 w-36 sm:w-52" />
-        </div>
-      </div>
-    </section>
   );
 }
 
@@ -139,7 +135,7 @@ export function DetailHeroSkeleton({
               <Bar className="h-4 w-24" />
             </div>
           )}
-          {weather && <Block className="mt-6 h-[4.75rem] w-[min(26.5rem,100%)]" />}
+          {weather && <Block className="mt-6 h-12 w-[min(16rem,100%)]" />}
         </div>
         <div className="grid aspect-[4/3] grid-cols-1 gap-1.5 sm:aspect-[16/10] sm:grid-cols-[2fr_1fr]">
           <Block className="h-full" />
@@ -181,6 +177,78 @@ export function DetailBodySkeleton() {
         <div className="space-y-6">
           <Block className="h-56 bg-muted/70" />
           <Block className="h-32 bg-muted/70" />
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// Ghost text: the real string in transparent ink on a grey bar, so the skeleton line
+// wraps and sizes exactly like the text it stands in for.
+function Ghost({ children }: { children: React.ReactNode }) {
+  return (
+    <span className="rounded-[3px] bg-white/15 text-transparent [-webkit-box-decoration-break:clone] [box-decoration-break:clone]">
+      {children}
+    </span>
+  );
+}
+
+/** Banner of /diem-den · /dia-diem · /lich-trinh (ListingHero). Pass the page's own strings. */
+export function ListingHeroSkeleton({
+  title,
+  subtitle,
+  actions,
+}: {
+  title: string;
+  subtitle: string;
+  actions: string[];
+}) {
+  return (
+    <section className={cn("relative", LH_BG)} aria-hidden>
+      <div className={LH_INNER}>
+        <div className="mb-4 flex h-5 items-center">
+          <Bar dark className="h-3.5 w-24 sm:w-40" />
+        </div>
+        <div className={LH_ROW}>
+          <div className="min-w-0">
+            <p className={LH_TITLE}>
+              <Ghost>{title}</Ghost>
+            </p>
+            <p className={cn(LH_SUB, LH_SUB_GAP)}>
+              <Ghost>{subtitle}</Ghost>
+            </p>
+          </div>
+          <div className={cn(LH_ACTIONS, "shrink-0")}>
+            {actions.map((a) => (
+              <span
+                key={a}
+                className={cn(R_CTRL, "inline-flex items-center bg-white/15 text-transparent", HERO_LINK_TEXT, LH_BTN)}
+              >
+                {a}
+              </span>
+            ))}
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/** Mirrors ListingBar (/diem-den · /dia-diem): h-12 full-bleed row, underline tabs, bordered search + sort.
+ *  Render inside the page's max-w-7xl px-4 sm:px-6 container, like the real bar. */
+export function ListingBarSkeleton({ tabs }: { tabs: number[] }) {
+  return (
+    <div className="mx-[calc(50%-50vw)] border-b border-border/60">
+      <div className="mx-auto flex h-12 max-w-7xl items-center px-4 sm:px-6">
+        <div className="flex min-w-0 flex-1 gap-5 overflow-hidden sm:gap-7">
+          {tabs.map((w, i) => (
+            <Bar key={i} className="h-4 shrink-0" style={{ width: w }} />
+          ))}
+        </div>
+        <div className="ml-3 flex shrink-0 items-center gap-2 border-l border-border/60 pl-3 sm:ml-4 sm:pl-4">
+          <Ctrl className="hidden h-9 w-52 sm:block lg:w-64" />
+          <Ctrl className="size-9 sm:hidden" />
+          <Ctrl className="h-9 w-9 sm:w-[6.25rem]" />
         </div>
       </div>
     </div>

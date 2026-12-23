@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Ic } from "@/components/icon";
+import { H_SECTION, H_MINOR, CTRL_TEXT } from "@/lib/type";
 import { cn } from "@/lib/utils";
 
 export function SectionHeading({
@@ -26,9 +27,10 @@ export function SectionHeading({
       href={href}
       className={cn(
         "group inline-flex shrink-0 items-center gap-1.5 transition-colors",
+        CTRL_TEXT,
         serif
-          ? "text-[0.6rem] font-semibold uppercase tracking-[0.14em] text-muted-foreground hover:text-foreground"
-          : "text-sm font-medium text-primary hover:text-primary/80",
+          ? "text-muted-foreground hover:text-foreground"
+          : "text-primary hover:text-primary/80",
       )}
     >
       <span>
@@ -54,16 +56,7 @@ export function SectionHeading({
       <h2
         className={cn(
           "min-w-0 text-foreground",
-          serif
-            ? "font-[family-name:var(--font-display)] font-normal uppercase leading-[1.2] tracking-[0.1em] sm:tracking-[0.14em]"
-            : "font-[family-name:var(--font-display)] font-bold leading-[1.15] tracking-[-0.03em]",
-          size === "lead"
-            ? serif
-              ? "text-[clamp(1.375rem,2.8vw,2rem)]"
-              : "text-[clamp(1.75rem,3.2vw,2.5rem)]"
-            : serif
-              ? "text-lg sm:text-xl"
-              : "text-xl sm:text-2xl",
+          size === "lead" ? H_SECTION : H_MINOR,
         )}
       >
         {title}

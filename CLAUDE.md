@@ -150,6 +150,9 @@ báo một khối: dữ liệu thật là cả đoạn văn dài, nhét vào m�
   thì phải thêm trường trước.
 - **Trang chi tiết `/luu-tru/[slug]` = canonical, ĐÍCH ĐỂ CHIA SẺ** (chủ homestay in link gửi
   khách) — ngoại lệ của nhóm "drawer-only" vì cần link ổn định chống nhái.
+  · Hero = **`StayHero`**, cùng khung `SpotHero`/`ActivityHero`; dòng số liệu là *loại hình · đã
+    xác minh (xanh) · điểm đến*. Nút chia sẻ giữ **`StayShare`** (có mã QR cho chủ nhà in ra),
+    đừng đổi sang `ShareButton`.
 
 ## `Transport`
 
@@ -294,6 +297,11 @@ Trước khi dựng/chỉnh giao diện: theo **skill `design`** (`.claude/skill
 
 - **Bo góc — bộ số nhỏ dùng chung toàn site**: `R_CARD` 10px · `R_CTRL` 6px · `R_BADGE` 4px (chi tiết rất nhỏ 3px)
   (`lib/radius.ts`; CSS ghi số trực tiếp). KHÔNG `rounded-full`/`xl`/`2xl`/`3xl`.
+- **MỘT giọng chữ — `lib/type.ts`**: `H_PAGE` (h1 trên nền sáng) · `H_SECTION` (h2 mục lớn, cũng là `SectionHeading size="lead"`)
+  · `H_MINOR` · `CTRL_TEXT` (chip lọc, phân trang, nút, link "Xem tất cả") — đều **chữ thường theo câu, nửa đậm 600,
+  tracking âm**. Chỉ **`MICRO`** (nhãn 0.6rem: "4 ĐIỂM ĐẾN", huy hiệu góc ảnh) còn in hoa giãn rộng — đó là tầng NHÃN,
+  không phải tiêu đề. ⚠️ Đừng quay lại tiêu đề in hoa mảnh giãn rộng, và đừng dùng `MICRO` cho thứ bấm được. Tiêu đề
+  hero danh sách giữ ở `LH_TITLE` (to hơn, cùng giọng).
 - **KHÔNG dùng `·` làm dải phân cách** — ngăn bằng khoảng trắng rộng, mốc mỗi mẩu là số/từ
   khoá in đậm.
 - **MỌI trang công khai có đường dẫn — một component duy nhất `BreadcrumbTrail`**
@@ -302,8 +310,23 @@ Trước khi dựng/chỉnh giao diện: theo **skill `design`** (`.claude/skill
   hành động ở hero). Trên ảnh/nền đặc dùng `tone="onDark"`. **Thêm trang mới thì gắn nó** —
   đừng tự viết `<nav>` riêng hay link "‹ quay lại" cụt. Ngoại lệ có chủ ý: trang chủ (là gốc),
   `/login`, `/offline`. Trang `ComingSoon` tự có sẵn.
+  · Hero ba trang danh sách `/diem-den` `/dia-diem` `/lich-trinh` = **`ListingHero`** (dải ảnh thấp,
+    căn trái, nút bên phải từ `lg`; skeleton `ListingHeroSkeleton` dựng CHÍNH chữ của trang bằng mực trong suốt,
+    cùng bộ class ở `lib/listing-hero-ui.ts` ⇒ cao bằng hero thật ở mọi khổ — đổi cỡ thì đổi ở file đó). Nhãn nút giữ NGẮN để hai nút
+    chung một hàng tới 320px. Tiêu đề hero, tên miền ("Miền Bắc") và nút hero viết **chữ thường theo câu, nửa đậm (600; tên trên thẻ ảnh 500), tracking âm** — cùng giọng với tên ở hero trang chi tiết; kiểu in hoa mảnh giãn rộng đã bỏ (đọc ra yếu, lệch hẳn với "Phan Thiết" đậm). ⚠️ `Curtain` cắt phần tràn theo em của KHUNG BỌC (16px) chứ không theo
+    em của tiêu đề ⇒ `h1` cần `pb-[0.12em]` riêng, không thì dấu nặng (Ị, Ệ) mất ở khổ hẹp.
+    Tên/câu phụ/nút chỉ TRƯỢT LÊN ở trang hạ cánh (`Curtain once` / `Rise once`, `reveal.tsx`): nhận ra
+    bằng `useSyncExternalStore` (snapshot server ⇔ đang hydrate) rồi CHỐT bằng `useState` — đừng đổi sang
+    `sessionStorage` (server không đọc được ⇒ lệch hydration).
+  · Thanh dính của `/diem-den` VÀ `/dia-diem` là **MỘT component `ListingBar`** (`listing-bar.tsx`; tab loại của `/dia-diem` dùng `BarTab`): trái là tab gạch chân, phải là ô tìm + nút sắp xếp CÓ VIỀN; skeleton chung `ListingBarSkeleton`. Đừng tách lại thành hai thanh riêng. Ngữ pháp theo `PlaceTabs`: MỘT hàng `h-12` ở mọi khổ, tràn bề ngang, nền ĐẶC,
+    tab miền gạch chân; dưới `sm` ô tìm thu thành icon và mở ra PHỦ cả hàng (không thêm hàng thứ hai).
+    `scroll-mt` của từng miền tính theo chiều cao đó (`scroll-mt-16 lg:scroll-mt-[7.5rem]`).
   · Nút hành động ở hero chi tiết dùng chung khuôn `HERO_ACTION` / `HERO_ACTION_ON_DARK`
     (`lib/hero-actions.ts`): cao `h-10`, `R_CARD`, có viền.
+  · **Hero ẢNH (`cover`/`center`): MỌI khối bấm được trên nền tối dùng MỘT lớp da `HERO_SURFACE_ON_DARK`**
+    (nút trên cùng · thẻ `HeroWeather onDark` · "Xem tất cả ảnh" của `CoverIndex`), focus vòng TRẮNG
+    `HERO_FOCUS_ON_DARK`. Chữ trắng chỉ có **ba mức** `INK_BODY` /85 · `INK_MUTED` /70 · `INK_FAINT` /50 — đừng
+    thêm /45 /55 /60 /75 lẻ. Cột trái giữ một nhịp: tagline `mt-4 sm:mt-5`, dòng số liệu `mt-6 sm:mt-7`. Dưới `sm` dòng số liệu giữ MỘT hàng: số lượt xem đổi chữ thành icon `PlaceStat.icon`, "Vivu-er đã đến" → "đã đến", chữ trạng thái thời tiết ẩn.
 - **Icon thân trang lấy từ `components/site/glyphs.tsx`** (SVG tự vẽ: khung 24, nét 1.8, chỉ
   đường thẳng + cung tròn), KHÔNG phải `@/components/icons`. Hình mới giữ **chiều cao quang
   học ~60–70% khung**. ⚠️ `AddToTripButton` vẫn dùng icon Material (component dùng chung).
@@ -497,7 +520,7 @@ Cột *Trước khi đi* (`place-decision.tsx`) cũng đã gỡ trước đó �
 - **Thời tiết ở tab tổng quan — `weather-forecast.tsx` + `lib/weather.ts` (MET Norway Locationforecast 2.0)**:
   mục đầu của nhóm *lên kế hoạch*. Trái: "Bây giờ" (+ gió/ẩm/mây) · dòng xanh *ngày đẹp/ít mưa nhất* (bỏ qua hôm nay
   vì chỉ còn nửa ngày) · biểu đồ 24 giờ (mỗi 3 giờ). Phải: 7 ngày, vạch nhiệt trên CÙNG một thang, mưa chỉ in khi ≥ 0,5 mm.
-  Hero có thẻ `HeroWeather` (bấm → `#thoi-tiet`); skeleton cả ba kiểu hero chừa chỗ cho thẻ này. Ban đêm icon đổi sang
+  Ở hero kiểu `cover`, thời tiết là **một mẩu trong dòng số liệu** (`HeroWeatherInline`: icon · **27°** · trạng thái, bấm → `#thoi-tiet`, không khung); `center`/`classic` vẫn dùng thẻ `HeroWeather` — **MỘT hàng `h-12`: icon · nhiệt độ · trạng thái · "7 ngày ›"**; cao/thấp, ẩm, gió, 3 ngày tới đã gỡ (đã có ở mục bên dưới), đừng thêm lại; skeleton cả ba kiểu hero chừa chỗ cho thẻ này. Ban đêm icon đổi sang
   trăng (`weatherGlyph(kind, night)`, `night` đọc từ hậu tố `_night` của MET).
   Toạ độ `Place.lat/lng` → `PLACE_COORDS`; không có toạ độ hoặc API hỏng/quá 4s ⇒ **mục biến mất**, không báo lỗi.
   · ⚠️ Điều khoản MET **bắt buộc** `User-Agent` định danh (thiếu là 403), cache (`revalidate` 30 phút), toạ độ ≤ 4 số lẻ, và
@@ -726,14 +749,24 @@ pnpm set-role <email> [role] · pnpm seed:*
   · Chỉ tắt ở khung cuộn GỐC — mọi khung cuộn con vẫn giữ scroll anchoring.
   · Đổi lại: trang nào stream chậm thì F5 về gần đỉnh thay vì đúng chỗ cũ (lệch ~150–250px).
     Khôi phục đúng vị trí đòi `scrollRestoration = "manual"` + tự lưu/khôi phục, **chưa làm**.
-- Màn chờ **hoãn 120ms** mới hiện — đo trên mạng chậm, đừng kết luận từ máy dev.
+- ⚠️ **Màn chờ hiện NGAY, đủ đậm — KHÔNG hoãn, KHÔNG mờ dần** (`.page-loading` chỉ còn là dấu cho
+  `check:loading`). Bản cũ hoãn 120ms rồi mờ dần, nhưng App Router gỡ trang cũ ĐÚNG lúc màn chờ vào ⇒
+  khoảng hoãn chỉ để lộ nền trắng: đo được trắng ~130ms ở MỌI lần chuyển trang có màn chờ, và tab của
+  điểm đến nháy HAI lần (màn chờ `[placeSlug]` rồi `(tabs)`, mỗi cái tự mờ dần lại từ 0).
 - **Trang công khai dùng SKELETON theo hình của chính trang**, ghép từ bộ khối dựng
   `components/site/skeletons.tsx` (`SkeletonPage` · `PhotoBannerSkeleton` · `DetailHeroSkeleton` ·
   `NavBarSkeleton` · `DetailBodySkeleton` · `CardGrid`…). `PageLoading` (logo quay) chỉ còn là màn
   dự phòng: gốc `app/loading.tsx` và các trang soạn chuyến.
-  · **Luôn bọc trong `SkeletonPage`** — nó mang lớp `page-loading` (hoãn 120ms, `check:loading`
+  · **Luôn bọc trong `SkeletonPage`** — nó mang lớp `page-loading` (`check:loading`
     dò) và `<LoadingFlag/>` (đục header phủ ảnh khi chưa có hero bên dưới).
   · Mảng hero của skeleton dùng **mã màu cứng tối** (`#1d2420`, thanh `white/15`) như hero thật.
+  · ⚠️ **Trang mở bằng hero ẢNH TỐI ⇒ truyền dải hero qua prop `hero` của `SkeletonPage`** (ba trang danh
+    sách, tổng quan điểm đến kiểu `center`/`cover`). Prop đó bỏ `LoadingFlag`, nên header giữ TRONG SUỐT
+    như trên hero thật; để trong `children` thì header đục trắng đè lên mảng tối suốt lúc chờ.
+  · **Trang danh sách động tải trước TOÀN BỘ** qua `prefetchFor(href)` (`lib/prefetch.ts`, gắn ở
+    header · `BottomNav` · menu mobile · `HeroLink`): mặc định Next chỉ tải trước tới `loading.tsx`
+    với trang đọc `searchParams`/phiên ⇒ lần nào cũng hiện màn chờ. Chỉ chạy ở production — ở dev
+    vẫn thấy màn chờ, đó là lưới an toàn ở trên. Đừng thêm `/ban-do` (payload bản đồ nặng).
   · ⚠️ **Một `loading.tsx` bọc cả route CON không có `loading.tsx` riêng** — logo quay thì vô hại,
     skeleton thì sai hình. Hai chỗ đã phải đọc `usePathname()`: `lich-trinh/loading.tsx` (chỉ vẽ
     dải hero ở đúng `/lich-trinh`, còn `cua-toi/*` về `PageLoading`) và `[placeSlug]/loading.tsx`

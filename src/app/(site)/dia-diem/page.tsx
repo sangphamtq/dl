@@ -1,22 +1,20 @@
 import Link from "next/link";
-import { HeroLink } from "@/components/site/hero-link";
-import Image from "next/image";
+import { ListingHero } from "@/components/site/listing-hero";
 import { prisma } from "@/lib/prisma";
 import { Ic } from "@/components/icon";
 import { cn } from "@/lib/utils";
 import { R_CARD, R_CTRL } from "@/lib/radius";
 import { SPOT_CATEGORY_LABELS } from "@/lib/listing-labels";
-import { Curtain, Rise, RiseInView } from "@/components/site/reveal";
+import { RiseInView } from "@/components/site/reveal";
 import { SpotControls } from "@/components/site/spot-controls";
 import { SORTS, type SortKey } from "@/lib/spot-sort";
 import { SpotCard, type SpotItem } from "@/components/site/spot-card";
 import type { Prisma } from "@/generated/prisma/client";
+import { CTRL_TEXT, MICRO } from "@/lib/type";
 import { SpotCategory } from "@/generated/prisma/enums";
-import { BreadcrumbTrail } from "@/components/site/breadcrumb-trail";
 
 const pub = { status: "published" as const };
 
-const MICRO = "text-[0.6rem] font-semibold uppercase tracking-[0.14em]";
 const PAGE_SIZE = 24;
 
 export const metadata = {
@@ -139,48 +137,17 @@ export default async function DiaDiemPage({
   return (
     <div className="flex flex-1 flex-col">
       <main className="flex-1">
-        <section className="relative isolate overflow-hidden">
-          <Image
-            src="/halong1.jpg"
-            alt=""
-            fill
-            priority
-            sizes="100vw"
-            className="object-cover object-[50%_42%]"
-          />
-          <span
-            aria-hidden
-            className="absolute inset-0 bg-[radial-gradient(ellipse_84%_92%_at_50%_50%,rgba(8,22,15,0.5)_0%,rgba(8,22,15,0.4)_46%,rgba(8,22,15,0.2)_76%,rgba(8,22,15,0.05)_100%)]"
-          />
-
-          <div className="relative mx-auto flex min-h-[clamp(15rem,22vw,18.5rem)] max-w-7xl flex-col items-center justify-center px-4 py-12 text-center sm:px-6 lg:min-h-[clamp(19rem,26vw,22.5rem)] lg:pb-12 lg:pt-[6.5rem]">
-            <BreadcrumbTrail tone="onDark" current="Địa điểm" className="mb-5 justify-center" />
-            <Curtain>
-              <h1 className="font-[family-name:var(--font-display)] text-[clamp(2.5rem,7.5vw,5.5rem)] font-normal uppercase leading-[1.15] tracking-[0.12em] text-white [text-shadow:0_2px_40px_rgba(0,0,0,0.62)] sm:tracking-[0.18em]">
-                Địa điểm
-              </h1>
-            </Curtain>
-
-            <Rise delay={0.18} className="mt-5 sm:mt-6">
-              <p className="max-w-[40rem] text-[clamp(1.0625rem,2vw,1.5rem)] font-normal leading-snug text-white/90 [text-shadow:0_2px_20px_rgba(0,0,0,0.72)]">
-                Những chỗ đáng dừng chân trên đường đi.
-              </p>
-            </Rise>
-
-            <Rise delay={0.32} className="mt-8 sm:mt-10">
-              <div className="flex flex-wrap items-center justify-center gap-3 sm:gap-4">
-                <HeroLink
-                  href="/diem-den"
-                  label={`Xem ${destCount} điểm đến`}
-                />
-                <HeroLink
-                  href="/ban-do"
-                  label="Mở bản đồ du lịch"
-                />
-              </div>
-            </Rise>
-          </div>
-        </section>
+        <ListingHero
+          title="Địa điểm"
+          subtitle="Những chỗ đáng dừng chân trên đường đi."
+          crumb="Địa điểm"
+          image="/halong1.jpg"
+          imagePosition="object-[50%_42%]"
+          actions={[
+            { href: "/diem-den", label: `Xem ${destCount} điểm đến` },
+            { href: "/ban-do", label: "Mở bản đồ" },
+          ]}
+        />
 
         <div className="mx-auto max-w-7xl px-4 pb-16 pt-6 sm:px-6 sm:pb-24">
           <SpotControls categories={categories} cat={cat} q={q} sort={sort} />
@@ -237,7 +204,7 @@ export default async function DiaDiemPage({
                       href={hrefFor(p)}
                       aria-current={p === page ? "page" : undefined}
                       className={cn(
-                        MICRO,
+                        CTRL_TEXT,
                         R_CTRL,
                         "grid h-9 min-w-9 place-items-center px-2 tabular-nums transition-colors",
                         p === page
@@ -278,7 +245,7 @@ function PageLink({
       <span
         aria-disabled
         className={cn(
-          MICRO,
+          CTRL_TEXT,
           R_CTRL,
           "grid h-9 place-items-center border border-border/50 px-3 text-muted-foreground/40",
         )}
@@ -290,7 +257,7 @@ function PageLink({
     <Link
       href={href}
       className={cn(
-        MICRO,
+        CTRL_TEXT,
         R_CTRL,
         "grid h-9 place-items-center border border-border px-3 text-muted-foreground transition-colors hover:border-foreground hover:text-foreground",
       )}

@@ -30,9 +30,12 @@ export default function Loading() {
     );
   }
 
+  // Photo heroes (center/cover) are dark and the header overlays them ⇒ `hero` keeps it
+  // transparent. `classic` is a light hero under a solid header.
+  const photo = layout !== "classic";
   return (
-    <SkeletonPage>
-      {layout === "classic" ? <DetailHeroSkeleton weather /> : <PhotoHeroSkeleton cover={layout === "cover"} />}
+    <SkeletonPage hero={photo ? <PhotoHeroSkeleton cover={layout === "cover"} /> : undefined}>
+      {!photo && <DetailHeroSkeleton weather />}
       <NavBarSkeleton items={[84, 80, 92, 76, 84]} />
       <div className="mx-auto w-full max-w-7xl px-4 py-14 sm:px-6 sm:py-20">
         <Bar className="h-8 w-64" />
@@ -62,10 +65,10 @@ function PhotoHeroSkeleton({ cover }: { cover: boolean }) {
               <Bar dark className="h-14 w-[min(26rem,80%)] sm:h-20" />
               <Bar dark className="mt-5 h-5 w-[min(30rem,90%)]" />
               <div className="mt-7 flex gap-6">
+                <Bar dark className="h-5 w-24" />
                 <Bar dark className="h-5 w-20" />
                 <Bar dark className="h-5 w-32" />
               </div>
-              <Block dark className="mt-6 h-[4.75rem] w-[min(26.5rem,100%)] sm:mt-7" />
             </div>
             <div className="w-full lg:w-[21rem]">
               <div className="hidden lg:block">
@@ -91,7 +94,7 @@ function PhotoHeroSkeleton({ cover }: { cover: boolean }) {
                 <Ctrl dark className="h-12 w-20" />
                 <Ctrl dark className="h-12 w-20" />
               </div>
-              <Block dark className="mt-6 h-[4.75rem] w-[min(26.5rem,100%)] sm:mt-8" />
+              <Block dark className="mt-6 h-12 w-[min(16rem,100%)] sm:mt-8" />
             </div>
             <div className="flex justify-center gap-2">
               {Array.from({ length: 4 }).map((_, i) => (

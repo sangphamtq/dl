@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { prefetchFor } from "@/lib/prefetch";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { NavIcon, type NavIconName } from "./nav-icons";
@@ -158,6 +159,7 @@ export function BottomNav() {
                 ) : (
                   <Link
                     href={it.href}
+                    prefetch={prefetchFor(it.href)}
                     aria-current={active ? "page" : undefined}
                     className={klass}
                   >

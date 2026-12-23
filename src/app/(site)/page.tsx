@@ -10,6 +10,7 @@ import { Ic } from "@/components/icon";
 import { SectionHeading } from "@/components/site/section-heading";
 import { CtaButton } from "@/components/site/cta-button";
 import { HomeHero, type HeroTitle } from "@/components/site/home-hero";
+import { H_SECTION, MICRO } from "@/lib/type";
 
 const pub = { status: "published" as const };
 
@@ -25,7 +26,6 @@ const dateFmt = new Intl.DateTimeFormat("vi-VN", {
   year: "numeric",
 });
 
-const MICRO = "text-[0.6rem] font-semibold uppercase tracking-[0.14em]";
 
 const STEPS = [
   {
@@ -277,7 +277,7 @@ export default async function Home() {
 
       {lead && (
         <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-20">
-          <h2 className="text-balance text-center font-[family-name:var(--font-display)] text-[clamp(1.375rem,2.8vw,2rem)] font-normal uppercase leading-[1.2] tracking-[0.1em] sm:tracking-[0.14em]">
+          <h2 className={cn(H_SECTION, "text-center")}>
             Điểm đến nổi bật
           </h2>
 
@@ -307,7 +307,7 @@ export default async function Home() {
         <FlightPath />
         <div className="relative mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-20">
           <div className="mx-auto max-w-2xl text-center">
-            <h2 className="text-balance font-[family-name:var(--font-display)] text-[clamp(1.375rem,2.8vw,2rem)] font-normal uppercase leading-[1.2] tracking-[0.1em] sm:tracking-[0.14em]">
+            <h2 className={H_SECTION}>
               Ba bước, không cần đăng nhập
             </h2>
             <p className="mt-4 text-pretty text-sm leading-relaxed text-muted-foreground">
@@ -400,7 +400,7 @@ export default async function Home() {
             />
             <div className="absolute inset-0 flex items-center">
               <div className="max-w-xl p-7 sm:p-10 lg:p-14">
-                <h2 className="text-balance font-[family-name:var(--font-display)] text-[clamp(1.375rem,2.8vw,2.125rem)] font-normal uppercase leading-[1.2] tracking-[0.1em] text-white sm:tracking-[0.14em]">
+                <h2 className={cn(H_SECTION, "text-white")}>
                   Chọn một nơi rồi tính tiếp
                 </h2>
                 <p className="mt-4 max-w-md text-pretty text-sm leading-relaxed text-[#f7e7d6] sm:text-base">

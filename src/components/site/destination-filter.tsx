@@ -3,20 +3,15 @@
 import { useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { ChevronDown, Search, Star, X } from "@/components/icons";
+import { Search, Star } from "@/components/icons";
 import { cn } from "@/lib/utils";
 import { SectionTabs } from "@/components/site/section-tabs";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuRadioGroup,
-  DropdownMenuRadioItem,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
+import { ListingBar } from "@/components/site/listing-bar";
 import { coverUrl } from "@/lib/place-image";
 import { Rail } from "@/components/site/rail";
 import { RiseInView } from "@/components/site/reveal";
 import { R_BADGE, R_CARD, R_CTRL } from "@/lib/radius";
+import { H_SECTION } from "@/lib/type";
 
 export type DestItem = {
   slug: string;
@@ -146,84 +141,24 @@ export function DestinationFilter({
 
   return (
     <div>
-      <div className="sticky top-0 z-30 -mx-4 border-b border-border/40 bg-background/90 backdrop-blur sm:-mx-6 lg:top-14">
-        <div className="flex flex-col gap-1.5 px-4 py-2 sm:flex-row sm:items-center sm:gap-8 sm:px-6">
-          <div className="-mx-1 flex items-center overflow-x-auto px-1 [-ms-overflow-style:none] [scrollbar-width:none] sm:mx-0 sm:shrink-0 sm:px-0 [&::-webkit-scrollbar]:hidden">
-            <SectionTabs
-              labels={sections.map((g) => shortRegion(g.label))}
-              idPrefix="mien"
-              ariaLabel="Chuyển nhanh theo miền"
-              resetKey={`${query}|${sort}`}
-              indicator="solid"
-              tabClassName={cn(MICRO, "h-9 px-4 sm:px-5")}
-            />
-          </div>
-
-          <div className="ml-auto flex min-w-0 items-center gap-4 sm:gap-6">
-            <div className="group relative min-w-0 flex-1">
-              <Search
-                className="pointer-events-none absolute left-3.5 top-1/2 size-3.5 -translate-y-1/2 text-muted-foreground transition-colors group-focus-within:text-foreground"
-                aria-hidden
-              />
-              <input
-                type="search"
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-                placeholder="Tìm điểm đến…"
-                aria-label="Tìm điểm đến"
-                className={cn(R_CTRL, "h-9 w-full border border-border bg-transparent pl-9 pr-9 text-[0.8125rem] outline-none transition-colors placeholder:text-muted-foreground/80 focus:border-foreground [&::-webkit-search-cancel-button]:appearance-none [&::-webkit-search-decoration]:appearance-none")}
-              />
-              {query && (
-                <button
-                  type="button"
-                  onClick={() => setQuery("")}
-                  aria-label="Xóa tìm kiếm"
-                  className={cn(R_BADGE, "absolute right-2 top-1/2 grid size-6 -translate-y-1/2 place-items-center text-muted-foreground transition-colors hover:bg-muted hover:text-foreground")}
-                >
-                  <X className="size-3.5" aria-hidden />
-                </button>
-              )}
-            </div>
-
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <button
-                  type="button"
-                  aria-label={`Sắp xếp: ${SORTS.find((x) => x.key === sort)?.label}`}
-                  className={cn(R_CTRL, "inline-flex h-9 shrink-0 items-center gap-2 border border-border bg-transparent pl-4 pr-3.5 text-[0.8125rem] font-medium transition-colors hover:border-foreground focus-visible:border-foreground focus-visible:outline-none")}
-                >
-                  {SORTS.find((x) => x.key === sort)?.label}
-                  <ChevronDown
-                    className="size-3.5 shrink-0 text-muted-foreground"
-                    aria-hidden
-                  />
-                </button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end" className="min-w-[9rem]">
-                <DropdownMenuRadioGroup
-                  value={sort}
-                  onValueChange={(v) => setSort(v as SortKey)}
-                >
-                  {SORTS.map((s) => (
-                    <DropdownMenuRadioItem
-                      key={s.key}
-                      value={s.key}
-                      className={cn(
-                        "pl-2 [&>span:first-child]:hidden",
-                        sort === s.key
-                          ? "font-semibold text-foreground"
-                          : "text-muted-foreground",
-                      )}
-                    >
-                      {s.label}
-                    </DropdownMenuRadioItem>
-                  ))}
-                </DropdownMenuRadioGroup>
-              </DropdownMenuContent>
-            </DropdownMenu>
-          </div>
-        </div>
-      </div>
+      <ListingBar
+        tabs={
+          <SectionTabs
+            labels={sections.map((g) => shortRegion(g.label))}
+            idPrefix="mien"
+            ariaLabel="Chuyển nhanh theo miền"
+            resetKey={`${query}|${sort}`}
+            indicator="underline"
+            tabClassName="h-12 px-2.5 sm:px-3.5"
+          />
+        }
+        query={query}
+        onQuery={setQuery}
+        placeholder="Tìm điểm đến…"
+        sort={sort}
+        sorts={SORTS}
+        onSort={(v) => setSort(v as SortKey)}
+      />
 
       {sections.length === 0 ? (
         <div className="mt-16 flex flex-col items-center text-center">
@@ -252,7 +187,7 @@ export function DestinationFilter({
           {sections.map((g, i) => {
             const heading = (
               <RiseInView distance={14}>
-              <h2 className="font-[family-name:var(--font-display)] text-[clamp(1.25rem,2.8vw,2rem)] font-normal uppercase leading-[1.2] tracking-[0.1em] sm:tracking-[0.14em]">
+              <h2 className={H_SECTION}>
                 {g.label}
               </h2>
               </RiseInView>
@@ -261,7 +196,7 @@ export function DestinationFilter({
             <section
               key={g.label}
               id={`mien-${i}`}
-              className="group/mien scroll-mt-28 sm:scroll-mt-20 lg:scroll-mt-32"
+              className="group/mien scroll-mt-16 lg:scroll-mt-[7.5rem]"
             >
               {g.dests.length > 0 ? (
                 <div
@@ -452,7 +387,7 @@ function DestCard({ d }: { d: DestItem }) {
             </span>
           )}
 
-          <span className="mt-1 line-clamp-2 font-[family-name:var(--font-display)] text-[1.35rem] font-normal leading-[1.18] tracking-[-0.015em] text-white [text-shadow:0_1px_3px_rgba(0,0,0,0.45)] sm:text-[1.5rem] lg:text-[2rem]">
+          <span className="mt-1 line-clamp-2 font-[family-name:var(--font-display)] text-[1.35rem] font-medium leading-[1.15] tracking-[-0.015em] text-white [text-shadow:0_1px_3px_rgba(0,0,0,0.45)] sm:text-[1.5rem] lg:text-[2rem]">
             {d.name}
           </span>
 

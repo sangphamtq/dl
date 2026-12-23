@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { prefetchFor } from "@/lib/prefetch";
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
 import { Badge } from "@/components/ui/badge";
@@ -57,6 +58,7 @@ export function SiteNav({
           <Link
             key={e.href}
             href={e.href}
+            prefetch={prefetchFor(e.href)}
             aria-current={active ? "page" : undefined}
             className="group/nav relative flex h-full items-center px-3 text-base font-normal text-foreground"
           >

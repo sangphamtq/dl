@@ -29,8 +29,8 @@ import {
   SPOT_CATEGORY_LABELS,
   label,
 } from "@/lib/listing-labels";
-import { HeroFrame } from "@/components/site/hero-frame";
-import { PlaceHeroStack, type HeroImage } from "@/components/site/place-hero-stack";
+import { type HeroImage } from "@/components/site/place-hero-stack";
+import { StayHero } from "@/components/site/stay-hero";
 import {
   SpotSectionNav,
   type SectionItem,
@@ -40,13 +40,10 @@ import { ListingViewTracker } from "@/components/site/listing-view-tracker";
 import { ListingCard } from "@/components/site/listing-card";
 import { Rail } from "@/components/site/rail";
 import { PeerBar } from "@/components/site/peer-bar";
-import { StayShare } from "@/components/site/stay-share";
-import { AddToTripButton } from "@/components/site/add-to-trip-button";
 import { getListingPeers } from "@/lib/peers";
 import { isStaffViewer } from "@/lib/preview";
 import { auth } from "@/auth";
 import { notFoundMetadata } from "@/lib/metadata";
-import { BreadcrumbTrail } from "@/components/site/breadcrumb-trail";
 
 const pub = { status: "published" as const };
 
@@ -195,66 +192,24 @@ export default async function AccommodationPublicPage({
       />
 
       <main className="flex-1">
-        <HeroFrame images={heroImages.map((i) => i.url)}>
-          <div className="mx-auto max-w-7xl px-4 pb-10 pt-6 sm:px-6 sm:pb-6 sm:pt-5">
-            <div className="grid items-center gap-10 lg:grid-cols-[1fr_1.4fr] lg:gap-12">
-              <div>
-                <div className="mb-5 flex items-center justify-between gap-3">
-                  <BreadcrumbTrail
-                    trail={[
-                      { href: "/diem-den", label: "Điểm đến" },
-                      ...(acc.place.parent
-                        ? [{ href: `/diem-den/${acc.place.parent.slug}`, label: acc.place.parent.name }]
-                        : []),
-                      { href: `/diem-den/${acc.place.slug}`, label: acc.place.name },
-                      { href: `/diem-den/${acc.place.slug}/luu-tru`, label: "Lưu trú" },
-                    ]}
-                    current={acc.name}
-                  />
-                  <div className="flex items-center gap-2">
-                    <AddToTripButton
-                      target={{ kind: "accommodation", id: acc.id }}
-                      name={acc.name}
-                      redirectTo={`/luu-tru/${acc.slug}`}
-                      isAuthed={isAuthed}
-                      variant="bare"
-                    />
-                    <StayShare title={acc.name} />
-                  </div>
-                </div>
-
-                <div className="flex flex-wrap items-center gap-3 text-sm font-medium">
-                  {categoryLabel && (
-                    <span className="rounded-full bg-primary/10 px-3 py-1 text-xs text-primary">
-                      {categoryLabel}
-                    </span>
-                  )}
-                  {acc.isVerified && (
-                    <span className="inline-flex items-center gap-1 rounded-full bg-primary px-3 py-1 text-xs font-medium text-primary-foreground">
-                      <BadgeCheck className="size-3.5" aria-hidden />
-                      Đã xác minh chính chủ
-                    </span>
-                  )}
-                  <Link
-                    href={`/diem-den/${acc.place.slug}`}
-                    className="inline-flex items-center gap-1.5 text-primary transition-colors hover:text-primary/80"
-                  >
-                    <MapPin className="size-4" aria-hidden />
-                    {acc.place.name}
-                  </Link>
-                </div>
-
-                <h1 className="mt-3 text-balance text-3xl font-bold leading-[1.08] tracking-tight sm:text-4xl lg:text-5xl">
-                  {acc.name}
-                </h1>
-              </div>
-
-              <div className="relative z-[45]">
-                <PlaceHeroStack images={heroImages} />
-              </div>
-            </div>
-          </div>
-        </HeroFrame>
+        <StayHero
+          id={acc.id}
+          slug={acc.slug}
+          name={acc.name}
+          trail={[
+            { href: "/diem-den", label: "Điểm đến" },
+            ...(acc.place.parent
+              ? [{ href: `/diem-den/${acc.place.parent.slug}`, label: acc.place.parent.name }]
+              : []),
+            { href: `/diem-den/${acc.place.slug}`, label: acc.place.name },
+            { href: `/diem-den/${acc.place.slug}/luu-tru`, label: "Lưu trú" },
+          ]}
+          heroImages={heroImages}
+          category={categoryLabel}
+          isVerified={acc.isVerified}
+          place={{ slug: acc.place.slug, name: acc.place.name }}
+          isAuthed={isAuthed}
+        />
 
         <SpotSectionNav items={navItems} />
 

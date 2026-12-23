@@ -25,6 +25,7 @@ import { startTripFromRoute } from "@/app/(site)/lich-trinh/actions";
 import { tripBagChanged } from "@/components/trip/trip-bag-events";
 import type { MapPlacePoint } from "@/lib/geo";
 import type { LatLng, MapFocus } from "@/components/map/vietnam-map-inner";
+import { H_SECTION } from "@/lib/type";
 import { BreadcrumbTrail } from "@/components/site/breadcrumb-trail";
 
 const VietnamMapInner = dynamic(
@@ -331,7 +332,7 @@ export function VietnamMap({
         <div className="flex items-baseline justify-between gap-3 px-4 pt-3.5 sm:px-5 lg:pt-5">
           <div className="min-w-0">
             <BreadcrumbTrail current="Bản đồ du lịch" />
-            <h1 className="mt-1.5 hidden font-[family-name:var(--font-display)] text-[clamp(1.5rem,2.4vw,2rem)] font-normal uppercase leading-[1.1] tracking-[0.12em] lg:block">
+            <h1 className={cn(H_SECTION, "mt-1.5 hidden lg:block")}>
               Việt Nam
             </h1>
           </div>

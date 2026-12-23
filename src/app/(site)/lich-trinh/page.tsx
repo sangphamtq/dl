@@ -7,11 +7,10 @@ import { TripControls } from "@/components/trip/trip-controls";
 import { TRIP_SORTS, type TripSortKey } from "@/lib/trip-template-sort";
 import { cn } from "@/lib/utils";
 import { R_CARD } from "@/lib/radius";
-import { Curtain, Rise, RiseInView } from "@/components/site/reveal";
-import { HeroLink } from "@/components/site/hero-link";
+import { RiseInView } from "@/components/site/reveal";
+import { ListingHero } from "@/components/site/listing-hero";
 import { getPlanningTripId } from "@/app/(site)/lich-trinh/actions";
 import { MyTrips, MyTripsGuest, SECTION_TITLE } from "@/components/trip/my-trips";
-import { BreadcrumbTrail } from "@/components/site/breadcrumb-trail";
 
 // MỘT trang cho cả "chuyến của tôi" (đã đăng nhập) lẫn lịch trình mẫu (công khai, gánh SEO) — `/lich-trinh/cua-toi`
 // chuyển hướng vĩnh viễn về đây (next.config.ts).
@@ -109,42 +108,18 @@ export default async function TripTemplatesPage({
   return (
     <div className="flex flex-1 flex-col">
       <main className="flex-1 overflow-x-clip">
-        <section className="relative isolate overflow-hidden bg-[#0b1a12]">
-          {heroUrl && (
-            <Image
-              src={heroUrl}
-              alt=""
-              fill
-              priority
-              sizes="100vw"
-              className="object-cover object-[50%_55%]"
-            />
-          )}
-          <span
-            aria-hidden
-            className="absolute inset-0 bg-[radial-gradient(ellipse_84%_92%_at_50%_50%,rgba(8,22,15,0.62)_0%,rgba(8,22,15,0.5)_46%,rgba(8,22,15,0.32)_76%,rgba(8,22,15,0.18)_100%)]"
-          />
-
-          <div className="relative mx-auto flex min-h-[clamp(15rem,22vw,18.5rem)] max-w-7xl flex-col items-center justify-center px-4 py-12 text-center sm:px-6 lg:min-h-[clamp(19rem,26vw,22.5rem)] lg:pb-12 lg:pt-[6.5rem]">
-            <BreadcrumbTrail tone="onDark" current="Lịch trình" className="mb-5 justify-center" />
-            <Curtain>
-              <h1 className="font-[family-name:var(--font-display)] text-[clamp(2.5rem,7.5vw,5.5rem)] font-normal uppercase leading-[1.15] tracking-[0.12em] text-white [text-shadow:0_2px_40px_rgba(0,0,0,0.62)] sm:tracking-[0.18em]">
-                Lịch trình
-              </h1>
-            </Curtain>
-            <Rise delay={0.18} className="mt-5 sm:mt-6">
-              <p className="max-w-[40rem] text-[clamp(1.0625rem,2vw,1.5rem)] font-normal leading-snug text-white/90 [text-shadow:0_2px_20px_rgba(0,0,0,0.72)]">
-                Xếp sẵn từng ngày, có giờ ước tính từng chặng.
-              </p>
-            </Rise>
-            <Rise delay={0.32} className="mt-8 sm:mt-10">
-              <div className="flex flex-wrap items-center justify-center gap-3 sm:gap-4">
-                <HeroLink href="/diem-den" label="Chọn điểm đến" />
-                <HeroLink href="/ban-do" label="Đo chuyến trên bản đồ" />
-              </div>
-            </Rise>
-          </div>
-        </section>
+        <ListingHero
+          title="Lịch trình"
+          subtitle="Xếp sẵn từng ngày, có giờ ước tính từng chặng."
+          crumb="Lịch trình"
+          image={heroUrl}
+          imagePosition="object-[50%_55%]"
+          dense
+          actions={[
+            { href: "/diem-den", label: "Chọn điểm đến" },
+            { href: "/ban-do", label: "Đo chuyến" },
+          ]}
+        />
 
         <div className="mx-auto max-w-7xl px-4 pb-16 pt-10 sm:px-6 sm:pb-24 sm:pt-14">
           {/* Việc của BẠN đứng trước mẫu: người có chuyến dở cần đường quay lại trước một mẫu mới. */}

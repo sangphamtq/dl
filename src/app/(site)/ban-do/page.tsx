@@ -1,5 +1,6 @@
 import { Map as MapIcon } from "@/components/icons";
 import { getDestinationMapPoints } from "@/lib/geo";
+import { H_PAGE } from "@/lib/type";
 import { VietnamMap } from "@/components/map/vietnam-map";
 
 export const metadata = {
@@ -30,7 +31,7 @@ export default async function BanDoPage({
               <p className="mt-5 text-[0.6rem] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
                 Bản đồ du lịch
               </p>
-              <h1 className="mt-2 font-[family-name:var(--font-display)] text-[clamp(1.75rem,5vw,2.75rem)] font-normal uppercase leading-[1.15] tracking-[0.12em]">
+              <h1 className={`mt-2 ${H_PAGE}`}>
                 Việt Nam
               </h1>
               <p className="mt-3 text-sm leading-relaxed text-muted-foreground">

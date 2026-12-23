@@ -1,6 +1,8 @@
 import Link from "next/link";
+import { prefetchFor } from "@/lib/prefetch";
 import { cn } from "@/lib/utils";
 import { R_CTRL } from "@/lib/radius";
+import { HERO_LINK_TEXT } from "@/lib/listing-hero-ui";
 
 export function HeroLink({
   href,
@@ -14,9 +16,11 @@ export function HeroLink({
   return (
     <Link
       href={href}
+      prefetch={prefetchFor(href)}
       className={cn(
         R_CTRL,
-        "group relative inline-flex h-12 items-center px-6 text-xs font-semibold uppercase tracking-[0.16em] text-white shadow-[0_10px_28px_-10px_rgba(8,22,15,0.75)] backdrop-blur-[2px] backdrop-saturate-[1.3] [text-shadow:0_1px_3px_rgba(8,22,15,0.6),0_2px_16px_rgba(8,22,15,0.8)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70 sm:text-[0.8125rem]",
+        "group relative inline-flex h-12 items-center px-6 text-white shadow-[0_10px_28px_-10px_rgba(8,22,15,0.75)] backdrop-blur-[2px] backdrop-saturate-[1.3] [text-shadow:0_1px_3px_rgba(8,22,15,0.6),0_2px_16px_rgba(8,22,15,0.8)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70",
+        HERO_LINK_TEXT,
         className,
       )}
     >

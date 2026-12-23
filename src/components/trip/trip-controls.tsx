@@ -12,8 +12,8 @@ import {
   DropdownMenuRadioItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { CTRL_TEXT } from "@/lib/type";
 
-const MICRO = "text-[0.6rem] font-semibold uppercase tracking-[0.14em]";
 
 
 export function TripControls({
@@ -120,7 +120,7 @@ function Chip({
       onClick={onClick}
       aria-pressed={active}
       className={cn(
-        MICRO,
+        CTRL_TEXT,
         R_CTRL,
         "h-9 shrink-0 whitespace-nowrap border px-4 transition-colors",
         active

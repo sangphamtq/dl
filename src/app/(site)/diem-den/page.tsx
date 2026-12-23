@@ -5,11 +5,8 @@ import {
   type DestItem,
   type ProvinceItem,
 } from "@/components/site/destination-filter";
-import { HeroLink } from "@/components/site/hero-link";
-import Image from "next/image";
-import { Curtain, Rise } from "@/components/site/reveal";
+import { ListingHero } from "@/components/site/listing-hero";
 import { REGION_LABELS, regionOf } from "@/lib/regions";
-import { BreadcrumbTrail } from "@/components/site/breadcrumb-trail";
 
 export const revalidate = 86400;
 
@@ -176,48 +173,17 @@ export default async function DiemDenPage() {
           </div>
         ) : (
           <>
-            <section className="relative isolate overflow-hidden">
-              <Image
-                src="/ta_xua_2.jpg"
-                alt=""
-                fill
-                priority
-                sizes="100vw"
-                className="object-cover object-[50%_70%]"
-              />
-              <span
-                aria-hidden
-                className="absolute inset-0 bg-[radial-gradient(ellipse_84%_92%_at_50%_50%,rgba(8,22,15,0.5)_0%,rgba(8,22,15,0.4)_46%,rgba(8,22,15,0.2)_76%,rgba(8,22,15,0.05)_100%)]"
-              />
-
-              <div className="relative mx-auto flex min-h-[clamp(15rem,22vw,18.5rem)] max-w-7xl flex-col items-center justify-center px-4 py-12 text-center sm:px-6 lg:min-h-[clamp(19rem,26vw,22.5rem)] lg:pb-12 lg:pt-[6.5rem]">
-                <BreadcrumbTrail tone="onDark" current="Điểm đến" className="mb-5 justify-center" />
-                <Curtain>
-                <h1
-                  className={`font-[family-name:var(--font-display)] text-[clamp(2.5rem,7.5vw,5.5rem)] font-normal uppercase leading-[1.15] tracking-[0.12em] text-white [text-shadow:0_2px_40px_rgba(0,0,0,0.62)] sm:tracking-[0.18em]`}
-                >
-                  Việt Nam
-                </h1>
-                </Curtain>
-                <Rise delay={0.18} className="mt-5 sm:mt-6">
-                <p className="max-w-[40rem] text-[clamp(1.0625rem,2vw,1.5rem)] font-normal leading-snug text-white/90 [text-shadow:0_2px_20px_rgba(0,0,0,0.72)]">
-                  Mỗi vùng đất, một hành trình để nhớ.
-                </p>
-                </Rise>
-                <Rise delay={0.32} className="mt-8 sm:mt-10">
-                <div className="flex flex-wrap items-center justify-center gap-3 sm:gap-4">
-                  <HeroLink
-                    href="/dia-diem"
-                    label={`Xem ${spotCount} địa điểm`}
-                  />
-                  <HeroLink
-                    href="/ban-do"
-                    label="Mở bản đồ du lịch"
-                  />
-                </div>
-                </Rise>
-              </div>
-            </section>
+            <ListingHero
+              title="Việt Nam"
+              subtitle="Mỗi vùng đất, một hành trình để nhớ."
+              crumb="Điểm đến"
+              image="/ta_xua_2.jpg"
+              imagePosition="object-[50%_70%]"
+              actions={[
+                { href: "/dia-diem", label: `Xem ${spotCount} địa điểm` },
+                { href: "/ban-do", label: "Mở bản đồ" },
+              ]}
+            />
 
             <div className="mx-auto max-w-7xl px-4 pb-16 pt-6 sm:px-6 sm:pb-24">
               <DestinationFilter

@@ -4,7 +4,7 @@ import { usePathname } from "next/navigation";
 import { PageLoading } from "@/components/site/page-loading";
 import {
   SkeletonPage,
-  PhotoBannerSkeleton,
+  ListingHeroSkeleton,
   Bar,
   Block,
 } from "@/components/site/skeletons";
@@ -14,8 +14,15 @@ import {
 export default function Loading() {
   if (usePathname() !== "/lich-trinh") return <PageLoading />;
   return (
-    <SkeletonPage>
-      <PhotoBannerSkeleton />
+    <SkeletonPage
+      hero={
+        <ListingHeroSkeleton
+          title="Lịch trình"
+          subtitle="Xếp sẵn từng ngày, có giờ ước tính từng chặng."
+          actions={["Chọn điểm đến", "Đo chuyến"]}
+        />
+      }
+    >
       <div className="mx-auto w-full max-w-7xl px-4 pb-16 pt-10 sm:px-6 sm:pb-24 sm:pt-14">
         <Bar className="h-7 w-56" />
         <div className="mt-8 grid gap-x-8 gap-y-12 sm:grid-cols-2">

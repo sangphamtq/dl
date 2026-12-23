@@ -415,10 +415,8 @@
   margin-top: 0.625rem;
   padding: 0.5rem 0.875rem;
   border-top: 1px solid var(--border);
-  font-size: 0.6rem;
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.14em;
+  font-size: 0.8125rem;
+  font-weight: 500;
   color: var(--foreground);
   transition: background-color 0.15s ease;
 }
@@ -524,22 +522,9 @@
 /* Keyframes PHẢI được một class trong file này dùng tới. Đặt `animation` bằng
    inline style thôi thì không có CSS nào tham chiếu, và Lightning CSS loại
    @keyframes đó khi build — hiệu ứng chết im lặng ở production. */
-@keyframes page-loading-in {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
-}
-.page-loading {
-  animation: page-loading-in 0.2s ease-out 0.12s backwards;
-}
-@media (prefers-reduced-motion: reduce) {
-  .page-loading {
-    animation: none;
-  }
-}
+/* `.page-loading` is only a marker (`pnpm check:loading` looks for it) — NO delay, NO fade-in.
+   The App Router drops the old page the moment the skeleton mounts, so any delay/fade shows
+   the bare white background for that long (measured: a white frame between two dark heroes). */
 
 @keyframes hero-line {
   from {

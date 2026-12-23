@@ -23,6 +23,7 @@ import { Pagination } from "@/components/pagination";
 import { PostStats } from "@/components/blog/post-stats";
 import { SortSelect } from "@/components/blog/sort-select";
 import { RiseInView } from "@/components/site/reveal";
+import { H_PAGE, H_MINOR, CTRL_TEXT, MICRO } from "@/lib/type";
 import { BreadcrumbTrail } from "@/components/site/breadcrumb-trail";
 
 export const metadata = {
@@ -36,7 +37,6 @@ const dateFmt = new Intl.DateTimeFormat("vi-VN", {
   year: "numeric",
 });
 
-const MICRO = "text-[0.6rem] font-semibold uppercase tracking-[0.14em]";
 
 const SHOT = `${R_CARD} overflow-hidden bg-muted`;
 const RING =
@@ -225,7 +225,7 @@ export default async function BlogPage({
           <BreadcrumbTrail current="Cẩm nang" className="pt-6" />
 
           <section className="mt-5 max-w-3xl">
-            <h1 className="text-balance font-[family-name:var(--font-display)] text-[clamp(1.75rem,4.4vw,3.25rem)] font-normal uppercase leading-[1.15] tracking-[0.1em] sm:tracking-[0.14em]">
+            <h1 className={H_PAGE}>
               Kinh nghiệm cho mọi hành trình
             </h1>
             <p className="mt-3 max-w-2xl leading-relaxed text-muted-foreground">
@@ -265,7 +265,7 @@ export default async function BlogPage({
                   href={buildHref({ category: c.value })}
                   aria-current={active ? "page" : undefined}
                   className={cn(
-                    MICRO,
+                    CTRL_TEXT,
                     R_CTRL,
                     "flex h-9 shrink-0 items-center gap-2 whitespace-nowrap border px-4 transition-colors",
                     active
@@ -455,7 +455,7 @@ function SectionHead({
 }) {
   return (
     <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2 border-b border-border pb-3">
-      <h2 className="font-[family-name:var(--font-display)] text-[clamp(1.125rem,2.2vw,1.5rem)] font-normal uppercase leading-[1.2] tracking-[0.1em] sm:tracking-[0.14em]">
+      <h2 className={H_MINOR}>
         {title}
       </h2>
       {right}

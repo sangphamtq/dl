@@ -2,7 +2,7 @@ import Link from "next/link";
 import { Star } from "@/components/icons";
 import { PlaceHeroCanvas } from "@/components/site/place-hero-canvas";
 import { BreadcrumbTrail } from "@/components/site/breadcrumb-trail";
-import { HERO_ACTION_ON_DARK } from "@/lib/hero-actions";
+import { HERO_ACTION_ON_DARK, INK_BODY, INK_MUTED } from "@/lib/hero-actions";
 import { cn } from "@/lib/utils";
 import type { HeroImage } from "@/components/site/place-hero-stack";
 import { ShareButton } from "@/components/site/share-button";
@@ -10,7 +10,7 @@ import { CheckInButton } from "@/components/site/check-in-button";
 import { PlanTripButton } from "@/components/site/plan-trip-button";
 import { CheckInFaces, type CheckInPerson } from "@/components/site/check-in-faces";
 import type { PlaceStat } from "@/lib/place-meta";
-import { HeroWeather } from "@/components/site/hero-weather";
+import { HeroWeatherInline } from "@/components/site/hero-weather";
 import type { Weather } from "@/lib/weather";
 
 
@@ -116,13 +116,15 @@ export function PlaceHeroCover({
         </h1>
 
         {place.tagline && (
-          <p className="mt-4 max-w-xl text-balance text-[clamp(1.0625rem,1.8vw,1.375rem)] leading-snug text-white/85 sm:mt-5">
+          <p className={cn("mt-4 max-w-xl text-balance text-[clamp(1.0625rem,1.8vw,1.375rem)] leading-snug sm:mt-5", INK_BODY)}>
             {place.tagline}
           </p>
         )}
 
-        {(hasReviews || hasVisitors || shownStats.length > 0) && (
-          <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-3 text-[0.9375rem] text-white/75 [text-shadow:0_0_12px_rgba(0,0,0,0.55)] sm:mt-8 sm:gap-x-8">
+        {(weather || hasReviews || hasVisitors || shownStats.length > 0) && (
+          <div className={cn("mt-6 flex flex-wrap items-center gap-y-3 text-[0.9375rem] [text-shadow:0_0_12px_rgba(0,0,0,0.55)] sm:mt-7 sm:gap-x-8", INK_MUTED, "gap-x-4")}>
+            {weather && <HeroWeatherInline weather={weather} />}
+
             {hasReviews && (
               <Link
                 href={reviewsHref}
@@ -155,24 +157,25 @@ export function PlaceHeroCover({
                     <b className="font-semibold tabular-nums text-white">
                       {visitors.total.toLocaleString("vi-VN")}
                     </b>{" "}
-                    Vivu-er đã đến
+                    <span className="hidden sm:inline">Vivu-er </span>đã đến
                   </span>
                 }
               />
             )}
 
             {shownStats.map((s) => (
-              <span key={s.label} className="whitespace-nowrap">
+              <span key={s.label} className="inline-flex items-center gap-1.5 whitespace-nowrap">
+                <s.icon className="size-4 shrink-0 sm:hidden" aria-hidden />
                 <b className="font-semibold tabular-nums text-white">
                   {s.value.toLocaleString("vi-VN")}
-                </b>{" "}
-                {s.label}
+                </b>
+                <span className="hidden sm:inline">{s.label}</span>
+                <span className="sr-only sm:hidden">{s.label}</span>
               </span>
             ))}
           </div>
         )}
 
-        {weather && <HeroWeather weather={weather} onDark className="mt-6 sm:mt-7" />}
       </div>
     </PlaceHeroCanvas>
   );

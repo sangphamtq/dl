@@ -14,9 +14,11 @@ import {
 export function StayShare({
   title,
   className,
+  labelFrom,
 }: {
   title: string;
   className?: string;
+  labelFrom?: "sm";
 }) {
   const [url, setUrl] = useState("");
   const [copied, setCopied] = useState(false);
@@ -53,7 +55,9 @@ export function StayShare({
           className={cn(PILL_BASE, PILL_SURFACE, className)}
         >
           <Share2 className="size-4" aria-hidden />
-          Chia sẻ
+          <span className={labelFrom === "sm" ? "hidden sm:inline" : undefined}>
+            Chia sẻ
+          </span>
         </button>
       </PopoverTrigger>
       <PopoverContent align="end" className="w-64">

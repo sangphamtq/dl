@@ -14,7 +14,14 @@ import {
 } from "@/components/ui/carousel";
 import { HeroLightbox } from "@/components/site/hero-lightbox";
 import type { HeroImage } from "@/components/site/place-hero-stack";
-import { R_BADGE } from "@/lib/radius";
+import { R_BADGE, R_CTRL } from "@/lib/radius";
+import {
+  HERO_ACTION_ON_DARK,
+  HERO_FOCUS_ON_DARK,
+  INK_BODY,
+  INK_FAINT,
+  INK_MUTED,
+} from "@/lib/hero-actions";
 
 const TILE_BASE = `group relative aspect-[3/4] cursor-pointer overflow-hidden transition-all duration-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-black/50 ${R_BADGE}`;
 
@@ -40,8 +47,7 @@ const CENTER_NARROW = 5;
 
 const FILE_NAME = /\.(jpe?g|png|webp|gif|avif|heic)$/i;
 
-const WHITE_FOCUS =
-  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-transparent";
+const WHITE_FOCUS = HERO_FOCUS_ON_DARK;
 
 const CONTENT_HITS = [
   "[&_a]:pointer-events-auto",
@@ -278,7 +284,7 @@ export function PlaceHeroCanvas({
                     type="button"
                     onClick={() => setPaused((p) => !p)}
                     aria-label={paused ? "Tiếp tục" : "Tạm dừng"}
-                    className="relative shrink-0 cursor-pointer text-white/60 transition-colors before:absolute before:-inset-2 before:content-[''] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-transparent"
+                    className="relative shrink-0 cursor-pointer text-white/70 transition-colors before:absolute before:-inset-2 before:content-[''] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-transparent"
                   >
                     {paused ? (
                       <Play className="size-3.5" aria-hidden />
@@ -387,7 +393,9 @@ function CoverIndex({
       onClick={onTogglePause}
       aria-label={paused ? "Tiếp tục" : "Tạm dừng"}
       className={cn(
-        "-ml-2.5 inline-flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-[6px] text-white/70 transition-colors hover:bg-white/10 hover:text-white",
+        R_CTRL,
+        INK_MUTED,
+        "-ml-2.5 inline-flex size-10 shrink-0 cursor-pointer items-center justify-center transition-colors hover:bg-white/10 hover:text-white",
         WHITE_FOCUS,
       )}
     >
@@ -400,7 +408,8 @@ function CoverIndex({
       type="button"
       onClick={onOpenAll}
       className={cn(
-        "inline-flex h-9 shrink-0 cursor-pointer items-center gap-2 rounded-[6px] border border-white/30 px-3 text-sm font-medium text-white transition-colors hover:border-white/60 hover:bg-white/10",
+        HERO_ACTION_ON_DARK,
+        "inline-flex shrink-0 cursor-pointer items-center gap-2 px-3.5 text-sm font-medium",
         WHITE_FOCUS,
       )}
     >
@@ -431,7 +440,7 @@ function CoverIndex({
                 <span
                   className={cn(
                     "w-5 shrink-0 text-xs font-semibold tabular-nums transition-colors",
-                    on ? "text-white" : "text-white/45 group-hover:text-white/80",
+                    on ? "text-white" : cn(INK_FAINT, "group-hover:text-white/85"),
                   )}
                 >
                   {pad(i)}
@@ -449,7 +458,7 @@ function CoverIndex({
                 <span
                   className={cn(
                     "truncate text-[0.9375rem] font-medium transition-colors",
-                    on ? "text-white" : "text-white/60 group-hover:text-white",
+                    on ? "text-white" : cn(INK_MUTED, "group-hover:text-white"),
                   )}
                 >
                   {label(img, i)}
@@ -460,7 +469,9 @@ function CoverIndex({
                   href={img.href}
                   aria-label={`Xem ${label(img, i)}`}
                   className={cn(
-                    "ml-2 inline-flex size-8 shrink-0 items-center justify-center rounded-[6px] text-white/70 transition-colors hover:bg-white/10 hover:text-white",
+                    R_CTRL,
+                    INK_MUTED,
+                    "ml-2 inline-flex size-8 shrink-0 items-center justify-center transition-colors hover:bg-white/10 hover:text-white",
                     WHITE_FOCUS,
                   )}
                 >
@@ -508,19 +519,19 @@ function CoverIndex({
         <div className="flex min-w-0 items-center gap-1">
           {pause}
           <p className={cn("flex min-w-0 items-baseline gap-2 text-sm", listed && "lg:hidden")}>
-            <span className="shrink-0 text-xs font-semibold tabular-nums text-white/55">
+            <span className={cn("shrink-0 text-xs font-semibold tabular-nums", INK_FAINT)}>
               {pad(index)}/{pad(n - 1)}
             </span>
             {active.href ? (
               <Link
                 key={index}
                 href={active.href}
-                className="animate-in truncate fade-in font-medium text-white/90 duration-500 hover:text-white"
+                className={cn("animate-in truncate fade-in font-medium duration-500 hover:text-white", INK_BODY)}
               >
                 {label(active, index)}
               </Link>
             ) : (
-              <span key={index} className="animate-in truncate fade-in font-medium text-white/90 duration-500">
+              <span key={index} className={cn("animate-in truncate fade-in font-medium duration-500", INK_BODY)}>
                 {label(active, index)}
               </span>
             )}

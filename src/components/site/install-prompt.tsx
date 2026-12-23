@@ -3,9 +3,10 @@
 import Image from "next/image";
 import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
-import { Download, X } from "@/components/icons";
 import { Ic } from "@/components/icon";
-import { Button } from "@/components/ui/button";
+import { Glyph } from "@/components/site/glyphs";
+import { R_CARD, R_CTRL } from "@/lib/radius";
+import { SHEET_BTN_PRIMARY, SHEET_BTN_SOFT, SHEET_SKIN } from "@/lib/sheet-ui";
 import { cn } from "@/lib/utils";
 
 type BeforeInstallPromptEvent = Event & {
@@ -87,75 +88,94 @@ export function InstallPrompt({ siteName }: { siteName: string }) {
   const hidden = HIDDEN_ON.some((p) => pathname.startsWith(p));
   if (hidden || !ready || (!deferred && ready !== "ios")) return null;
 
+  const ios = !deferred;
+
   return (
     <div
       role="dialog"
-      aria-label={`Cài ${siteName} vào màn hình chính`}
+      aria-labelledby="install-title"
+      aria-describedby="install-desc"
       className={cn(
-        "fixed inset-x-4 bottom-[calc(1rem+var(--bottom-nav-h))] z-40 rounded-2xl border border-border/60 bg-background/95 p-4 shadow-lg shadow-black/10 backdrop-blur",
+        SHEET_SKIN,
+        "fixed inset-x-3 bottom-[calc(0.75rem+var(--bottom-nav-h))] z-40 p-5",
         "animate-in fade-in slide-in-from-bottom-4 duration-300",
-        "sm:inset-x-auto sm:left-6 sm:w-[22rem]",
+        "sm:inset-x-auto sm:left-6 sm:w-[23rem] lg:bottom-6",
       )}
     >
-      <button
-        type="button"
-        onClick={dismiss}
-        aria-label="Đóng"
-        className="absolute right-2 top-2 grid size-8 place-items-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
-      >
-        <X className="size-4" aria-hidden />
-      </button>
-
-      <div className="flex items-start gap-3 pr-8">
+      <div className="flex items-center gap-3">
         <Image
           src="/icons/icon-192.png"
           alt=""
           width={48}
           height={48}
-          className="size-12 shrink-0 rounded-xl object-contain"
+          className={cn(R_CARD, "size-12 shrink-0 bg-muted object-contain")}
           aria-hidden
         />
-        <div className="min-w-0">
-          <p className="font-semibold leading-snug">Cài {siteName} vào máy</p>
-          <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
-            {deferred ? (
-              "Mở nhanh như một ứng dụng, xem lại được cả khi mất sóng giữa đường."
-            ) : (
-              <>
-                Bấm{" "}
-                <Ic
-                  icon="ios-share"
-                  className="inline size-4 -translate-y-px align-middle"
-                  aria-hidden
-                />{" "}
-                <span className="font-medium text-foreground">Chia sẻ</span> ở
-                thanh dưới, rồi chọn{" "}
-                <span className="font-medium text-foreground">
-                  Thêm vào MH chính
-                </span>
-                .
-              </>
-            )}
-          </p>
-        </div>
+        <span className="min-w-0">
+          <span className="flex items-center gap-1 text-xs font-medium text-primary-ink">
+            <Glyph name="download" className="size-3.5 shrink-0" />
+            Ứng dụng miễn phí
+          </span>
+          <span className="mt-0.5 block truncate font-semibold">{siteName}</span>
+        </span>
       </div>
 
-      {deferred && (
-        <div className="mt-4 flex items-center gap-2">
-          <Button size="sm" className="rounded-full" onClick={install}>
-            <Download className="size-4" aria-hidden />
-            Cài đặt
-          </Button>
-          <Button
-            size="sm"
-            variant="ghost"
-            className="rounded-full text-muted-foreground"
-            onClick={dismiss}
-          >
-            Để sau
-          </Button>
-        </div>
+      <p id="install-title" className="mt-5 text-lg font-semibold leading-snug">
+        Cài {siteName} vào máy
+      </p>
+      <p id="install-desc" className="mt-1.5 text-sm leading-relaxed text-muted-foreground">
+        {ios
+          ? "Hai bước trên Safari, không cần App Store."
+          : "Mở nhanh như một ứng dụng, xem lại được cả khi mất sóng giữa đường."}
+      </p>
+
+      {ios && (
+        <ol className="mt-4 grid gap-2">
+          <Step n={1} icon={<Ic icon="ios-share" className="size-4" aria-hidden />}>
+            Bấm <b className="font-medium text-foreground">Chia sẻ</b> ở thanh dưới
+          </Step>
+          <Step n={2} icon={<Glyph name="plus" className="size-4" />}>
+            Chọn <b className="font-medium text-foreground">Thêm vào MH chính</b>
+          </Step>
+        </ol>
       )}
+
+      <div className={cn("mt-6 grid gap-2", ios ? "grid-cols-1" : "grid-cols-2")}>
+        <button type="button" onClick={dismiss} className={SHEET_BTN_SOFT}>
+          {ios ? "Đã hiểu" : "Để sau"}
+        </button>
+        {!ios && (
+          <button type="button" onClick={install} className={SHEET_BTN_PRIMARY}>
+            <Glyph name="download" className="size-4" />
+            Cài đặt
+          </button>
+        )}
+      </div>
     </div>
+  );
+}
+
+function Step({
+  n,
+  icon,
+  children,
+}: {
+  n: number;
+  icon: React.ReactNode;
+  children: React.ReactNode;
+}) {
+  return (
+    <li className="flex items-center gap-3 text-sm text-muted-foreground">
+      <span
+        className={cn(R_CTRL, "grid size-8 shrink-0 place-items-center bg-muted text-foreground")}
+        aria-hidden
+      >
+        {icon}
+      </span>
+      <span className="min-w-0">
+        <span className="sr-only">Bước {n}: </span>
+        {children}
+      </span>
+    </li>
   );
 }
