@@ -1,6 +1,7 @@
 import { BreadcrumbTrail } from "@/components/site/breadcrumb-trail";
 import { HERO_ACTION } from "@/lib/hero-actions";
 import { cn } from "@/lib/utils";
+import { PlaceHeroTitle } from "@/components/site/place-hero-shell";
 import { HeroWeather } from "@/components/site/hero-weather";
 import type { Weather } from "@/lib/weather";
 
@@ -105,11 +106,9 @@ export function PlaceHero({
 
         <div className="grid items-center gap-10 lg:grid-cols-[1fr_1.4fr] lg:gap-12">
           <div>
-            <h1 className="text-balance text-4xl font-bold leading-[1.08] tracking-tight sm:text-5xl">
-              {place.name}
-            </h1>
+            <PlaceHeroTitle name={place.name} className="text-balance text-4xl font-bold leading-[1.08] tracking-tight sm:text-5xl" />
             {place.tagline && (
-              <p className="mt-4 max-w-lg text-lg leading-relaxed text-muted-foreground">
+              <p className="mt-4 max-w-lg text-lg leading-relaxed text-muted-foreground group-data-[compact]/place:hidden">
                 {place.tagline}
               </p>
             )}
@@ -157,10 +156,10 @@ export function PlaceHero({
               </div>
             )}
 
-            {weather && <HeroWeather weather={weather} className="mt-6" />}
+            {weather && <HeroWeather weather={weather} className="mt-6 group-data-[compact]/place:hidden" />}
           </div>
 
-          <div className="relative z-[45]">
+          <div className="relative z-[45] group-data-[compact]/place:hidden">
             <SpotHeroGallery images={heroImages} name={place.name} />
           </div>
         </div>

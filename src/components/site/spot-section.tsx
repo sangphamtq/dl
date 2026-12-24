@@ -38,11 +38,9 @@ export type SpotListItem = {
 
 export function SpotSection({
   spots,
-  placeName,
   initialView = "grid",
 }: {
   spots: SpotListItem[];
-  placeName: string;
   initialView?: ListViewMode;
 }) {
   const { cats, activeCat, effective, filtered, chooseCat } =
@@ -52,10 +50,6 @@ export function SpotSection({
 
   return (
     <div>
-      <h2 className="text-3xl font-bold tracking-tight text-balance sm:text-4xl">
-        Đi đâu ở {placeName}
-      </h2>
-
       <div className="mt-6 flex items-start gap-3 sm:mt-7">
         <CatChipRow
           cats={cats}

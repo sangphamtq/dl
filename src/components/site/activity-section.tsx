@@ -32,11 +32,9 @@ export type ActivityListItem = {
 
 export function ActivitySection({
   activities,
-  placeName,
   initialView = "grid",
 }: {
   activities: ActivityListItem[];
-  placeName: string;
   initialView?: ListViewMode;
 }) {
   const { cats, activeCat, effective, filtered, chooseCat } =
@@ -46,10 +44,6 @@ export function ActivitySection({
 
   return (
     <div>
-      <h2 className="text-3xl font-bold tracking-tight text-balance sm:text-4xl">
-        Chơi gì ở {placeName}
-      </h2>
-
       <div className="mt-6 flex items-start gap-3 sm:mt-7">
         <CatChipRow
           cats={cats}

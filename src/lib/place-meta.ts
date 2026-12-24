@@ -85,6 +85,8 @@ export const getPlaceHero = cache(async function getPlaceHero(
       provinceName: true,
       isFeatured: true,
       viewCount: true,
+      lat: true,
+      lng: true,
       parent: { select: { slug: true, name: true } },
       images: {
         orderBy: [{ isCover: "desc" }, { order: "asc" }],

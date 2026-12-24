@@ -72,10 +72,6 @@ export function AccommodationSection({
 
   return (
     <div>
-      <h2 className="text-3xl font-bold tracking-tight text-balance sm:text-4xl">
-        Ở đâu tại {placeName}
-      </h2>
-
       <CatChipRow
         cats={cats}
         effective={cat}

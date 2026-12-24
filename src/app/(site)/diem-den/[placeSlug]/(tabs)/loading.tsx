@@ -4,19 +4,32 @@ import { usePathname } from "next/navigation";
 import { R_BADGE, R_CARD, R_CTRL } from "@/lib/radius";
 import { cn } from "@/lib/utils";
 
-// Breadcrumb + PlaceTabs live in the (tabs) layout and stay mounted, so this only stands in
-// for the tab body. loading.tsx gets no params — the tab is read from the URL instead.
+// Hero + PlaceTabs live in the (tabs) layout and stay mounted, so this only stands in for the
+// body — of a tab, or of the overview (depth 2). loading.tsx gets no params — read the URL.
 // Keep each variant in step with its section component (title → filter row → content).
 export default function TabContentLoading() {
-  const tab = usePathname().split("/").pop();
+  const parts = usePathname().split("/").filter(Boolean);
+  const tab = parts.length > 2 ? parts[parts.length - 1] : null;
 
+  // `min-h-svh`: PlaceTabs scrolls the bar to the top on a tab switch — a short skeleton would
+  // clamp that scroll and leave the page resting part-way into the hero once content arrives.
+  // Listing tabs: heading sits in the hero ⇒ body opens on the filter row (as [loai]/page.tsx).
+  const bare = tab !== null && tab !== "di-chuyen";
   return (
     <div
-      className="page-loading mx-auto w-full max-w-7xl px-4 py-14 sm:px-6 sm:py-20"
+      className={cn(
+        "page-loading mx-auto min-h-svh w-full max-w-7xl px-4 sm:px-6",
+        bare ? "pb-14 pt-2 sm:pb-20 sm:pt-3" : "py-14 sm:py-20",
+      )}
       aria-busy
       aria-label="Đang tải nội dung"
     >
-      {tab === "di-chuyen" ? (
+      {tab === null ? (
+        <>
+          <Title w="w-64" />
+          <CardGrid count={3} className="mt-7" />
+        </>
+      ) : tab === "di-chuyen" ? (
         <ArticleSkeleton />
       ) : tab === "am-thuc" ? (
         <FoodSkeleton />
@@ -47,10 +60,18 @@ function Chips({ widths, small = false }: { widths: number[]; small?: boolean })
   );
 }
 
-function CardGrid({ meta = false, className }: { meta?: boolean; className?: string }) {
+function CardGrid({
+  meta = false,
+  count = 6,
+  className,
+}: {
+  meta?: boolean;
+  count?: number;
+  className?: string;
+}) {
   return (
     <div className={cn("grid gap-x-5 gap-y-9 sm:grid-cols-2 lg:grid-cols-3", className)}>
-      {Array.from({ length: 6 }).map((_, i) => (
+      {Array.from({ length: count }).map((_, i) => (
         <div key={i}>
           <div className={cn(R_CARD, "aspect-[3/2] w-full bg-muted")} />
           {meta && <div className={cn(bar, "mt-3.5 h-3 w-1/3")} />}
@@ -62,11 +83,10 @@ function CardGrid({ meta = false, className }: { meta?: boolean; className?: str
   );
 }
 
-// Địa điểm · Trải nghiệm · Lưu trú: title, then straight into the chip row.
+// Địa điểm · Trải nghiệm · Lưu trú: chip row (the heading is in the hero).
 function ListingSkeleton({ withToggle }: { withToggle: boolean }) {
   return (
     <>
-      <Title />
       <div className="mt-6 flex items-start gap-3 sm:mt-7">
         <div className="min-w-0 flex-1">
           <Chips widths={[64, 92, 84, 78]} />
@@ -78,11 +98,10 @@ function ListingSkeleton({ withToggle }: { withToggle: boolean }) {
   );
 }
 
-// Ẩm thực: sticky two-row filter bar (meals, then kind), a count line, then the grid.
+// Ẩm thực (heading in the hero): sticky two-row filter bar (meals, then kind), a count line, then the grid.
 function FoodSkeleton() {
   return (
     <>
-      <Title w="w-64" />
       <div className="-mx-4 mt-3 border-b border-border/60 px-4 sm:-mx-6 sm:mt-4 sm:px-6">
         <div className="flex items-center gap-2 py-3">
           <div className={cn(R_CTRL, "h-9 w-24 shrink-0 bg-muted")} />

@@ -1,3 +1,4 @@
+import { cn } from "@/lib/utils";
 import { notFound, redirect } from "next/navigation";
 import { cookies } from "next/headers";
 import { prisma } from "@/lib/prisma";
@@ -515,14 +516,20 @@ export default async function PlaceListingPage({
   const listingView =
     (await cookies()).get("listingView")?.value === "list" ? "list" : "grid";
 
+  // Listing tabs carry their heading in the hero ⇒ the body opens straight on its filter row.
+  const bare = !transportPost && !transports;
   return (
-    <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 sm:py-20">
+    <div
+      className={cn(
+        "mx-auto max-w-7xl px-4 sm:px-6",
+        bare ? "pb-14 pt-2 sm:pb-20 sm:pt-3" : "py-14 sm:py-20",
+      )}
+    >
           {food ? (
             food.eateries.length === 0 ? (
               <p className="text-muted-foreground">Chưa có nội dung ẩm thực.</p>
             ) : (
               <FoodSection
-                placeName={place.name}
                 eateries={food.eateries}
                 experiences={food.experiences}
               />
@@ -576,7 +583,6 @@ export default async function PlaceListingPage({
             ) : (
               <ActivitySection
                 activities={acts}
-                placeName={place.name}
                 initialView={listingView}
               />
             )
@@ -586,7 +592,6 @@ export default async function PlaceListingPage({
             ) : (
               <SpotSection
                 spots={spots}
-                placeName={place.name}
                 initialView={listingView}
               />
             )

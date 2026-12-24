@@ -68,6 +68,42 @@ export function PlaceTabs({ items }: { items: PlaceTab[] }) {
     nav.scrollTo({ left: offset - (nav.clientWidth - el.clientWidth) / 2 });
   }, [pathname, items]);
 
+  // Hero + this bar live in the (tabs) layout and stay mounted. If the bar was STUCK before a
+  // tab switch, keep it stuck: scroll so the new tab starts right under it. Otherwise (hero in
+  // view) stay put. Judge by the state BEFORE the switch — the hero changes height in the same
+  // commit. rAF so this also corrects Next's own scroll for links elsewhere on the page (Next
+  // ignores the sticky bars). `anchor` = the bar's NATURAL position; the sticky bar itself
+  // reports where it is stuck.
+  const anchorRef = useRef<HTMLDivElement | null>(null);
+  const stuck = useRef(false);
+  const lastPath = useRef(pathname);
+  useEffect(() => {
+    const headerH = () => (window.matchMedia("(min-width: 1024px)").matches ? 56 : 0);
+    const update = () => {
+      const a = anchorRef.current;
+      if (a) stuck.current = a.getBoundingClientRect().top < headerH() - 1;
+    };
+    update();
+    window.addEventListener("scroll", update, { passive: true });
+    window.addEventListener("resize", update);
+    return () => {
+      window.removeEventListener("scroll", update);
+      window.removeEventListener("resize", update);
+    };
+  }, []);
+  useEffect(() => {
+    if (lastPath.current === pathname) return;
+    lastPath.current = pathname;
+    if (!stuck.current || window.location.hash) return;
+    const id = requestAnimationFrame(() => {
+      const a = anchorRef.current;
+      if (!a) return;
+      const header = window.matchMedia("(min-width: 1024px)").matches ? 56 : 0;
+      window.scrollTo({ top: a.getBoundingClientRect().top + window.scrollY - header });
+    });
+    return () => cancelAnimationFrame(id);
+  }, [pathname]);
+
   const mapTab = items.find((it) => it.icon === "map");
   const communityTab = items.find((it) => it.icon === "community");
   const navItems = items.filter(
@@ -77,6 +113,8 @@ export function PlaceTabs({ items }: { items: PlaceTab[] }) {
   if (navItems.length <= 1 && !mapTab && !communityTab) return null;
 
   return (
+    <>
+    <div ref={anchorRef} aria-hidden />
     <div className="sticky top-0 z-40 border-b border-border/60 bg-background lg:top-14">
         <div className="mx-auto flex h-12 max-w-7xl items-center px-4 font-heading sm:px-6">
           <nav
@@ -101,6 +139,7 @@ export function PlaceTabs({ items }: { items: PlaceTab[] }) {
                 <Link
                   key={it.href}
                   href={it.href}
+                  scroll={false}
                   ref={(el) => {
                     tabRefs.current[it.href] = el;
                   }}
@@ -168,5 +207,6 @@ export function PlaceTabs({ items }: { items: PlaceTab[] }) {
           )}
         </div>
     </div>
+    </>
   );
 }

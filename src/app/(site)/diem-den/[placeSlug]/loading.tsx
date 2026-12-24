@@ -10,47 +10,35 @@ import {
   Ctrl,
   DetailHeroSkeleton,
   NavBarSkeleton,
-  CardGrid,
 } from "@/components/site/skeletons";
 
-// The async (tabs) layout suspends ABOVE (tabs)/loading.tsx, so entering a tab from outside
-// lands here: draw the tab shape (breadcrumb, tab bar, tab body), not the overview hero.
+// The async (tabs) layout suspends ABOVE (tabs)/loading.tsx, so entering the page or a tab
+// from outside lands here. The hero sits in that layout: full on the overview, compact on tabs.
 export default function Loading() {
   const depth = usePathname().split("/").filter(Boolean).length;
   const layout = useHeroLayout();
-  if (depth > 2) {
-    return (
-      <SkeletonPage>
-        <div className="mx-auto w-full max-w-7xl px-4 pb-3 pt-5 sm:px-6">
-          <Bar className="h-4 w-28 sm:w-72" />
-        </div>
-        <NavBarSkeleton items={[84, 80, 92, 76, 84]} />
-        <TabContentLoading />
-      </SkeletonPage>
-    );
-  }
+  const compact = depth > 2;
 
   // Photo heroes (center/cover) are dark and the header overlays them ⇒ `hero` keeps it
   // transparent. `classic` is a light hero under a solid header.
   const photo = layout !== "classic";
   return (
-    <SkeletonPage hero={photo ? <PhotoHeroSkeleton cover={layout === "cover"} /> : undefined}>
-      {!photo && <DetailHeroSkeleton weather />}
+    <SkeletonPage
+      hero={photo ? <PhotoHeroSkeleton cover={layout === "cover"} compact={compact} /> : undefined}
+    >
+      {!photo && <DetailHeroSkeleton weather={!compact} />}
       <NavBarSkeleton items={[84, 80, 92, 76, 84]} />
-      <div className="mx-auto w-full max-w-7xl px-4 py-14 sm:px-6 sm:py-20">
-        <Bar className="h-8 w-64" />
-        <CardGrid count={3} className="mt-7" />
-      </div>
+      <TabContentLoading />
     </SkeletonPage>
   );
 }
 
 // Mirrors PlaceHeroCanvas: `center` = name centred, tiles below; `cover` = name bottom-left, photo index bottom-right.
 // Both carry the HeroWeather card slot (most destinations have coordinates).
-function PhotoHeroSkeleton({ cover }: { cover: boolean }) {
+function PhotoHeroSkeleton({ cover, compact }: { cover: boolean; compact: boolean }) {
   return (
     <section className="bg-[#1d2420]">
-      <div className="mx-auto flex max-w-7xl flex-col px-4 pb-12 pt-4 sm:px-6 sm:pb-16 lg:pb-20 lg:pt-[4.75rem]">
+      <div className={`mx-auto flex max-w-7xl flex-col px-4 pt-4 sm:px-6 lg:pt-[4.75rem] ${compact ? (cover ? "pb-6 sm:pb-8" : "pb-8 sm:pb-10") : cover ? "pb-8 sm:pb-10 lg:pb-12" : "pb-12 sm:pb-16 lg:pb-20"}`}>
         <div className="flex items-center justify-between gap-3">
           <Bar dark className="h-4 w-28 sm:w-56" />
           <div className="flex gap-1.5 sm:gap-2">
@@ -59,10 +47,19 @@ function PhotoHeroSkeleton({ cover }: { cover: boolean }) {
             <Block dark className="h-10 w-10" />
           </div>
         </div>
-        {cover ? (
-          <div className="flex flex-col gap-8 pt-20 sm:pt-28 lg:flex-row lg:items-end lg:justify-between lg:gap-16 lg:pt-28">
+        {compact ? (
+          <div className={`flex flex-col pt-6 sm:pt-8 ${cover ? "" : "items-center"}`}>
+            <Bar dark className="h-9 w-[min(26rem,85%)] sm:h-12 lg:h-14" />
+            <div className="mt-6 flex gap-6 sm:mt-7">
+              <Bar dark className="h-5 w-24" />
+              <Bar dark className="h-5 w-20" />
+              <Bar dark className="h-5 w-32" />
+            </div>
+          </div>
+        ) : cover ? (
+          <div className="flex flex-col gap-8 pt-12 sm:pt-16 lg:flex-row lg:items-end lg:justify-between lg:gap-16 lg:pt-12">
             <div className="lg:w-[38rem]">
-              <Bar dark className="h-14 w-[min(26rem,80%)] sm:h-20" />
+              <Bar dark className="h-11 w-[min(24rem,80%)] sm:h-16 lg:h-20" />
               <Bar dark className="mt-5 h-5 w-[min(30rem,90%)]" />
               <div className="mt-7 flex gap-6">
                 <Bar dark className="h-5 w-24" />
@@ -73,8 +70,8 @@ function PhotoHeroSkeleton({ cover }: { cover: boolean }) {
             <div className="w-full lg:w-[21rem]">
               <div className="hidden lg:block">
                 {Array.from({ length: 5 }).map((_, i) => (
-                  <div key={i} className="flex items-center gap-3 py-2">
-                    <Block dark className="h-9 w-12" />
+                  <div key={i} className="flex items-center gap-3 py-1.5">
+                    <Block dark className="h-8 w-11" />
                     <Bar dark className="h-4 w-36" />
                   </div>
                 ))}

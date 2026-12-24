@@ -13,6 +13,7 @@ import {
   type CarouselApi,
 } from "@/components/ui/carousel";
 import { HeroLightbox } from "@/components/site/hero-lightbox";
+import { usePlaceHeroCompact } from "@/components/site/place-hero-shell";
 import type { HeroImage } from "@/components/site/place-hero-stack";
 import { R_BADGE, R_CTRL } from "@/lib/radius";
 import {
@@ -31,17 +32,25 @@ const V = {
   center: {
     overlay: "bg-[rgba(8,22,15,0.34)]",
     row: "flex flex-col gap-8 pt-10 sm:pt-14",
+    pad: "pb-12 sm:pb-16 lg:pb-20",
     content: "min-w-0",
   },
   cover: {
     overlay:
       "bg-[linear-gradient(to_top,rgba(8,22,15,0.8),rgba(8,22,15,0.34)_55%,rgba(8,22,15,0.3))]",
-    row: "flex flex-col gap-8 pt-20 sm:pt-28 lg:flex-row lg:items-end lg:justify-between lg:gap-16 lg:pt-28",
+    row: "flex flex-col gap-8 pt-12 sm:pt-16 lg:flex-row lg:items-end lg:justify-between lg:gap-16 lg:pt-12",
+    pad: "pb-8 sm:pb-10 lg:pb-12",
     content: "min-w-0 lg:max-w-[46rem]",
   },
 } as const;
 
-const CENTER_TILE = cn(TILE_BASE, "w-14 sm:w-24");
+// Sub-tabs: same photo + name, no photo index/tiles, tighter padding.
+const COMPACT = {
+  center: { row: "flex flex-col pt-6 sm:pt-8", pad: "pb-8 sm:pb-10" },
+  cover: { row: "flex flex-col pt-6 sm:pt-8", pad: "pb-6 sm:pb-8" },
+} as const;
+
+const CENTER_TILE =cn(TILE_BASE, "w-14 sm:w-24");
 const CENTER_SIZES = "(min-width: 640px) 96px, 56px";
 const CENTER_NARROW = 5;
 
@@ -84,6 +93,7 @@ export function PlaceHeroCanvas({
   const [lightbox, setLightbox] = useState(false);
   const [lbIndex, setLbIndex] = useState(0);
   const [reduced, setReduced] = useState(false);
+  const compact = usePlaceHeroCompact();
 
   useEffect(() => {
     const m = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -104,7 +114,8 @@ export function PlaceHeroCanvas({
     };
   }, [api]);
 
-  const playing = !paused && !lightbox && !reduced && n > 1;
+  // No pause control on sub-tabs (index hidden) ⇒ no autoplay there either.
+  const playing = !paused && !lightbox && !reduced && !compact && n > 1;
   useEffect(() => {
     if (!playing || !api) return;
     const t = setTimeout(() => api.scrollNext(), intervalMs);
@@ -114,7 +125,7 @@ export function PlaceHeroCanvas({
   if (n === 0) return null;
   const active = shots[index];
   const rest = total - n;
-  const v = V[variant];
+  const v = compact ? { ...V[variant], ...COMPACT[variant] } : V[variant];
   const restNarrow = total - Math.min(n, CENTER_NARROW);
   const more = images[n] ?? null;
   const openAll = () => {
@@ -164,16 +175,17 @@ export function PlaceHeroCanvas({
 
       <div
         className={cn(
-          "pointer-events-none relative mx-auto flex w-full max-w-7xl flex-col px-4 pb-12 pt-[calc(env(safe-area-inset-top)+0.875rem)] sm:px-6 sm:pb-16 lg:pb-20 lg:pt-[calc(3.5rem+1.25rem)]",
+          "pointer-events-none relative mx-auto flex w-full max-w-7xl flex-col px-4 pt-[calc(env(safe-area-inset-top)+0.875rem)] sm:px-6 lg:pt-[calc(3.5rem+1.25rem)]",
+          v.pad,
           CONTENT_HITS,
         )}
       >
         {topBar}
 
-        <div className={v.row}>
+        <div data-hero-body className={v.row}>
           <div className={v.content}>{children}</div>
 
-          {variant === "cover" ? (
+          {compact ? null : variant === "cover" ? (
             <CoverIndex
               shots={shots}
               placeName={placeName}
@@ -433,7 +445,7 @@ function CoverIndex({
                 onClick={() => onPick(i)}
                 aria-current={on ? "true" : undefined}
                 className={cn(
-                  "group flex min-w-0 flex-1 cursor-pointer items-center gap-3 py-2 text-left",
+                  "group flex min-w-0 flex-1 cursor-pointer items-center gap-3 py-1.5 text-left",
                   WHITE_FOCUS,
                 )}
               >
@@ -445,7 +457,7 @@ function CoverIndex({
                 >
                   {pad(i)}
                 </span>
-                <span className="relative h-9 w-12 shrink-0 overflow-hidden rounded-[4px]">
+                <span className="relative h-8 w-11 shrink-0 overflow-hidden rounded-[4px]">
                   <Image src={img.url} alt="" fill sizes="48px" className="object-cover" />
                   <span
                     aria-hidden

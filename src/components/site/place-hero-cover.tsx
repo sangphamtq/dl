@@ -4,6 +4,7 @@ import { PlaceHeroCanvas } from "@/components/site/place-hero-canvas";
 import { BreadcrumbTrail } from "@/components/site/breadcrumb-trail";
 import { HERO_ACTION_ON_DARK, INK_BODY, INK_MUTED } from "@/lib/hero-actions";
 import { cn } from "@/lib/utils";
+import { PlaceHeroTitle } from "@/components/site/place-hero-shell";
 import type { HeroImage } from "@/components/site/place-hero-stack";
 import { ShareButton } from "@/components/site/share-button";
 import { CheckInButton } from "@/components/site/check-in-button";
@@ -111,12 +112,10 @@ export function PlaceHeroCover({
       }
     >
       <div>
-        <h1 className="text-balance font-[family-name:var(--font-display)] text-[clamp(2.75rem,7.5vw,6.5rem)] font-extrabold leading-[0.95] tracking-[-0.04em] text-white">
-          {place.name}
-        </h1>
+        <PlaceHeroTitle name={place.name} className="text-balance font-[family-name:var(--font-display)] text-[clamp(2.75rem,6.5vw,5.5rem)] font-extrabold leading-[0.95] tracking-[-0.04em] text-white group-data-[compact]/place:text-[clamp(2rem,4.5vw,3.75rem)]" />
 
         {place.tagline && (
-          <p className={cn("mt-4 max-w-xl text-balance text-[clamp(1.0625rem,1.8vw,1.375rem)] leading-snug sm:mt-5", INK_BODY)}>
+          <p className={cn("mt-4 max-w-xl text-balance text-[clamp(1.0625rem,1.8vw,1.375rem)] leading-snug sm:mt-5 group-data-[compact]/place:hidden", INK_BODY)}>
             {place.tagline}
           </p>
         )}

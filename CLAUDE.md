@@ -228,34 +228,41 @@ báo một khối: dữ liệu thật là cả đoạn văn dài, nhét vào m�
 
 ```
 diem-den/[placeSlug]/
-├─ page.tsx      ← Tổng quan: hero LỚN (NGOÀI group)
-├─ ban-do/       ← cũng ngoài group (bản đồ 100dvh)
-└─ (tabs)/ layout.tsx (PlaceTabs, dựng MỘT lần; thanh chuyển điểm đến `PeerBar` ĐÃ GỠ khỏi trang điểm đến) · loading.tsx · [loai]/ · cong-dong/
+├─ ban-do/       ← NGOÀI group (bản đồ 100dvh)
+└─ (tabs)/ layout.tsx (HERO + PlaceTabs, dựng MỘT lần; `PeerBar` ĐÃ GỠ khỏi trang điểm đến) · loading.tsx · page.tsx (Tổng quan) · [loai]/ · cong-dong/
 ```
 
-- Đổi tab thì Next chỉ tải lại `page`, **layout không dựng lại** → `getPlaceHero`,
-  `getPlaceCounts`, `getVisitors`, `getReviewSummary`, hết chạy
-  lại. Hai hàm đầu bọc **`cache()`** vì layout và page cùng cần trong một request.
-- **Tab con KHÔNG có hero** — trên cùng là dòng `BreadcrumbTrail` (layout `(tabs)`), rồi tới
-  `PlaceTabs`. **Không có nút back trong thanh tab** (đường dẫn đã lo) và dải tab **giữ mục
-  "Tổng quan"** như ở trang tổng quan. **Thanh tab KHÔNG hiện tên/ảnh điểm đến** — kể cả khi
-  đã dính (bản ẩn/hiện theo cuộn đã thử và bỏ); `PlaceTabs` chỉ nhận `items`. **Không có nút "đã
-  đến"/chia sẻ ở tab con** (hành động cấp ĐIỂM ĐẾN) — nhờ vậy layout không cần phiên đăng
-  nhập lẫn truy vấn check-in.
+- Đổi tab (kể cả Tổng quan ↔ tab con) thì Next chỉ tải lại `page`, **layout không dựng lại** —
+  hero (cùng một phần tử DOM, ảnh không tải lại) và thanh tab đứng yên. `getPlaceHero`,
+  `getPlaceCounts` bọc **`cache()`** vì layout và page cùng cần trong một request.
+- **HERO GIỮ NGUYÊN Ở MỌI TAB** (biên tập yêu cầu): đầy đủ ở Tổng quan, **THU GỌN ở tab con**
+  (bỏ chỉ mục ảnh/ô ảnh, tagline, thẻ thời tiết; tên nhỏ lại; ngừng tự chuyển ảnh vì không còn
+  nút dừng) — cover 484 → 293px ở 1440, 386 → 188px ở 375. Layout không dựng lại nên "đang ở tab
+  nào" phải đọc ở client: `PlaceHeroShell` (`usePathname`) phát `data-compact` cho phần server của
+  hero (`group-data-[compact]/place:*`) và context `usePlaceHeroCompact()` cho `PlaceHeroCanvas`.
+  Hành động cấp điểm đến (lên lịch trình · đã đến · chia sẻ) theo hero lên mọi tab ⇒ layout đọc
+  phiên + check-in. `chromeFor` coi cả tab con là trang có hero ảnh (header trong suốt).
+  **Thanh tab KHÔNG hiện tên/ảnh điểm đến**, dải tab **giữ mục "Tổng quan"**.
+  · **Đổi kiểu hero thì CO GIÃN, không nhảy**: `PlaceHeroShell` nhớ chiều cao cũ (ResizeObserver) rồi
+    chạy `height` của CHÍNH phần tử hero bằng Web Animations (420ms) + thân hero mờ dần vào — đừng
+    animate một khung bọc: khung cao hơn hero là lộ nền trắng (ảnh `inset-0` theo hero). Hero đã
+    khuất (thanh tab đang dính) hoặc `prefers-reduced-motion` ⇒ bỏ hiệu ứng.
 - ⚠️ **Giữ nguyên `h-12` cho `PlaceTabs`** và **`h-14` cho header site** (chỉ hiện từ `lg`):
   `FoodSection` (`top-12 lg:top-26`), `TransportSection`, `PlaceReviews` (`lg:top-26` = 3.5rem
   header + 3rem tab) đều neo theo hai con số đó và cái sai sẽ im lặng. Đổi chiều cao header thì
   grep cả `lg:top-14`, `lg:pt-[6.5rem]`, `100dvh-3.5rem`, `calc(3.5rem+…)`.
-- ⚠️ **Đổi tab thì CUỘN LÊN ĐỈNH — mặc định của Next, đừng ghi đè.** `scroll={false}` đã thử và
-  bỏ: nó chỉ chạy giữa các tab con, còn Tổng quan ↔ tab con thì `PlaceTabs` unmount/mount lại
-  nên không hiệu chỉnh được — mà đó mới là chỗ lệch nhiều nhất.
+- ⚠️ **Đổi tab: thanh tab ĐANG DÍNH thì vẫn DÍNH** (cuộn về đúng thanh, tab mới bắt đầu ngay
+  dưới nó); hero còn trong tầm nhìn thì đứng yên. Link tab `scroll={false}`, `PlaceTabs` tự cuộn
+  (rAF, nên sửa cả cú cuộn của Next cho link ở thân trang — Next không biết thanh dính). Xét theo
+  trạng thái **TRƯỚC** khi đổi (hero đổi chiều cao cùng lúc) và đo bằng mốc 0px ĐẶT TRƯỚC thanh
+  dính (thanh dính tự báo vị trí đang dính). Màn chờ `(tabs)/loading.tsx` phải `min-h-svh`, không
+  thì trang ngắn kẹp cú cuộn lại.
 - **`SiteSetting.heroLayout` có BA kiểu** (chọn ở CMS → Cài đặt): `center` (`PlaceHeroCenter`, tên giữa) ·
   `cover` (`PlaceHeroCover`, tên góc dưới–trái; góc dưới–phải là **chỉ mục ảnh** `CoverIndex` — số · ảnh nhỏ · chú thích, vạch chạy dưới tấm đang hiện; dưới `lg` thu thành dải vạch. Ảnh không chú thích lấy TÊN ĐIỂM ĐẾN, đừng rơi về `alt` — `alt` thường là tên file) — hai kiểu này CHUNG `PlaceHeroCanvas`,
   khác nhau ở bảng `V[variant]`, và header đè lên ảnh ở cả hai (`chromeFor`) · `classic` (`PlaceHero`, cùng
   khung với `SpotHero`). Skeleton đọc kiểu qua `useHeroLayout()` (context dựng ở `(site)/layout.tsx`) —
   thêm kiểu mới thì thêm nhánh ở `[placeSlug]/loading.tsx`.
-- ⚠️ Còn treo: `SiteSetting.heroLayout` chỉ áp cho trang tổng quan; `ban-do` chưa vào group nên
-  vào đó là mất thanh tab.
+- ⚠️ Còn treo: `ban-do` chưa vào group nên vào đó là mất hero lẫn thanh tab.
 
 ## Header · BottomNav · TripDock
 
@@ -326,7 +333,12 @@ Trước khi dựng/chỉnh giao diện: theo **skill `design`** (`.claude/skill
   · **Hero ẢNH (`cover`/`center`): MỌI khối bấm được trên nền tối dùng MỘT lớp da `HERO_SURFACE_ON_DARK`**
     (nút trên cùng · thẻ `HeroWeather onDark` · "Xem tất cả ảnh" của `CoverIndex`), focus vòng TRẮNG
     `HERO_FOCUS_ON_DARK`. Chữ trắng chỉ có **ba mức** `INK_BODY` /85 · `INK_MUTED` /70 · `INK_FAINT` /50 — đừng
-    thêm /45 /55 /60 /75 lẻ. Cột trái giữ một nhịp: tagline `mt-4 sm:mt-5`, dòng số liệu `mt-6 sm:mt-7`. Dưới `sm` dòng số liệu giữ MỘT hàng: số lượt xem đổi chữ thành icon `PlaceStat.icon`, "Vivu-er đã đến" → "đã đến", chữ trạng thái thời tiết ẩn.
+    thêm /45 /55 /60 /75 lẻ. Cột trái giữ một nhịp: tagline `mt-4 sm:mt-5`, dòng số liệu `mt-6 sm:mt-7`. Chiều cao hero `cover` do CỘT CHỈ MỤC ẢNH quyết định (cao hơn cột chữ từ `lg`) — đệm riêng ở `V.cover.row`/`V.cover.pad`; đã thu từ 620 → 484px ở 1440 để mục đầu tiên ló lên trong màn đầu, đừng nới lại. Dưới `sm` dòng số liệu giữ MỘT hàng: số lượt xem đổi chữ thành icon `PlaceStat.icon`, "Vivu-er đã đến" → "đã đến", chữ trạng thái thời tiết ẩn.
+- ⚠️ **Lớp phủ TOÀN MÀN HÌNH của popup KHÔNG `backdrop-blur`** — dùng `SHEET_OVERLAY` (`lib/sheet-ui.ts`, nền
+  `black/45` trơn). Mỗi khung của hiệu ứng mờ dần, trình duyệt phải làm mờ lại cả trang bên dưới ⇒ máy Windows GPU yếu /
+  tắt tăng tốc phần cứng (máy quán net) giật thấy rõ. Blur chỉ được dùng cho mảng NHỎ (header, nhãn trên ảnh).
+  · Popup đăng nhập (`login-drawer.tsx`) hỏi ảnh + giải mã sẵn lúc rảnh (`requestIdleCallback`, một lần cho cả trang) và
+    **không đổi ảnh khi đang mở** — bản cũ đổi ảnh ngay giữa hiệu ứng trượt vào.
 - **Icon thân trang lấy từ `components/site/glyphs.tsx`** (SVG tự vẽ: khung 24, nét 1.8, chỉ
   đường thẳng + cung tròn), KHÔNG phải `@/components/icons`. Hình mới giữ **chiều cao quang
   học ~60–70% khung**. ⚠️ `AddToTripButton` vẫn dùng icon Material (component dùng chung).
@@ -384,9 +396,11 @@ Cột *Trước khi đi* (`place-decision.tsx`) cũng đã gỡ trước đó �
 - ⚠️ **`ListingView` đã XOÁ — đừng dựng lại component "danh sách chung chung"**: mỗi loại có bộ
   trường và bộ câu hỏi khác nhau; cái chung duy nhất là khung lọc, và nó đã tách ra rồi.
   Cũng đừng dựng thẻ riêng cho từng mục xem trước — đó là thứ vừa phải dọn.
-- **Khối mở đầu mọi tab con — MỘT KHUÔN, theo tab Địa điểm**: tiêu đề `h2` (`text-3xl
-  sm:text-4xl`, giọng **"việc + nơi"**, không nhãn nhỏ phía trên) rồi **đi thẳng vào hàng chip lọc**
-  cách `mt-6 sm:mt-7`. **Không dải dữ kiện ở bất kỳ tab con nào** (Địa điểm · Trải nghiệm · Ẩm
+- **Khối mở đầu mọi tab con — MỘT KHUÔN**: tiêu đề giọng **"việc + nơi"** ("Ăn uống ở Tà Xùa") là
+  **`h1` CỦA HERO thu gọn** (`placeTabTitle()` ở `lib/place-tab-title.ts`, render qua `PlaceHeroTitle`)
+  — thân tab KHÔNG có `h2` lặp lại, **đi thẳng vào hàng chip lọc** (`mt-6 sm:mt-7`, khung `pt-2 sm:pt-3`).
+  Tab Di chuyển là bài viết nên giữ tiêu đề bài trong thân, hero vẫn là tên điểm đến. Thêm tab mới
+  thì thêm câu vào `TITLES`. **Không dải dữ kiện ở bất kỳ tab con nào** (Địa điểm · Trải nghiệm · Ẩm
   thực · Lưu trú — đã gỡ cả bốn, `lib/listing-summary.ts`/`compositionLine()` xoá theo).
   · Chip lọc loại = **`CatChipRow`** (kèm số đếm + "Tất cả"); có nút đổi kiểu xem thì chung một
     hàng, chip mang `CHIP_ROW_IN_BAR` (mờ mép phải dưới `sm` để không chui dưới nút).
@@ -770,13 +784,14 @@ pnpm set-role <email> [role] · pnpm seed:*
   · ⚠️ **Một `loading.tsx` bọc cả route CON không có `loading.tsx` riêng** — logo quay thì vô hại,
     skeleton thì sai hình. Hai chỗ đã phải đọc `usePathname()`: `lich-trinh/loading.tsx` (chỉ vẽ
     dải hero ở đúng `/lich-trinh`, còn `cua-toi/*` về `PageLoading`) và `[placeSlug]/loading.tsx`
-    (layout `(tabs)` là async nên treo Ở TRÊN `(tabs)/loading.tsx` ⇒ vào thẳng một tab từ ngoài
-    rơi vào boundary này; sâu hơn 2 đoạn thì vẽ hình tab). **Thêm route con mới dưới một trang
+    (layout `(tabs)` là async nên treo Ở TRÊN `(tabs)/loading.tsx` ⇒ vào trang/tab từ ngoài rơi vào
+    boundary này; sâu hơn 2 đoạn thì vẽ hero THU GỌN). **Thêm route con mới dưới một trang
     có skeleton ⇒ cho nó `loading.tsx` riêng hoặc rẽ nhánh theo pathname.**
   · Đổi bố cục trang nào thì sửa skeleton của trang đó — không gì báo khi hai bên lệch nhau.
 - **Tab con của trang điểm đến có màn chờ RIÊNG** (`(tabs)/loading.tsx`): khung xám nội tuyến,
-  **không** dùng `PageLoading` (nó `min-h-svh`, sẽ đội trang cao vọt).
-  · Chỉ vẽ THÂN tab (đường dẫn + `PlaceTabs` nằm ở layout, không dựng lại). `loading.tsx` không có
+  **không** dùng `PageLoading`; tự `min-h-svh` (xem luật cuộn ở §2).
+  · Chỉ vẽ THÂN (hero + `PlaceTabs` nằm ở layout, không dựng lại) — của tab, hoặc của Tổng quan
+    (đúng 2 đoạn: Tổng quan cũng nằm trong group nên đổi tab về đó cũng qua boundary này). `loading.tsx` không có
     `params` nên là client component đọc **`usePathname()`** để chọn khung: Địa điểm/Trải nghiệm
     (chip + nút đổi kiểu xem) · Lưu trú (chip, thẻ có dòng loại) · Ẩm thực (thanh lọc dính 2 hàng +
     dòng đếm) · Di chuyển (bài viết + mục lục từ `lg`). ⚠️ **Đổi bố cục một tab thì sửa khung tương

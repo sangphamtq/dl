@@ -12,9 +12,11 @@ const CASES = [
   ["/blog", 'a[href^="/blog/"]'],
   ["/lich-trinh", 'a[href^="/lich-trinh/"]'],
   [
-    "/diem-den/phan-thiet/dia-diem",
-    'a[href="/diem-den/phan-thiet/am-thuc"]',
+    "/diem-den/ta-xua/dia-diem",
+    'a[href="/diem-den/ta-xua/am-thuc"]',
   ],
+  // Overview now lives in the (tabs) group: tab → overview must show its body skeleton too.
+  ["/diem-den/ta-xua/am-thuc", 'a[href="/diem-den/ta-xua"]'],
 ];
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));

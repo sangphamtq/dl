@@ -4,6 +4,7 @@ import { PlaceHeroCanvas } from "@/components/site/place-hero-canvas";
 import { BreadcrumbTrail } from "@/components/site/breadcrumb-trail";
 import { HERO_ACTION_ON_DARK } from "@/lib/hero-actions";
 import { cn } from "@/lib/utils";
+import { PlaceHeroTitle } from "@/components/site/place-hero-shell";
 import type { HeroImage } from "@/components/site/place-hero-stack";
 import { ShareButton } from "@/components/site/share-button";
 import { CheckInButton } from "@/components/site/check-in-button";
@@ -114,17 +115,15 @@ export function PlaceHeroCenter({
       }
     >
       <div className="mx-auto w-full max-w-3xl text-center">
-        <h1 className="text-balance font-[family-name:var(--font-display)] text-[clamp(3.25rem,10vw,8.5rem)] font-extrabold leading-[0.92] tracking-[-0.045em] text-white">
-          {place.name}
-        </h1>
+        <PlaceHeroTitle name={place.name} className="text-balance font-[family-name:var(--font-display)] text-[clamp(3.25rem,10vw,8.5rem)] font-extrabold leading-[0.92] tracking-[-0.045em] text-white group-data-[compact]/place:text-[clamp(2.5rem,6vw,4.5rem)]" />
 
         {place.tagline && (
           <>
             <span
               aria-hidden
-              className="mx-auto mt-5 block h-px w-10 bg-white/30 sm:mt-7"
+              className="mx-auto mt-5 block h-px w-10 bg-white/30 sm:mt-7 group-data-[compact]/place:hidden"
             />
-            <p className="mx-auto mt-4 max-w-2xl text-balance sm:mt-6 text-[clamp(1.125rem,2.4vw,1.65rem)] leading-snug text-white/85">
+            <p className="mx-auto mt-4 max-w-2xl text-balance group-data-[compact]/place:hidden sm:mt-6 text-[clamp(1.125rem,2.4vw,1.65rem)] leading-snug text-white/85">
               {place.tagline}
             </p>
           </>
@@ -195,7 +194,7 @@ export function PlaceHeroCenter({
         )}
 
         {weather && (
-          <div className="mt-6 flex justify-center sm:mt-8">
+          <div className="mt-6 flex justify-center group-data-[compact]/place:hidden sm:mt-8">
             <HeroWeather weather={weather} onDark />
           </div>
         )}

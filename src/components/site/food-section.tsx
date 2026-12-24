@@ -37,11 +37,9 @@ export type FoodExperience = {
 };
 
 export function FoodSection({
-  placeName,
   eateries,
   experiences,
 }: {
-  placeName: string;
   eateries: EateryDetailData[];
   experiences: FoodExperience[];
 }) {
@@ -145,10 +143,6 @@ export function FoodSection({
 
   return (
     <div>
-      <h2 className="text-3xl font-bold tracking-tight text-balance sm:text-4xl">
-        Ăn uống ở {placeName}
-      </h2>
-
       <div className="sticky top-12 z-30 -mx-4 mt-3 border-b sm:mt-4 border-border/60 bg-background/90 px-4 backdrop-blur-lg sm:-mx-6 sm:px-6 lg:top-26">
         <div className="hide-scrollbar flex items-center gap-2 overflow-x-auto py-3">
           <FilterChip

@@ -17,12 +17,7 @@ import { TransportPreview } from "@/components/site/transport-preview";
 import { TripTemplatePreview } from "@/components/site/trip-template-preview";
 import { CommunityPreview } from "@/components/site/community-preview";
 import { getPlaceCommunityDigest } from "@/lib/community-feed";
-import { getSettings } from "@/lib/settings";
 import { PlaceViewTracker } from "@/components/site/place-view-tracker";
-import { PlaceHero } from "@/components/site/place-hero";
-import { PlaceHeroCenter } from "@/components/site/place-hero-center";
-import { PlaceHeroCover } from "@/components/site/place-hero-cover";
-import { PlaceTabs } from "@/components/site/place-tabs";
 import { ReviewsSection, type ReviewListItem } from "@/components/site/place-reviews";
 import { summarizeReviews } from "@/lib/review-meta";
 import { Glyph } from "@/components/site/glyphs";
@@ -33,10 +28,6 @@ import { R_CARD } from "@/lib/radius";
 import { ticketPriceLabel } from "@/lib/tickets";
 import {
   getPlaceCounts,
-  buildPlaceTabs,
-  buildPlaceStats,
-  buildHeroImages,
-  getVisitors,
   getTransportArticle,
   TRANSPORT_ENABLED,
   TRANSPORT_POST_CATEGORY,
@@ -221,20 +212,12 @@ export default async function PlaceDetailPage({
   });
 
   const staff = await isStaffViewer();
-  const settings = await getSettings();
   if (!place || (place.status !== "published" && !staff)) notFound();
 
   const session = await auth();
   const userId = session?.user?.id;
   const coords = placeCoords(place);
-  const [checkInRow, visitors, tripTemplates, weather] = await Promise.all([
-    userId
-      ? prisma.checkIn.findUnique({
-          where: { userId_placeId: { userId, placeId: place.id } },
-          select: { id: true },
-        })
-      : Promise.resolve(null),
-    getVisitors("place", place.id),
+  const [tripTemplates, weather] = await Promise.all([
     prisma.trip.findMany({
       where: { isTemplate: true, status: "published", placeId: place.id },
       orderBy: [{ isFeatured: "desc" }, { order: "asc" }],
@@ -263,7 +246,6 @@ export default async function PlaceDetailPage({
     }),
     coords ? getWeather(coords[0], coords[1]) : Promise.resolve(null),
   ]);
-  const checkIn = { checked: !!checkInRow, isAuthed: !!userId };
 
   const isDestination = place.kind === "destination";
   const [reviewRows, myReviewRow] = isDestination
@@ -411,12 +393,6 @@ export default async function PlaceDetailPage({
         })
       : [];
 
-  const stats = buildPlaceStats(place.viewCount);
-  const tabs = buildPlaceTabs(place.slug, counts);
-  const heroReviews =
-    isDestination && reviewSummary.total > 0
-      ? { stars: reviewSummary.stars, total: reviewSummary.total }
-      : undefined;
 
   const community = { total: 0 } as Awaited<
     ReturnType<typeof getPlaceCommunityDigest>
@@ -425,13 +401,6 @@ export default async function PlaceDetailPage({
   const transportPost = TRANSPORT_ENABLED ? null : await getTransportArticle(place.id);
 
   const isProvince = place.kind === "province";
-  const heroImages = buildHeroImages(
-    place.images,
-    place.children,
-    place.spots,
-    place.slug,
-    place.name,
-  );
 
   const showChildren = isProvince && place.children.length > 0;
 
@@ -463,50 +432,12 @@ export default async function PlaceDetailPage({
   const tintOf = (k: BandGroup) => present.indexOf(k) % 2 === 1;
 
   return (
-    <div className="flex flex-1 flex-col">
+    <>
       <PlaceViewTracker
         placeId={place.id}
         name={place.name}
         provinceName={place.provinceName}
       />
-
-      <main className="flex-1">
-        {settings.heroLayout === "classic" ? (
-          <PlaceHero
-            place={place}
-            heroImages={heroImages}
-            stats={stats}
-            back={{ href: "/diem-den", label: "Điểm đến" }}
-            checkIn={checkIn}
-            visitors={visitors}
-            reviews={heroReviews}
-            weather={weather}
-          />
-        ) : settings.heroLayout === "cover" ? (
-          <PlaceHeroCover
-            place={place}
-            heroImages={heroImages}
-            stats={stats}
-            back={{ href: "/diem-den", label: "Điểm đến" }}
-            checkIn={checkIn}
-            visitors={visitors}
-            reviews={heroReviews}
-            weather={weather}
-          />
-        ) : (
-          <PlaceHeroCenter
-            place={place}
-            heroImages={heroImages}
-            stats={stats}
-            back={{ href: "/diem-den", label: "Điểm đến" }}
-            checkIn={checkIn}
-            visitors={visitors}
-            reviews={heroReviews}
-            weather={weather}
-          />
-        )}
-
-        <PlaceTabs items={tabs} />
 
         {groups.see && (
           <Band tint={tintOf("see")}>
@@ -733,7 +664,7 @@ export default async function PlaceDetailPage({
               summary={reviewSummary}
               reviews={reviewItems}
               myReview={myReviewRow}
-              isAuthed={checkIn.isAuthed}
+              isAuthed={!!userId}
             />
         )}
           </Band>
@@ -748,8 +679,7 @@ export default async function PlaceDetailPage({
           excludeCategory={TRANSPORT_ENABLED ? undefined : TRANSPORT_POST_CATEGORY}
         />
         </div>
-      </main>
-    </div>
+    </>
   );
 }
 

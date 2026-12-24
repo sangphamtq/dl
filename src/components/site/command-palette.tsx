@@ -6,6 +6,7 @@ import Image from "next/image";
 import { Dialog as DialogPrimitive } from "radix-ui";
 import { cn } from "@/lib/utils";
 import { Dialog, DialogOverlay, DialogPortal } from "@/components/ui/dialog";
+import { SHEET_OVERLAY } from "@/lib/sheet-ui";
 import { Command, CommandGroup, CommandItem, CommandList } from "@/components/ui/command";
 import { Command as CommandPrimitive } from "cmdk";
 import { NavIcon } from "./nav-icons";
@@ -139,7 +140,7 @@ export function CommandPalette({ open, onOpenChange }: { open: boolean; onOpenCh
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogPortal>
-        <DialogOverlay className="bg-black/35 backdrop-blur-[3px]" />
+        <DialogOverlay className={SHEET_OVERLAY} />
         <DialogPrimitive.Content
           aria-describedby={undefined}
           className="fixed left-1/2 top-[8vh] z-50 w-[calc(100%-1.5rem)] max-w-2xl -translate-x-1/2 overflow-hidden rounded-[16px] bg-background shadow-[0_32px_80px_-24px_rgb(0_0_0/0.5),0_0_0_1px_rgb(0_0_0/0.04)] outline-none duration-200 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:slide-out-to-top-2 data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:slide-in-from-top-2 dark:shadow-[0_32px_80px_-24px_rgb(0_0_0/0.8),0_0_0_1px_rgb(255_255_255/0.08)]"

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import Image from "next/image";
+import Image, { getImageProps } from "next/image";
 import Link from "next/link";
 import { Dialog as DialogPrimitive } from "radix-ui";
 import { XIcon } from "@/components/icons";
@@ -20,6 +20,29 @@ import { getLoginPhotos, type LoginPhoto } from "./login-photos-action";
  */
 // Ảnh có sẵn trong `public/` — hiện ngay, trước khi ảnh từ CSDL về (và là phương án khi CSDL chưa có ảnh nào).
 const FALLBACK: LoginPhoto = { url: "/ta_xua_2.jpg", label: "Tà Xùa, Sơn La" };
+
+const SIZES = "(min-width: 768px) 28rem, 100vw";
+
+// One server call per page load, shared by every LoginDrawer on the page, started while the
+// browser is idle — so the photo is fetched AND decoded before the click, never mid-animation.
+let photoReq: Promise<LoginPhoto> | null = null;
+const warmed = new Set<string>();
+function loadPhoto(): Promise<LoginPhoto> {
+  photoReq ??= getLoginPhotos(1)
+    .then((p) => p[0] ?? FALLBACK)
+    .catch(() => FALLBACK);
+  return photoReq;
+}
+function warm(photo: LoginPhoto) {
+  if (warmed.has(photo.url)) return;
+  warmed.add(photo.url);
+  const { props } = getImageProps({ src: photo.url, alt: "", fill: true, sizes: SIZES });
+  const img = new window.Image();
+  img.sizes = SIZES;
+  if (props.srcSet) img.srcset = props.srcSet;
+  img.src = props.src;
+  img.decode?.().catch(() => {});
+}
 
 const ICON = "size-5";
 const FEATURES = [
@@ -54,30 +77,50 @@ export function LoginDrawer({
   description?: string;
 }) {
   const [photo, setPhoto] = useState<LoginPhoto>(FALLBACK);
-  const asked = useRef(false);
+  const pending = useRef<LoginPhoto | null>(null);
+  const openRef = useRef(open);
+
   useEffect(() => {
-    if (!open || asked.current) return;
-    asked.current = true;
-    getLoginPhotos(1)
-      .then((p) => {
-        if (p[0]) setPhoto(p[0]);
-      })
-      .catch(() => {});
+    warm(FALLBACK);
+    let alive = true;
+    const run = () =>
+      loadPhoto().then((p) => {
+        if (!alive) return;
+        warm(p);
+        // Never swap the photo while the dialog is showing; apply it on close.
+        if (openRef.current) pending.current = p;
+        else setPhoto(p);
+      });
+    const idle = typeof window.requestIdleCallback === "function";
+    const id = idle ? window.requestIdleCallback(run, { timeout: 4000 }) : window.setTimeout(run, 1500);
+    return () => {
+      alive = false;
+      if (idle) window.cancelIdleCallback(id);
+      else window.clearTimeout(id);
+    };
+  }, []);
+
+  useEffect(() => {
+    openRef.current = open;
+    if (!open && pending.current) {
+      setPhoto(pending.current);
+      pending.current = null;
+    }
   }, [open]);
 
   return (
     <DialogPrimitive.Root open={open} onOpenChange={onOpenChange}>
       <DialogPrimitive.Portal>
-        <DialogPrimitive.Overlay className="fixed inset-0 z-50 bg-black/45 backdrop-blur-[3px] data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:animate-in data-[state=open]:fade-in-0" />
+        <DialogPrimitive.Overlay className="fixed inset-0 z-50 bg-black/45 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:animate-in data-[state=open]:fade-in-0" />
         <DialogPrimitive.Content className="fixed inset-x-0 bottom-0 z-50 max-h-[92svh] overflow-y-auto rounded-t-[16px] bg-background shadow-[0_-16px_48px_-16px_rgb(0_0_0/0.35)] outline-none duration-200 data-[state=closed]:animate-out data-[state=closed]:slide-out-to-bottom data-[state=open]:animate-in data-[state=open]:slide-in-from-bottom md:inset-x-auto md:bottom-auto md:left-1/2 md:top-1/2 md:grid md:max-h-none md:w-[min(56rem,calc(100vw-3rem))] md:-translate-x-1/2 md:-translate-y-1/2 md:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] md:overflow-hidden md:rounded-[16px] md:shadow-[0_32px_80px_-24px_rgb(0_0_0/0.5)] md:data-[state=closed]:slide-out-to-bottom-0 md:data-[state=closed]:fade-out-0 md:data-[state=closed]:zoom-out-95 md:data-[state=open]:slide-in-from-bottom-0 md:data-[state=open]:fade-in-0 md:data-[state=open]:zoom-in-95 dark:md:ring-1 dark:md:ring-white/10">
           {/* ẢNH — dải mỏng trên điện thoại, cột trái từ md. Nền tối vẽ sẵn để chữ trắng đọc được khi ảnh chưa tải. */}
           {/* MỘT ảnh thật (dải mỏng dưới md). Từ md: ba điều tài khoản mở ra nằm TRÊN ảnh, ở đáy — mỗi dòng một icon nét trắng,
               tên đậm + một câu; không ô màu, không thẻ kính. Tên nơi trong ảnh ở góc trên. */}
           <div className="relative h-28 overflow-hidden bg-[#0b1a12] md:h-auto md:min-h-[34rem]">
-            <Image src={photo.url} alt="" fill sizes="(min-width: 768px) 28rem, 100vw" className="object-cover" />
+            <Image src={photo.url} alt="" fill sizes={SIZES} className="object-cover" />
             <span aria-hidden className="absolute left-1/2 top-2 h-1 w-9 -translate-x-1/2 rounded-full bg-white/70 md:hidden" />
             <div aria-hidden className="absolute inset-0 hidden bg-gradient-to-t from-black/85 via-black/30 to-black/10 md:block" />
-            <p className="absolute left-7 top-6 hidden rounded-[6px] bg-black/30 px-2 py-1 text-xs font-medium text-white/90 backdrop-blur-sm md:block">
+            <p className="absolute left-7 top-6 hidden rounded-[6px] bg-black/45 px-2 py-1 text-xs font-medium text-white/90 md:block">
               {photo.label}
             </p>
             <div className="absolute inset-x-0 bottom-0 hidden p-8 text-white md:block">

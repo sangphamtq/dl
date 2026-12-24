@@ -2,8 +2,8 @@ import type { HeroLayout } from "@/generated/prisma/enums";
 
 const MAP_ROUTES = /^\/ban-do$|^\/diem-den\/[^/]+\/ban-do$/;
 
-/** Trang chi tiết một điểm đến: `/diem-den/<slug>`, KHÔNG gồm các màn con. */
-const PLACE_DETAIL = /^\/diem-den\/[^/]+$/;
+/** Trang điểm đến + các tab con (cùng mở đầu bằng hero ảnh); KHÔNG gồm `ban-do`. */
+const PLACE_DETAIL = /^\/diem-den\/[^/]+(\/(hoat-dong|dia-diem|am-thuc|luu-tru|di-chuyen|cong-dong))?$/;
 
 export function isMapRoute(pathname: string): boolean {
   return MAP_ROUTES.test(pathname);
